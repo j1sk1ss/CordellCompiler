@@ -2,45 +2,48 @@
 #include <lir/selector/i386_gnu_nasm.h>
 
 /* If this is a regular (avaliable for a variable usage) register.
-Params:
-    - `r` - Register.
-
-Returns 1 if this is a valid register. */
+   Params:
+       - `r` - Register.
+   
+   Returns 1 if this is a valid register. */
 static inline int _is_regular_register(lir_registers_t r) {
-    if (r >= XMM0 && r <= XMM7) return 1;
-    if (r > ESP || r < 0) return 0;
+    if (r == NULL_REGISTER) return 0;
+    if (
+        (r < EAX || r > ESP) && // GP registers
+        (r < XMM0 || r > XMM7)  // SSE registers
+    ) return 0;
     lir_registers_t base = LIR_format_register(r, 4);
     if (base == EBP || base == ESP) return 0;
     return 1;
 }
 
 static const lir_registers_t _regular_registers[] = { EBX, EDX };
-static const lir_registers_t _avx_registers[] = { XMM0, XMM1, XMM2, XMM3, XMM4, XMM5, XMM6, XMM7 };
+static const lir_registers_t _avx_registers[]     = { XMM0, XMM1, XMM2, XMM3, XMM4, XMM5, XMM6, XMM7 };
 
 /* Convert color (index) value to a register.
-The idea, that colors don't care about special and reserved registers (such as ESP, EBP, etc.),
-that's why we need to convert it properly.
-Params:
-    - `color` - Color to convert.
-
-Returns the converted register. */
+   The idea, that colors don't care about special and reserved registers (such as ESP, EBP, etc.),
+   that's why we need to convert it properly.
+   Params:
+       - `color` - Color to convert.
+   
+   Returns the converted register. */
 static inline lir_registers_t _convert_color_to_register(long color, int is_float) {
     if (
-        color < 0 ||
-        (!is_float && color >= (long)(sizeof(_regular_registers) / sizeof(_regular_registers[0]))) ||
-        (is_float && color >= (long)(sizeof(_avx_registers) / sizeof(_avx_registers[0])))
-    ) return -1;
+        color < 0 || 
+        (!is_float && color >= (long)(sizeof(_regular_registers) / sizeof(_regular_registers[0]))) || // is an invalid GP register 
+        (is_float && color >= (long)(sizeof(_avx_registers) / sizeof(_avx_registers[0])))             // is an invalid SSE register
+    ) return NULL_REGISTER;
     return is_float ? _avx_registers[color] : _regular_registers[color];
 }
 
 /* Update information about memory allocation in the provided lir subject.
-Params:
-    - `s` - The considering lir subject.
-    - `smp` - Stack map for register spilling.
-    - `colors` - Register allocation result.
-    - `smt` - Symtable.
-
-Returns 1 on success, otherwise 0. */
+   Params:
+       - `s` - The considering lir subject.
+       - `smp` - Stack map for register spilling.
+       - `colors` - Register allocation result.
+       - `smt` - Symtable.
+   
+   Returns 1 on success, otherwise 0. */
 static int _update_subject_memory(lir_subject_t* s, stack_map_t* smp, map_t* colors, sym_table_t* smt) {
     variable_info_t vi;
     if (!VRTB_get_info_id(s->storage.var.v_id, &vi, &smt->v)) return 0;
@@ -52,11 +55,14 @@ static int _update_subject_memory(lir_subject_t* s, stack_map_t* smp, map_t* col
     long color = 0;
     vi.vmi.size = s->size;
     if (!vi.vmi.allocated) {
+        lir_registers_t alloc_reg = NULL_REGISTER;
         if (
-            colors && map_get(colors, s->storage.var.v_id, (void**)&color) &&     /* If the clor is found         */
-            color >= 0 && _is_regular_register(_convert_color_to_register(color, TKN_is_float(vi.type) && !vi.vfs.ptr)) /* And if this a valid register */
-        ) {
-            vi.vmi.reg    = _convert_color_to_register(color, TKN_is_float(vi.type) && !vi.vfs.ptr);
+            colors && 
+            map_get(colors, s->storage.var.v_id, (void**)&color) &&
+            color >= 0
+        ) alloc_reg = _convert_color_to_register(color, TKN_is_float(vi.type) && !vi.vfs.ptr);
+        if (_is_regular_register(alloc_reg)) {
+            vi.vmi.reg    = alloc_reg;
             vi.vmi.offset = SMT_NULL;
         }
         else {

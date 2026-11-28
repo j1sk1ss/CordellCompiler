@@ -240,6 +240,8 @@ typedef enum {
     RV_V8,  RV_V9,  RV_V10, RV_V11, RV_V12, RV_V13, RV_V14, RV_V15,
     RV_V16, RV_V17, RV_V18, RV_V19, RV_V20, RV_V21, RV_V22, RV_V23,
     RV_V24, RV_V25, RV_V26, RV_V27, RV_V28, RV_V29, RV_V30, RV_V31,
+
+    NULL_REGISTER = -1
 } lir_registers_t;
 
 /* Convert any input register to the register with a fixed size.
