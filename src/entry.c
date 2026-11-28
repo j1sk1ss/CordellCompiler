@@ -21,3 +21,4 @@ int main(int argc, char* argv[]) {
 }
 // TODO list:
 // - Huge refactoring for LIR-part and arch-dependent part
+// - Matrises in the library for the NN project

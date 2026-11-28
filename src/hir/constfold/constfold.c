@@ -247,3 +247,4 @@ _binary_operation_fold: {}
     } while (changed);
     return 1;
 }
+// TODO: We can kill some branches after constant folding, but to re-apply new results, we need either to re-calucate DAG or idk.
