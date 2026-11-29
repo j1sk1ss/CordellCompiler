@@ -127,7 +127,9 @@ static int _test_arithmetic(void) {
         _build(&f, cases[i].initial, cases[i].bound, cases[i].step, cases[i].op, cases[i].post, cases[i].uns);
         loop_iteration_info_t info;
         assert(HIR_LOOP_analyze_iterations(&f.loop, &info, &f.smt), "Iteration analysis failed!");
-        if (info.count != cases[i].count) fprintf(stderr, "Iteration count case %u failed\n", i);
+        if (info.count != cases[i].count) {
+            fprintf(stderr, "Iteration count case %u: got %lld, expected %ld\n", i, (long long)info.count, cases[i].count);
+        }
         assert(info.count == cases[i].count, "Wrong body iteration count!");
         loop_iteration_status_t status = cases[i].count >= 0 ? LOOP_ITERATION_FINITE :
             cases[i].count == -1 ? LOOP_ITERATION_INFINITE : LOOP_ITERATION_UNKNOWN;
@@ -140,7 +142,7 @@ static int _test_arithmetic(void) {
         assert(iterator->initial == f.initial->farg && iterator->update == f.update, "Wrong source instructions!");
         assert(iterator->initial_id == 10 && iterator->next_id == 12, "Wrong SSA recurrence IDs!");
         assert(condition->iterator == iterator && condition->bound_known, "Condition is not linked to its iterator!");
-        assert(condition->bound_value == cases[i].bound && condition->posttested == cases[i].post, "Wrong condition metadata!");
+        assert(condition->bound_value == cases[i].bound && !!condition->posttested == cases[i].post, "Wrong condition metadata!");
         HIR_LOOP_free_iteration_info(&info);
         _free(&f);
     }

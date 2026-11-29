@@ -120,9 +120,15 @@ static int _test_loop(long count, int posttested, int skip, int inverted, int li
     _edge(bypass, b[3], 1);
     int allocated = mm_get_allocated();
     int result = HIR_LTREE_unroll(&loops, smt);
-    assert(result == !skip, "Unexpected unroll result!");
+    assert(result, "Unroll pass failed!");
     if (!skip) {
-        assert(_execute(&hir) == (live ? inverted : posttested && !count ? 1 : count), "Unroll changed the result!");
+        long expected = live ? inverted : posttested && !count ? 1 : count;
+        long actual = _execute(&hir);
+        if (actual != expected) {
+            fprintf(stderr, "Unroll count=%ld, posttested=%d, inverted=%d, live=%d: got %ld, expected %ld\n",
+                    count, posttested, inverted, live, actual, expected);
+        }
+        assert(actual == expected, "Unroll changed the result!");
         assert(b[0]->l == b[1] && b[1]->jmp == b[3], "CFG does not follow the unrolled body!");
         assert(set_has(&b[1]->succ, b[3]) && set_has(&b[3]->pred, b[1]), "CFG edges are inconsistent!");
         assert(set_size(&b[1]->pred) == 1 && set_size(&b[3]->pred) == 2, "Old loop edges survived!");
@@ -139,7 +145,11 @@ static int _test_loop(long count, int posttested, int skip, int inverted, int li
         }
         set_free(&definitions);
     }
-    else assert(mm_get_allocated() == allocated, "Skipped loop leaked memory!");
+    else {
+        assert(list_size(&func.blocks) == 5 && set_has(&b[2]->succ, b[1]) && set_has(&b[1]->pred, b[2]),
+               "Skipped loop changed the CFG!");
+        assert(mm_get_allocated() == allocated, "Skipped loop leaked memory!");
+    }
     assert(bypass->jmp == b[3] && set_has(&bypass->succ, b[3]) && set_has(&b[3]->pred, bypass),
            "Unroll changed an unrelated CFG edge!");
 

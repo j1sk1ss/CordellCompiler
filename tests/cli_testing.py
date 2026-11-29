@@ -793,12 +793,15 @@ class BuilderCLITests(unittest.TestCase):
 
             result = self.run_cplc(
                 "--test", "-c", "--output", output,
+                "--entry-name", "test_entry",
                 "--ir-output", ir, source, cwd=root,
             )
 
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue(output.exists())
-            entry = ir.read_text(encoding="utf-8").split("fn _main()", 1)[1]
+            text = ir.read_text(encoding="utf-8")
+            self.assertIn("fn test_entry()", text)
+            entry = text.split("fn test_entry()", 1)[1]
             self.assertIn("check_value0();", entry)
 
     def test_symtab_dump_includes_generated_generic_implementation(self) -> None:
@@ -1137,9 +1140,7 @@ class BuilderCLITests(unittest.TestCase):
         cases: list[tuple[str, str, str]] = [
             ("ast", "ast-output-open", "Can't open AST output file"),
             ("ir", "ir-output-open", "Can't open HIR output file"),
-            ("hir-cfg", "output.dot", "Can't open HIR CFG output file"),
             ("lir", "lir-output-open", "Can't open LIR output file"),
-            ("lir-cfg", "output.dot", "Can't open LIR CFG output file"),
             ("asm", "asm-output-open", "Can't open ASM output file"),
         ]
 
@@ -1152,9 +1153,7 @@ class BuilderCLITests(unittest.TestCase):
                 args_by_kind: dict[str, list[object]] = {
                     "ast": ["--ast-output", marker_path],
                     "ir": ["--ir-output", marker_path],
-                    "hir-cfg": ["--emit-hir-cfg", "main"],
                     "lir": ["--lir-output", marker_path],
-                    "lir-cfg": ["--emit-lir-cfg", "main"],
                     "asm": ["--asm-output", marker_path],
                 }
 
@@ -1168,6 +1167,23 @@ class BuilderCLITests(unittest.TestCase):
                 )
 
                 self.assert_failed_with(result, message)
+
+    def test_cfg_output_open_failure_does_not_stop_compilation(self) -> None:
+        for kind in ("hir", "lir"):
+            with self.subTest(kind=kind), _tmpdir() as tmp:
+                root = Path(tmp)
+                source = root / "main.cpl"
+                output = root / "main.o"
+                _minimal_source(source)
+                result = self.run_cplc(
+                    f"--emit-{kind}-cfg", "main", "-c", "--output", output, source,
+                    cwd=root,
+                    env=self.fault_env(None, CPLC_FAULT_FOPEN_CONTAINS="output.dot"),
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("CFG output file", result.stderr)
+                self.assertTrue(output.is_file())
+                self.assertFalse((root / "output.dot").exists())
 
     def test_analysis_only_runs_ast_and_hir_cleanup_path(self) -> None:
         with _tmpdir() as tmp:
@@ -1208,7 +1224,7 @@ class BuilderCLITests(unittest.TestCase):
 
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("[WARNING]", result.stdout)
-        self.assertIn("AST semantic analysis failed", result.stderr)
+        self.assertIn("CSA: AST analysis failed", result.stderr)
 
     def test_strict_hir_analysis_stops_on_blocking_issue(self) -> None:
         with _tmpdir() as tmp:
@@ -1233,7 +1249,7 @@ class BuilderCLITests(unittest.TestCase):
 
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("[WARNING]", result.stdout)
-        self.assertIn("HIR semantic analysis failed", result.stderr)
+        self.assertIn("CSA: HIR analysis failed", result.stderr)
 
     def test_i_know_what_i_am_doing_disables_strict_analysis_failure(self) -> None:
         with _tmpdir() as tmp:
@@ -1354,13 +1370,13 @@ class BuilderCLITests(unittest.TestCase):
 
             result = self.run_cplc(
                 "--sys-type", "unknown",
+                "--asm-compiler", "/bin/false",
                 "-c",
                 "--output", output,
                 source,
-                env=self.fault_env(None, CPLC_FLUSH_SEGV="1"),
             )
 
-        self.assertNotEqual(result.returncode, 0)
+        self.assert_failed_with(result, "ASM compilation failed")
         self.assertEqual(result.stdout, "")
 
     def test_preprocess_only_reaches_windows_and_unknown_targets(self) -> None:
