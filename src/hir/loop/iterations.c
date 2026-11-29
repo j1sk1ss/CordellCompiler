@@ -30,19 +30,12 @@ static hir_block_t* _find_definition(loop_iteration_ctx_t* ctx, hir_subject_t* s
     return hh;
 }
 
-static int _get_constant_value(hir_subject_t* s, big_int_t* value, sym_table_t* smt) {
+static int _check_value_in_interval(hir_subject_t* s, big_int_t* value, sym_table_t* smt) {
     value_interval_t interval = HIR_INT_get_max_subject_value_interval(s);
-    if (!interval.found) return 0;
-    if (HIR_is_vartype(s->t)) {
-        variable_info_t vi;
-        if (
-            !VRTB_get_info_id(s->storage.var.v_id, &vi, &smt->v) || 
-            vi.vdi.defined != DEFINED_VARIABLE
-        ) return 0;
-        *value = HIR_is_sign(s->t) ? (big_int_t)vi.vdi.definition : (big_int_t)(unsigned long)vi.vdi.definition;
-    }
-    else if (HIR_is_defined_type(s->t) == 2) *value = HIR_is_sign(s->t) ? (big_int_t)s->storage.cnst.value : (big_int_t)(unsigned long)s->storage.cnst.value;
-    else                                     *value = (big_int_t)s->storage.num.value->to_ullong(s->storage.num.value, 10);
+    if (
+        !interval.found ||
+        HIR_try_get_value_from_subject(s, value, smt) == GENERAL_ERROR
+    ) return 0;
     return *value >= interval.low && *value <= interval.high;
 }
 
@@ -137,7 +130,7 @@ static int _gather_loop_iterator_info(
     hir_subject_t value = *counter;
     value.storage.var.v_id = out->initial_id;
     if (!_add_iteration_dependency_id(ctx, &value)) return 0;
-    out->initial_known = _get_constant_value(&value, &out->initial_value, ctx->smt);
+    out->initial_known = _check_value_in_interval(&value, &out->initial_value, ctx->smt);
 
     hir_subject_t* update_value = _find_source_subj(ctx, out->next);
     hir_block_t* update = _find_definition(ctx, update_value, &out->update_block);
@@ -161,7 +154,7 @@ static int _gather_loop_iterator_info(
 
     out->update     = update;
     out->step       = amount;
-    out->step_known = _get_constant_value(amount, &out->step_value, ctx->smt);
+    out->step_known = _check_value_in_interval(amount, &out->step_value, ctx->smt);
     if (
         out->step_known && 
         update->op == HIR_iSUB
@@ -209,7 +202,7 @@ static int _gather_iteration_condition(
     out->bound       = bound;
     out->op          = set_has(&ctx->loop->blocks, bb->l) ? op : _invert_comparison(op);
     out->bound_value = 0;
-    out->bound_known = !bound || _get_constant_value(bound, &out->bound_value, ctx->smt);
+    out->bound_known = !bound || _check_value_in_interval(bound, &out->bound_value, ctx->smt);
     return 1;
 }
 
@@ -400,7 +393,7 @@ static int _analyze_constant_condition(loop_iteration_ctx_t* ctx, loop_iteration
     big_int_t value;
     hir_subject_t* test = condition->branch->farg;
     ctx->iteration_dependency_ids = &out->iteration_dependency_ids;
-    if (!_get_constant_value(test, &value, ctx->smt)) return 1;
+    if (!_check_value_in_interval(test, &value, ctx->smt)) return 1;
     if (!_add_iteration_dependency_id(ctx, test))    return 0;
 
     int continuing = set_has(&ctx->loop->blocks, condition->block->l) ? value != 0 : value == 0;

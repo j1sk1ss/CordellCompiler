@@ -10,6 +10,7 @@
 #include <std/logg.h>
 #include <std/list.h>
 #include <hir/interval.h>
+#include <hir/hirutils.h>
 #include <hir/hir.h>
 #include <hir/cfg.h>
 
