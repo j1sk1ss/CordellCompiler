@@ -25,5 +25,6 @@ status_code_t HIR_generate(ast_ctx_t* sctx, hir_ctx_t* hctx, sym_table_t* smt);
    
    Returns the next HIR block. */
 hir_block_t* HIR_get_next(hir_block_t* c, hir_block_t* exit, int skip);
+hir_block_t* HIR_get_next_all(hir_block_t* c, hir_block_t* exit, int skip);
 
 #endif

@@ -981,6 +981,26 @@ class BuilderCLITests(unittest.TestCase):
         source = REPO_ROOT / "tests" / "code_utesting" / "exec" / "raw" / "core" / "538_constant_operand_order_exit.cpl"
         self.assert_execution_with_optimizations([source])
 
+    def test_deadbranch_repeats_constant_propagation(self) -> None:
+        with _tmpdir() as tmp:
+            root = Path(tmp)
+            source = root / "branches.cpl"
+            source.write_text(
+                "function choose(i32 condition, i32 fallback) -> i32 { "
+                "if condition; { return 42; } else { return fallback; } } "
+                "start() { if 0; { choose(0, 3); } exit choose(1, 3) as u8; }",
+                encoding="utf-8",
+            )
+            ir = root / "branches.ir"
+            result = self.run_cplc(
+                "-O0", "--constant", "--no-z3opt", "--emit-ir", "--ir-output", ir,
+                "-c", "--output", root / "branches.o", source,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = ir.read_text(encoding="utf-8")
+            self.assertNotIn("if ", text)
+            self.assertEqual(text.count("return "), 1)
+
     def test_loop_unroll_preserves_execution(self) -> None:
         if platform.system() != "Linux" or platform.machine().lower() not in ("x86_64", "amd64"):
             self.skipTest("Runtime unroll tests use the Linux x86_64 target")

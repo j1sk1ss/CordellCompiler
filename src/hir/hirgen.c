@@ -14,3 +14,13 @@ hir_block_t* HIR_get_next(hir_block_t* c, hir_block_t* exit, int skip) {
 
     return c;
 }
+
+hir_block_t* HIR_get_next_all(hir_block_t* c, hir_block_t* exit, int skip) {
+    if (!skip) return c;
+    if (!c || c == exit) return NULL;
+    for (c = c->next; c && c != exit; c = c->next) {
+        if (--skip <= 0) return c;
+    }
+
+    return c;
+}

@@ -294,6 +294,8 @@ Returns 1 if traversal finished without CFG_DFS_STOP, otherwise 0 */
 
 #define iterate_hir_instructions(bb) \
     for (hir_block_t* hh = HIR_get_next(bb->hmap.entry, bb->hmap.exit, 0); hh; hh = HIR_get_next(hh, bb->hmap.exit, 1))
+#define iterate_hir_instructions_all(bb) \
+    for (hir_block_t* hh = HIR_get_next_all(bb->hmap.entry, bb->hmap.exit, 0); hh; hh = HIR_get_next_all(hh, bb->hmap.exit, 1))
 #define iterate_lir_instructions(bb) \
     for (lir_block_t* lh = LIR_get_next(bb->lmap.entry, bb->lmap.exit, 0); lh; lh = LIR_get_next(lh, bb->lmap.exit, 1))
 

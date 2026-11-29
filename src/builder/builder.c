@@ -308,45 +308,55 @@ _predefine_64size: {}
     if (
         options.config.licm &&
         options.config.constant // licm without constant will break the code
-    ) {
-        HIR_LTREE_licm(&cfgctx, &lctx, &smt);
-    }
+    ) HIR_LTREE_licm(&cfgctx, &lctx, &smt);
 
-    // OPT: Z3 optimization
-    if (options.config.z3opt) {
 #ifndef CPL_ENABLE_Z3
+    if (options.config.z3opt) {
         fprintf(stderr, "'--z3opt' flag is active, but Z3 isn't installed! Install Z3 to use Z3 optimizations!\n");
-#endif
-        FUNC_HIR_Z3OP_deadbranch(&cfgctx, &smt);
     }
+#endif
 
     HIR_CFG_make_allias(&cfgctx, &smt);
     dag_ctx_t dagctx = { .curr_id = 0 };
     HIR_DAG_init(&dagctx);
 
     int needs_hir_analysis = options.flags.hir_analysis || options.build_mode == BUILD_MODE_ANALYSIS;
-    if (
-        options.config.constant || // constfold uses DAG info
-        needs_hir_analysis      || // HIR CSA uses DAG info
-        options.config.z3opt       // Z3 removed brunches, now we need to aknowledge it
-    ) HIR_DAG_generate(&cfgctx, &dagctx, &smt);
+    while (1) {
+        if (
+            options.config.constant || // constfold uses DAG info
+            needs_hir_analysis      || // HIR CSA uses DAG info
+            options.config.z3opt
+        ) HIR_DAG_generate(&cfgctx, &dagctx, &smt);
 
-    if (options.config.constant || needs_hir_analysis) {
-        HIR_DAG_CFG_rebuild(&cfgctx, &dagctx);
-        HIR_DAG_mark_unused_entries(&cfgctx, &dagctx);
-        int folded = 0;
-        do {
-            folded = 0;
-            HIR_sparse_const_propagation(&dagctx, &smt);
-            folded = HIR_sparse_const_funcall_propagation(&cfgctx, &smt) || folded;
-            folded = HIR_sparce_const_fret_propagation(&cfgctx, &smt)    || folded;
-        } while (folded);
-        if (options.config.licm) HIR_LOOP_perform_dle(&lctx, &smt);
+        if (options.config.constant || needs_hir_analysis) {
+            HIR_DAG_CFG_rebuild(&cfgctx, &dagctx);
+            HIR_DAG_mark_unused_entries(&cfgctx, &dagctx);
+            int folded = 0;
+            do {
+                folded = 0;
+                HIR_sparse_const_propagation(&dagctx, &smt);
+                folded = HIR_sparse_const_funcall_propagation(&cfgctx, &smt) || folded;
+                folded = HIR_sparce_const_fret_propagation(&cfgctx, &smt)    || folded;
+            } while (folded);
+        }
+
+        int changed = FUNC_HIR_deadbranch(&cfgctx, &smt);
+        if (options.config.z3opt) changed = FUNC_HIR_Z3OP_deadbranch(&cfgctx, &smt) || changed;
+        if (!changed) break;
+
+        HIR_DAG_unload(&dagctx);
+        HIR_DAG_init(&dagctx);
+        HIR_CFG_unload_domdata(&cfgctx);
+        HIR_CFG_finalize_before_dom(&cfgctx);
+        HIR_CFG_create_domdata(&cfgctx);
+        HIR_LTREE_unload_ctx(&lctx);
+        map_init(&lctx.lmap, MAP_NO_CMP);
+        HIR_LOOP_mark_loops(&cfgctx, &lctx);
+        HIR_LTREE_canonicalization(&cfgctx, &lctx);
     }
 
-    if (options.config.z3opt) {
-        HIR_DAG_mark_unused_entries(&cfgctx, &dagctx);
-    }
+    if ((options.config.constant || needs_hir_analysis) && options.config.licm) HIR_LOOP_perform_dle(&lctx, &smt);
+    HIR_DAG_mark_unused_entries(&cfgctx, &dagctx);
 
     if (needs_hir_analysis && (STRICT_ACTION(SEM_perform_hir_check(&cfgctx, &dagctx, &smt, DEF_CONF) <= 0))) {
         fprintf(stderr, "CSA: HIR analysis failed\n");

@@ -98,7 +98,7 @@ static int _propagate_params(cfg_ctx_t* cctx, sym_table_t* smt, map_t* fcalls) {
         int param_index = 0;
         void** registered_params = list_flatten(rargs);
         foreach (cfg_block_t* bb, &fb->blocks) {
-            iterate_hir_instructions (bb) {
+            iterate_hir_instructions_all (bb) {
                 variable_info_t vi;
                 if (hh->op != HIR_FARGLD) continue;
                 if (HIR_is_float(hh->farg->t) && !hh->farg->ptr) {
