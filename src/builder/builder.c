@@ -317,7 +317,7 @@ _predefine_64size: {}
 #ifndef CPL_ENABLE_Z3
         fprintf(stderr, "'--z3opt' flag is active, but Z3 isn't installed! Install Z3 to use Z3 optimizations!\n");
 #endif
-        Z3OPT_deadbranch(&cfgctx, &smt);
+        FUNC_HIR_Z3OP_deadbranch(&cfgctx, &smt);
     }
 
     HIR_CFG_make_allias(&cfgctx, &smt);

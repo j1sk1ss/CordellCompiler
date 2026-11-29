@@ -17,7 +17,7 @@
 #include <hir/func.h>
 #include <hir/ssa.h>
 #include <hir/dump.h>
-#include <hir/z3opt.h>
+#include <hir/deadbranch.h>
 
 int main(int argc, char* argv[]) {
     if (argc != 3) {
@@ -94,7 +94,7 @@ int main(int argc, char* argv[]) {
     HIR_compute_homes(&hirctx);
     HIR_CFG_make_allias(&cfgctx, &smt);
 
-    Z3OPT_deadbranch(&cfgctx, &smt);
+    FUNC_HIR_Z3OP_deadbranch(&cfgctx, &smt);
 
     DUMP_format_hirctx(&hirctx, &smt, 0, 1, stdout);
 

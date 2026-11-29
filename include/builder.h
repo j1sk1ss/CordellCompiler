@@ -38,7 +38,7 @@
 #include <hir/constfold.h>
 #include <hir/func.h>
 #include <hir/loop.h>
-#include <hir/z3opt.h>
+#include <hir/deadbranch.h>
 
 /* HLIR generation                               */
 #include <lir/lirgen.h>

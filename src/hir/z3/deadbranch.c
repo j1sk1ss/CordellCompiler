@@ -1,4 +1,4 @@
-#include <hir/z3opt.h>
+#include <hir/deadbranch.h>
 
 static int _hide_branch(cfg_block_t* bb) {
     if (!bb) return 0;
@@ -19,7 +19,7 @@ static int _hide_branch(cfg_block_t* bb) {
     return 1;
 }
 
-int Z3OPT_deadbranch(cfg_ctx_t* cctx, sym_table_t* smt) {
+int FUNC_HIR_Z3OP_deadbranch(cfg_ctx_t* cctx, sym_table_t* smt) {
     z3_analyzer_t* z3 = Z3A_create(cctx, smt);
     if (!z3) return 1;
 
