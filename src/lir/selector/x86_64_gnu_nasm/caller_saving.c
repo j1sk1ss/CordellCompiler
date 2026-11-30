@@ -110,12 +110,12 @@ static int _collect_out_function_reg_usage(set_t* dirty, set_t* save, cfg_block_
 static int _is_function_arg(lir_registers_t r) {
     r = LIR_format_register(r, CONF_get_full_bytness());
     lir_registers_t dec_abi_regs[]  = { RDI,  RSI,  RDX,  RCX,  R8,   R9 };
-    lir_registers_t simd_abi_regs[] = { XMM0, XMM1, XMM2, XMM3, XMM4, XMM5, XMM6, XMM7 };
+    lir_registers_t sse_abi_regs[] = { XMM0, XMM1, XMM2, XMM3, XMM4, XMM5, XMM6, XMM7 };
     for (int i = 0; i < (int)(sizeof(dec_abi_regs) / sizeof(dec_abi_regs[0])); i++) {
         if (dec_abi_regs[i] == r) return 1;
     }
-    for (int i = 0; i < (int)(sizeof(simd_abi_regs) / sizeof(simd_abi_regs[0])); i++) {
-        if (simd_abi_regs[i] == r) return 1;
+    for (int i = 0; i < (int)(sizeof(sse_abi_regs) / sizeof(sse_abi_regs[0])); i++) {
+        if (sse_abi_regs[i] == r) return 1;
     }
     return 0;
 }

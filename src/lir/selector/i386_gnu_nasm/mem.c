@@ -193,7 +193,7 @@ int i386_gnu_nasm_memory_selection(cfg_ctx_t* cctx, map_t* colors, sym_table_t* 
                                     type_init_info_t elem_info = { 0 };
                                     if (!TPTB_find_type_init_slot(vi.t_id, el_pos, 0, &elem_info, &smt->t)) break;
                                     LIR_insert_block_before(
-                                        LIR_create_block(i386_gnu_nasm_is_simd_type(elem, smt) ? LIR_fMOV : LIR_aMOV, LIR_SUBJ_OFF(EBP, arr_off - elem_info.slot_off, elem_info.slot_size), elem, NULL), lh
+                                        LIR_create_block(i386_gnu_nasm_is_sse_type(elem, smt) ? LIR_fMOV : LIR_aMOV, LIR_SUBJ_OFF(EBP, arr_off - elem_info.slot_off, elem_info.slot_size), elem, NULL), lh
                                     );
 
                                     el_pos++;

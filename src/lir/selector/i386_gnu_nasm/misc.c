@@ -5,7 +5,7 @@ lir_subject_t* i386_gnu_nasm_create_tmp(lir_registers_t reg, lir_subject_t* src,
     token_type_t vtype = TMP_TYPE_TOKEN;
     int vsize = forced_size < 0 ? src->size : forced_size;
     basic_object_info_t flags = EMPTY_BASIC_FLAGS;
-    if (i386_gnu_nasm_is_simd_type(src, smt)) vtype = vsize == 4 ? TMP_F32_TYPE_TOKEN : TMP_F64_TYPE_TOKEN;
+    if (i386_gnu_nasm_is_sse_type(src, smt)) vtype = vsize == 4 ? TMP_F32_TYPE_TOKEN : TMP_F64_TYPE_TOKEN;
     if (vsize > 4 && !(reg >= XMM0 && reg <= XMM7)) vsize = 4;
 
     variable_info_t vi;
@@ -38,13 +38,13 @@ int i386_gnu_nasm_is_sign_type(lir_subject_t* s, sym_table_t* smt) {
     }
 }
 
-int i386_gnu_nasm_is_simd_type(lir_subject_t* s, sym_table_t* smt) {
+int i386_gnu_nasm_is_sse_type(lir_subject_t* s, sym_table_t* smt) {
     return LIR_is_float_subject(s, smt);
 }
 
 lir_operation_t i386_gnu_nasm_get_proper_mov(lir_subject_t* a, lir_subject_t* b, sym_table_t* smt, lir_operation_t base) {
-    int to_float   = i386_gnu_nasm_is_simd_type(a, smt);
-    int from_float = i386_gnu_nasm_is_simd_type(b, smt);
+    int to_float   = i386_gnu_nasm_is_sse_type(a, smt);
+    int from_float = i386_gnu_nasm_is_sse_type(b, smt);
 
     if (to_float) {
         if (from_float) {

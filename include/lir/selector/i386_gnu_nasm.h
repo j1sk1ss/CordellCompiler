@@ -36,15 +36,15 @@ lir_subject_t* i386_gnu_nasm_create_tmp(lir_registers_t reg, lir_subject_t* src,
    Returns 1 if this is a signed variable or not a variable at all. */
 int i386_gnu_nasm_is_sign_type(lir_subject_t* s, sym_table_t* smt);
 
-/* Checks a variable is SIMD by the provided variable ID. 
-   Note: SIMD in this context is a set of variable types such as 
+/* Checks a variable is SSE by the provided variable ID. 
+   Note: SSE in this context is a set of variable types such as 
          F64 (tmp/stack/glb) and F32(tmp/stack/glb).
    Params:
        - `vid` - Variable ID.
        - `smt` - Symtable.
    
-   Return 1 if the variable is SIMD. */
-int i386_gnu_nasm_is_simd_type(lir_subject_t* s, sym_table_t* smt);
+   Return 1 if the variable is SSE. */
+int i386_gnu_nasm_is_sse_type(lir_subject_t* s, sym_table_t* smt);
 
 /* Get a mov operation for given input operands. Will return the base, if we 
    won't change anything.

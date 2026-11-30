@@ -54,7 +54,7 @@ static cfg_dfs_action_t _instruction_selection_block(
     iterate_lir_instructions (bb) {
         int is_float = 0;
         iterate_lir_args (lir_subject_t* arg, lh, 0) {
-            if (i386_gnu_nasm_is_simd_type(arg, smt)) is_float = 1;
+            if (i386_gnu_nasm_is_sse_type(arg, smt)) is_float = 1;
         }
         lh->op = LIR_format_float_operation(lh->op, is_float);
 
@@ -63,10 +63,10 @@ static cfg_dfs_action_t _instruction_selection_block(
                 if (is_float) lh->op = i386_gnu_nasm_get_proper_mov(lh->farg, lh->sarg, smt, LIR_iMOV);
                 break;
             case LIR_GDREF:
-                if (i386_gnu_nasm_is_simd_type(lh->farg, smt)) lh->op = LIR_fGDREF;
+                if (i386_gnu_nasm_is_sse_type(lh->farg, smt)) lh->op = LIR_fGDREF;
                 break;
             case LIR_LDREF:
-                if (i386_gnu_nasm_is_simd_type(lh->sarg, smt)) lh->op = LIR_fLDREF;
+                if (i386_gnu_nasm_is_sse_type(lh->sarg, smt)) lh->op = LIR_fLDREF;
                 break;
             case LIR_NEG:
                 if (is_float) lh->op = LIR_fNEG;
@@ -292,7 +292,7 @@ static cfg_dfs_action_t _instruction_selection_block(
 
                 lir_subject_t* res = LIR_SUBJ_REG(AL, 1);
                 _insert_instruction_before(bb, LIR_create_block(LIR_format_float_operation(LIR_iMOV, is_float), a, lh->sarg, NULL), lh);
-                if (!is_float || !i386_gnu_nasm_is_simd_type(lh->farg, smt)) _insert_instruction_after(bb, LIR_create_block(LIR_iMOV, lh->farg, res, NULL), lh);
+                if (!is_float || !i386_gnu_nasm_is_sse_type(lh->farg, smt)) _insert_instruction_after(bb, LIR_create_block(LIR_iMOV, lh->farg, res, NULL), lh);
                 else {
                     lir_subject_t* integer = LIR_SUBJ_REG(EAX, 4);
                     _insert_instruction_after(bb, LIR_create_block(lh->farg->size == 4 ? LIR_CVTSI2SS : LIR_CVTSI2SD, lh->farg, integer, NULL), lh);

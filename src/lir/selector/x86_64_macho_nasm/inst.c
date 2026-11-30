@@ -131,11 +131,11 @@ typedef struct {
    Returns 1 if this is a register value, otherwise 0 */
 static int _get_abi_argument(int index, lir_subject_t* s, abi_argument_t* out, func_info_t* fi, sym_table_t* smt) {
     int dec_abi_regs[]  = { RDI,  RSI,  RDX,  RCX,  R8,   R9 };
-    int simd_abi_regs[] = { XMM0, XMM1, XMM2, XMM3, XMM4, XMM5, XMM6, XMM7 };
+    int sse_abi_regs[] = { XMM0, XMM1, XMM2, XMM3, XMM4, XMM5, XMM6, XMM7 };
 
     int is_float = 0;
     switch (s->t) {
-        case LIR_VARIABLE: is_float = x86_64_macho_nasm_is_simd_type(s, smt); break;
+        case LIR_VARIABLE: is_float = x86_64_macho_nasm_is_sse_type(s, smt); break;
         case LIR_NUMBER:   is_float = s->storage.num.is_float;                break;
         default: break;
     }
@@ -151,8 +151,8 @@ static int _get_abi_argument(int index, lir_subject_t* s, abi_argument_t* out, f
         regs_count = (int)(sizeof(dec_abi_regs) / sizeof(RAX));
     }
     else {
-        regs       = simd_abi_regs;
-        regs_count = (int)(sizeof(simd_abi_regs) / sizeof(XMM0));
+        regs       = sse_abi_regs;
+        regs_count = (int)(sizeof(sse_abi_regs) / sizeof(XMM0));
     }
 
     if (index >= regs_count) {
@@ -220,7 +220,7 @@ static cfg_dfs_action_t _instruction_selection_block(
         _materialize_external_globals(bb, lh, smt);
         int is_float = 0;
         iterate_lir_args (lir_subject_t* arg, lh, 0) {
-            if (x86_64_macho_nasm_is_simd_type(arg, smt)) is_float = 1;
+            if (x86_64_macho_nasm_is_sse_type(arg, smt)) is_float = 1;
         }
         lh->op = LIR_format_float_operation(lh->op, is_float);
 
@@ -229,10 +229,10 @@ static cfg_dfs_action_t _instruction_selection_block(
                 if (is_float) lh->op = x86_64_macho_nasm_get_proper_mov(lh->farg, lh->sarg, smt, LIR_iMOV);
                 break;
             case LIR_GDREF:
-                if (x86_64_macho_nasm_is_simd_type(lh->farg, smt)) lh->op = LIR_fGDREF;
+                if (x86_64_macho_nasm_is_sse_type(lh->farg, smt)) lh->op = LIR_fGDREF;
                 break;
             case LIR_LDREF:
-                if (x86_64_macho_nasm_is_simd_type(lh->sarg, smt)) lh->op = LIR_fLDREF;
+                if (x86_64_macho_nasm_is_sse_type(lh->sarg, smt)) lh->op = LIR_fLDREF;
                 break;
             case LIR_NEG:
                 if (is_float) lh->op = LIR_fNEG;
@@ -268,7 +268,7 @@ static cfg_dfs_action_t _instruction_selection_block(
             case LIR_FCLL: {
                 lir_subject_t* stack_arg;
                 while (queue_pop(stack_args, (void**)&stack_arg)) {
-                    _insert_instruction_before(bb, LIR_create_block(x86_64_macho_nasm_is_simd_type(stack_arg, smt) ? LIR_fSTARG : LIR_PUSH, stack_arg, NULL, NULL), lh);
+                    _insert_instruction_before(bb, LIR_create_block(x86_64_macho_nasm_is_sse_type(stack_arg, smt) ? LIR_fSTARG : LIR_PUSH, stack_arg, NULL, NULL), lh);
                 }
                 __attribute__ ((fallthrough));
             }
@@ -283,7 +283,7 @@ static cfg_dfs_action_t _instruction_selection_block(
                 /* Capture XMM0 before argument-register restoration overwrites it. */
                 lir_block_t* result = lh->next;
                 lir_block_t* restore_pos = lh;
-                if (result && result->op == LIR_LOADFRET && x86_64_macho_nasm_is_simd_type(result->farg, smt)) {
+                if (result && result->op == LIR_LOADFRET && x86_64_macho_nasm_is_sse_type(result->farg, smt)) {
                     result->op = LIR_fMOV;
                     result->sarg = x86_64_macho_nasm_create_tmp(XMM0, result->farg, smt, -1);
                     restore_pos = result;
@@ -513,7 +513,7 @@ static cfg_dfs_action_t _instruction_selection_block(
                 
                 lir_subject_t* res = LIR_SUBJ_REG(AL, 1);
                 _insert_instruction_before(bb, LIR_create_block(LIR_format_float_operation(LIR_iMOV, is_float), a, lh->sarg, NULL), lh);
-                if (!is_float || !x86_64_macho_nasm_is_simd_type(lh->farg, smt)) _insert_instruction_after(bb, LIR_create_block(LIR_iMOV, lh->farg, res, NULL), lh);
+                if (!is_float || !x86_64_macho_nasm_is_sse_type(lh->farg, smt)) _insert_instruction_after(bb, LIR_create_block(LIR_iMOV, lh->farg, res, NULL), lh);
                 else {
                     lir_subject_t* integer = LIR_SUBJ_REG(EAX, 4);
                     _insert_instruction_after(bb, LIR_create_block(lh->farg->size == 4 ? LIR_CVTSI2SS : LIR_CVTSI2SD, lh->farg, integer, NULL), lh);
