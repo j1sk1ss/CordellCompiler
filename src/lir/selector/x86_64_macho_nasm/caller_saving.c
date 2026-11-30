@@ -126,21 +126,14 @@ static inline int _same_full_register(lir_subject_t* a, lir_subject_t* b) {
 }
 
 static inline lir_block_t* _find_pre_argload(lir_block_t* lh, lir_block_t* ex) {
-    lir_subject_t* last = NULL;
     while (lh && lh != ex) {
-        if (lh->op == LIR_PUSH || lh->op == LIR_fPUSH || lh->op == LIR_fSTARG) {
-            last = lh->farg;
-            goto _next_inst;
-        }
+        if (lh->op == LIR_PUSH || lh->op == LIR_fPUSH || lh->op == LIR_fSTARG) goto _next_inst;
         if (
-            !last && LIR_is_movop(lh->op) && 
-            lh->farg && lh->farg->t == LIR_REGISTER && 
-            _is_function_arg(lh->farg->storage.reg.reg)
+            LIR_is_movop(lh->op) && lh->farg && lh->farg->t == LIR_REGISTER &&
+            _is_function_arg(lh->farg->storage.reg.reg) &&
+            lh->prev && (lh->prev->op == LIR_PUSH || lh->prev->op == LIR_fPUSH) &&
+            _same_full_register(lh->prev->farg, lh->farg)
         ) goto _next_inst;
-        if (last && LIR_is_movop(lh->op) && (LIR_subj_equals(last, lh->farg) || _same_full_register(last, lh->farg))) {
-            last = NULL;
-            goto _next_inst;
-        }
         return lh;
 _next_inst: {}
         lh = lh->prev;
@@ -164,7 +157,20 @@ static int _count_post_argload_pushes(lir_block_t* pre, lir_block_t* call) {
     return count;
 }
 
+/* Check whether the block is a call result capture placed right after the call.
+   Params:
+       - `lh` - Lir block.
+   
+   Returns 1 if this is a result capture, otherwise 0 */
+static inline int _is_result_capture(lir_block_t* lh) {
+    return (
+        LIR_is_movop(lh->op) &&
+        lh->sarg && lh->sarg->t == LIR_REGISTER && lh->sarg->storage.reg.reg == XMM0
+    );
+}
+
 static inline lir_block_t* _find_post_argunload(lir_block_t* lh, lir_block_t* ex, int skip_pops) {
+    if (lh && lh != ex && _is_result_capture(lh)) lh = lh->next;
     while (lh && lh != ex) {
         if ((lh->op == LIR_POP || lh->op == LIR_fPOP) && skip_pops-- > 0) {
             lh = lh->next;
@@ -228,6 +234,11 @@ int x86_64_macho_nasm_caller_saving(cfg_ctx_t* cctx, sym_table_t* smt) {
                         for (int i = 0; i < dirty_count; i++) {
                             set_add(&save_regs, (void*)dirty_regs[i]);
                         }
+
+                        if (
+                            lh->next && _is_result_capture(lh->next) &&
+                            lh->next->farg && lh->next->farg->t == LIR_REGISTER
+                        ) set_remove(&save_regs, (void*)LIR_format_register(lh->next->farg->storage.reg.reg, CONF_get_full_bytness()));
                         
                         set_free(&visited_funcs);
                         
