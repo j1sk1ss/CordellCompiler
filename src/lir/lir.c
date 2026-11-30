@@ -231,7 +231,7 @@ int LIR_is_memory_write(lir_block_t* block) {
    Returns 1 for a scalar float, otherwise 0. */
 int LIR_is_float_subject(lir_subject_t* subj, sym_table_t* smt) {
     if (!subj) return 0;
-    if (subj->t == LIR_NUMBER) return subj->storage.num.is_float;
+    if (subj->t == LIR_NUMBER)   return subj->storage.num.is_float;
     if (subj->t == LIR_REGISTER) return LIR_is_xmm_register(subj->storage.reg.reg);
     if (subj->t != LIR_VARIABLE && subj->t != LIR_GLVARIABLE) return 0;
     variable_info_t vi;

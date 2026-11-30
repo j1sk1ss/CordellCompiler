@@ -390,10 +390,10 @@ static cfg_dfs_action_t _instruction_selection_block(
             default: break;
         }
         switch (lh->op) {
-            case LIR_fADD: lh->op = lh->sarg->size == 4 ? LIR_ADDSS : LIR_ADDSD; break;
-            case LIR_fSUB: lh->op = lh->sarg->size == 4 ? LIR_SUBSS : LIR_SUBSD; break;
-            case LIR_fMUL: lh->op = lh->sarg->size == 4 ? LIR_MULSS : LIR_MULSD; break;
-            case LIR_fDIV: lh->op = lh->sarg->size == 4 ? LIR_DIVSS : LIR_DIVSD; break;
+            case LIR_fADD: lh->op = lh->sarg->size == 4 ? LIR_ADDSS   : LIR_ADDSD;   break;
+            case LIR_fSUB: lh->op = lh->sarg->size == 4 ? LIR_SUBSS   : LIR_SUBSD;   break;
+            case LIR_fMUL: lh->op = lh->sarg->size == 4 ? LIR_MULSS   : LIR_MULSD;   break;
+            case LIR_fDIV: lh->op = lh->sarg->size == 4 ? LIR_DIVSS   : LIR_DIVSD;   break;
             case LIR_FCMP: lh->op = lh->farg->size == 4 ? LIR_UCOMISS : LIR_UCOMISD; break;
             default: break;
         }
