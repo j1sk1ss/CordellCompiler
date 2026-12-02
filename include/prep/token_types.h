@@ -235,5 +235,6 @@ long         TKN_convert_type_size(type_size_t t);
 int          TKN_token_priority(token_t* token);
 token_type_t TKN_get_var_from_type(token_type_t t);
 int          TKN_is_unknown_numeric(token_type_t t);
+int          TKN_is_cmp_op(token_type_t op);
 
 #endif

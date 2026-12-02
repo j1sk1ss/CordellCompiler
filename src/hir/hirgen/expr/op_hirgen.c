@@ -181,42 +181,41 @@ hir_subject_t* HIR_generate_operand(ast_node_t* node, hir_ctx_t* ctx, sym_table_
             }
 
             hir_subject_type_t res_type = op->t->t_type != RTAKE_BIT_TOKEN ? HIR_promote_types(lt1->t, lt2->t) : lt2->t;
+            lt1 = HIR_generate_implconv(ctx, MAX(lt1->ptr, lt2->ptr), res_type, lt1, smt);
+            lt2 = HIR_generate_implconv(ctx, MAX(lt1->ptr, lt2->ptr), res_type, lt2, smt);
+            if (TKN_is_cmp_op(op->t->t_type) && HIR_is_float(res_type)) res_type = HIR_TMPVARU64;
+
             res = HIR_SUBJ_TMPVAR(res_type, VRTB_ADD_TMP_PF(res_type, lt1, lt2, smt));
             res->ptr = MAX(lt1->ptr, lt2->ptr);
             
-            lt1 = HIR_generate_implconv(ctx, res->ptr, res->t, lt1, smt);
-            lt2 = HIR_generate_implconv(ctx, res->ptr, res->t, lt2, smt);
             switch (op->t->t_type) {
                 case PLUS_TOKEN:          HIR_BLOCK3(ctx, HIR_iADD, res, lt1, lt2);  break;
                 case BITOR_TOKEN:         HIR_BLOCK3(ctx, HIR_bOR, res, lt1, lt2);   break;
                 case MINUS_TOKEN:         HIR_BLOCK3(ctx, HIR_iSUB, res, lt1, lt2);  break;
-                case LOWER_TOKEN:         HIR_BLOCK3(ctx, HIR_iLWR, res, lt1, lt2);  break;
                 case BITAND_TOKEN:        HIR_BLOCK3(ctx, HIR_bAND, res, lt1, lt2);  break;
                 case BITXOR_TOKEN:        HIR_BLOCK3(ctx, HIR_bXOR, res, lt1, lt2);  break;
                 case DIVIDE_TOKEN:        HIR_BLOCK3(ctx, HIR_iDIV, res, lt1, lt2);  break;
                 case MODULO_TOKEN:        HIR_BLOCK3(ctx, HIR_iMOD, res, lt1, lt2);  break;
-                case LARGER_TOKEN:        HIR_BLOCK3(ctx, HIR_iLRG, res, lt1, lt2);  break;
-                case LOWEREQ_TOKEN:       HIR_BLOCK3(ctx, HIR_iLRE, res, lt1, lt2);  break;
-                case COMPARE_TOKEN:       HIR_BLOCK3(ctx, HIR_iCMP, res, lt1, lt2);  break;
-                case LARGEREQ_TOKEN:      HIR_BLOCK3(ctx, HIR_iLGE, res, lt1, lt2);  break;
-                case NCOMPARE_TOKEN:      HIR_BLOCK3(ctx, HIR_iNMP, res, lt1, lt2);  break;
                 case MULTIPLY_TOKEN:      HIR_BLOCK3(ctx, HIR_iMUL, res, lt1, lt2);  break;
                 case BITMOVE_LEFT_TOKEN:  HIR_BLOCK3(ctx, HIR_iBLFT, res, lt1, lt2); break;
                 case BITMOVE_RIGHT_TOKEN: HIR_BLOCK3(ctx, HIR_iBRHT, res, lt1, lt2); break;
-                case RTAKE_BIT_TOKEN: {
-                    if (HIR_is_sign(res_type)) { // sign extension is needed
-                        hir_subject_t *moved_cont = HIR_SUBJ_TMPVAR(res_type, VRTB_ADD_TMP_PF(res_type, lt1, lt2, smt)),
-                                      *move       = HIR_SUBJ_TMPVAR(res_type, VRTB_ADD_TMP_PF(res_type, lt2, lt2, smt));
-                        HIR_BLOCK3(
-                            ctx, HIR_iSUB, move, 
-                            HIR_generate_implconv(ctx, 0, res_type, HIR_SUBJ_CONST(HIR_get_type_size(res_type) * CONF_get_full_bytness()), smt), lt2
-                        );
-                        HIR_BLOCK3(ctx, HIR_iBLFT, moved_cont, lt1, move);
-                        HIR_BLOCK3(ctx, HIR_iBRHT, res, moved_cont, move);
-                    }
-                    
-                    break;
-                }
+                // logic operands
+                case LOWER_TOKEN:         HIR_BLOCK3(ctx, HIR_iLWR, res, lt1, lt2);  break;
+                case LARGER_TOKEN:        HIR_BLOCK3(ctx, HIR_iLRG, res, lt1, lt2);  break;
+                case COMPARE_TOKEN:       HIR_BLOCK3(ctx, HIR_iCMP, res, lt1, lt2);  break;
+                case LOWEREQ_TOKEN:       HIR_BLOCK3(ctx, HIR_iLRE, res, lt1, lt2);  break;
+                case LARGEREQ_TOKEN:      HIR_BLOCK3(ctx, HIR_iLGE, res, lt1, lt2);  break;
+                case NCOMPARE_TOKEN:      HIR_BLOCK3(ctx, HIR_iNMP, res, lt1, lt2);  break;
+                CONDITIONAL_CASE(RTAKE_BIT_TOKEN, HIR_is_sign(res_type), 
+                    hir_subject_t *moved_cont = HIR_SUBJ_TMPVAR(res_type, VRTB_ADD_TMP_PF(res_type, lt1, lt2, smt)),
+                                  *move       = HIR_SUBJ_TMPVAR(res_type, VRTB_ADD_TMP_PF(res_type, lt2, lt2, smt));
+                    HIR_BLOCK3(
+                        ctx, HIR_iSUB, move, 
+                        HIR_generate_implconv(ctx, 0, res_type, HIR_SUBJ_CONST(HIR_get_type_size(res_type) * CONF_get_full_bytness()), smt), lt2
+                    );
+                    HIR_BLOCK3(ctx, HIR_iBLFT, moved_cont, lt1, move);
+                    HIR_BLOCK3(ctx, HIR_iBRHT, res, moved_cont, move);
+                )
                 default: break;
             }
 

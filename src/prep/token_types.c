@@ -380,3 +380,15 @@ int TKN_is_unknown_numeric(token_type_t t) {
         default:                       return 0;
     }
 }
+
+int TKN_is_cmp_op(token_type_t op) {
+    switch (op) {
+        case LOWER_TOKEN:
+        case LARGER_TOKEN:
+        case COMPARE_TOKEN:
+        case LOWEREQ_TOKEN:
+        case LARGEREQ_TOKEN:
+        case NCOMPARE_TOKEN: return 1;
+        default:             return 0;
+    }
+}
