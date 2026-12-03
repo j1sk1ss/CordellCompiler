@@ -296,7 +296,9 @@ static token_t* _give_next_token(char* buffer, ssize_t bytes_read, ssize_t* off,
         }
 
         if (!was_spec && ct == CHAR_QUOTE && !ctx->squt) {
-            ctx->mqut = !ctx->mqut;
+            ctx->mqut     = !ctx->mqut;
+            ctx->in_token = 1;
+            ctx->ttype    = STRING_VALUE_TOKEN;
             continue;
         }
         
