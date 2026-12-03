@@ -250,7 +250,7 @@ static cfg_dfs_action_t _instruction_selection_block(
                 lh->targ = b;
 
                 if (is_sign) _insert_instruction_before(bb, LIR_create_block(LIR_CDQ, NULL, NULL, NULL), lh);
-                else         _insert_instruction_before(bb, LIR_create_block(LIR_bXOR, mod, mod, mod), lh);
+                else         _insert_instruction_before(bb, LIR_create_block(LIR_iMOV, mod, LIR_SUBJ_CONST(0), NULL), lh);
                 if (lh->op != LIR_iMOD) {
                     lh->farg = i386_gnu_nasm_create_tmp(EAX, lh->farg, smt, -1);
                     _insert_instruction_after(bb, LIR_create_block(LIR_iMOV, oldres, lh->farg, NULL), lh);

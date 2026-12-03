@@ -380,7 +380,7 @@ _proceed_arithmetics: {}
                 lh->targ = b;
 
                 if (is_sign) _insert_instruction_before(bb, LIR_create_block(LIR_CQO, NULL, NULL, NULL), lh);
-                else         _insert_instruction_before(bb, LIR_create_block(LIR_bXOR, mod, mod, mod), lh);
+                else         _insert_instruction_before(bb, LIR_create_block(LIR_iMOV, mod, LIR_SUBJ_CONST(0), NULL), lh);
                 if (lh->op != LIR_iMOD) {
                     lh->farg = x86_64_gnu_nasm_create_tmp(RAX, lh->farg, smt, -1);
                     _insert_instruction_after(bb, LIR_create_block(LIR_iMOV, oldres, lh->farg, NULL), lh);
