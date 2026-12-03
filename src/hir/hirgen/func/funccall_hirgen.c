@@ -97,7 +97,8 @@ static ret_type_t _resolve_function_overload(hir_subject_t* callee, func_info_t*
     }
 
     if (target_fi->rtype) {
-        info = _convert_type_to_htype(target_fi->rtype->sinfo.t_id, smt);
+        info     = _convert_type_to_htype(target_fi->rtype->sinfo.t_id, smt);
+        info.ptr = target_fi->rtype->t->flags.ptr;
     }
 
     list_t funcs;
@@ -231,11 +232,11 @@ hir_subject_t* HIR_generate_funccall(ast_node_t* node, hir_ctx_t* ctx, sym_table
     }
 
     hir_subject_t* res = HIR_SUBJ_TMPVAR(
-        ret_info.t, VRTB_add_info(NULL, ret_info.tt, NO_SYMBOL_ID, 
-        (basic_object_info_t) { .ptr = ret_info.ptr }, &smt->v)
+        ret_info.t, 
+        VRTB_add_info(NULL, ret_info.tt, NO_SYMBOL_ID, (basic_object_info_t) { .ptr = ret_info.ptr }, &smt->v)
     );
     
-    res->ptr = fi.rtype ? fi.rtype->t->flags.ptr : 0;
+    res->ptr = ret_info.ptr;
     HIR_BLOCK3(ctx, st_op, res, call_subj, args);
     return res;
 }
