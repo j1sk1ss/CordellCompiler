@@ -104,7 +104,7 @@ static int _replace_with_copy(lir_block_t* l, map_t* gen, lir_subject_type_t t) 
 static inline int _is_local_variable(lir_subject_t* s, sym_table_t* smt) {
     if (!s || s->t != LIR_VARIABLE) return 0;
     variable_info_t vi;
-    return VRTB_get_info_id(s->storage.var.v_id, &vi, &smt->v) && !vi.vfs.glob;
+    return VRTB_get_info_id(s->storage.var.v_id, &vi, &smt->v) && !vi.vfs.glob && !vi.vmi.vlatile;
 }
 
 /* Check whether an instruction can generate a copy-propagation fact.

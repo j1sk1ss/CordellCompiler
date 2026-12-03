@@ -13,6 +13,7 @@ int HIR_generate_asmblock(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) {
             return 0;
         }
         
+        if (HIR_is_vartype(el->t)) VRTB_set_volatile(el->storage.var.v_id, &smt->v);
         HIR_BLOCK1(ctx, HIR_VRUSE, el);
         list_add(&args->storage.list.h, HIR_copy_subject(el));
     }
