@@ -38,6 +38,7 @@ typedef struct {
     hir_subject_type_t t;
     token_type_t       tt;
     int                ptr;
+    int                resolved : 1;
 } ret_type_t;
 
 static inline ret_type_t _convert_type_to_htype(symbol_id_t t_id, sym_table_t* smt) {
@@ -48,15 +49,15 @@ static inline ret_type_t _convert_type_to_htype(symbol_id_t t_id, sym_table_t* s
         switch (ti.t) {
             case TYPE_PRIMITIVE: {
                 token_t _ = { .t_type = ti.body.primitive.token, .flags.ptr = ti.ptr };
-                return (ret_type_t) { .f_id = NO_SYMBOL_ID, .ptr = ti.ptr, .t = HIR_get_tmptype_tkn(&_, 0), .tt = _.t_type };
+                return (ret_type_t) { .f_id = NO_SYMBOL_ID, .ptr = ti.ptr, .t = HIR_get_tmptype_tkn(&_, 0), .tt = _.t_type, .resolved = 1 };
             }
             case TYPE_SIGNATURE: return _convert_type_to_htype(ti.body.signature.ret_type, smt);
-            case TYPE_CUSTOM:    return (ret_type_t) { .f_id = NO_SYMBOL_ID, .ptr = ti.ptr, .t = HIR_STKVARU8, .tt = U8_TYPE_TOKEN };
-            default:             return (ret_type_t) { .f_id = NO_SYMBOL_ID, .ptr = 0, .t = HIR_STKVARU64, .tt = U64_TYPE_TOKEN };
+            case TYPE_CUSTOM:    return (ret_type_t) { .f_id = NO_SYMBOL_ID, .ptr = ti.ptr, .t = HIR_STKVARU8, .tt = U8_TYPE_TOKEN, .resolved = 1 };
+            default:             return (ret_type_t) { .f_id = NO_SYMBOL_ID, .ptr = 0, .t = HIR_STKVARU64, .tt = U64_TYPE_TOKEN, .resolved = 1 };
         }
     }
 
-    return (ret_type_t) { .f_id = NO_SYMBOL_ID, .ptr = 0, .t = HIR_STKVARU64, .tt = U64_TYPE_TOKEN };
+    return (ret_type_t) { .f_id = NO_SYMBOL_ID, .ptr = 0, .t = HIR_STKVARU64, .tt = U64_TYPE_TOKEN, .resolved = 0 };
 }
 
 /* De-overload for functions in HIR.
@@ -82,10 +83,10 @@ Params:
     - `smt` - Symtable.
 
 Returns 1 if succeeds */
-static ret_type_t _resolve_function_overload(hir_subject_t* callee, func_info_t* target_fi, hir_subject_t* args, sym_table_t* smt, int ret) {
+static ret_type_t _resolve_function_overload(hir_subject_t* callee, func_info_t* target_fi, hir_subject_t* args, sym_table_t* smt) {
     if (!callee) return (ret_type_t) { .f_id = NO_SYMBOL_ID, .ptr = 0, .t = HIR_STKVARU64 };
 
-    ret_type_t info;
+    ret_type_t info = { .ptr = 0, .t = HIR_STKVARU64, .tt = U64_TYPE_TOKEN };
     if (callee->t != HIR_FNAME && target_fi->id == NO_SYMBOL_ID) {
         info = (ret_type_t) { .ptr = 0, .t = HIR_STKVARU64 };
         variable_info_t vi;
@@ -138,7 +139,7 @@ static ret_type_t _resolve_function_overload(hir_subject_t* callee, func_info_t*
         }
 
         if (resolved) {
-            if (ret && resolved->rtype) info = _convert_type_to_htype(resolved->rtype->sinfo.t_id, smt);
+            if (resolved->rtype) info = _convert_type_to_htype(resolved->rtype->sinfo.t_id, smt);
             callee->storage.str.s_id = resolved->id;
         }
     }
@@ -211,7 +212,7 @@ hir_subject_t* HIR_generate_funccall(ast_node_t* node, hir_ctx_t* ctx, sym_table
     }
     
     func_info_t resolved;
-    ret_type_t ret_info = _resolve_function_overload(call_subj, &fi, args, smt, ret);
+    ret_type_t ret_info = _resolve_function_overload(call_subj, &fi, args, smt);
     if (FNTB_get_info_id(ret_info.f_id, &resolved, &smt->f)) {
         int arg_offset = 0, arg_count = list_size(&args->storage.list.h);
         fn_iterate_args (&resolved) {
@@ -226,7 +227,7 @@ hir_subject_t* HIR_generate_funccall(ast_node_t* node, hir_ctx_t* ctx, sym_table
         }
     }
 
-    if (!ret) {
+    if (!ret && !ret_info.resolved) {
         HIR_BLOCK3(ctx, op, NULL, call_subj, args);
         return NULL;
     }
@@ -238,5 +239,10 @@ hir_subject_t* HIR_generate_funccall(ast_node_t* node, hir_ctx_t* ctx, sym_table
     
     res->ptr = ret_info.ptr;
     HIR_BLOCK3(ctx, st_op, res, call_subj, args);
+    if (!ret) {
+        HIR_BLOCK1(ctx, HIR_VRUSE, HIR_copy_subject(res));
+        return NULL;
+    }
+
     return res;
 }
