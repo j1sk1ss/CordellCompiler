@@ -144,8 +144,9 @@ _shifted_to_memory: {}
             const char* modifier = _get_mem_modifier(v->size);
             if (flag == LEA_FLAG) modifier = "";
             const char* offset_base = _format_lir_register(v->storage.var.base);
-            if (v->storage.var.offset > 0) snprintf(buffer, sizeof(_buffers[0]), "%s[%s - %d]", modifier, offset_base, v->storage.var.offset);
-            else snprintf(buffer, sizeof(_buffers[0]), "%s[%s + %d]", modifier, offset_base, ABS(v->storage.var.offset));
+            if (v->storage.var.offset > 0)      snprintf(buffer, sizeof(_buffers[0]), "%s[%s - %d]", modifier, offset_base, v->storage.var.offset);
+            else if (v->storage.var.offset < 0) snprintf(buffer, sizeof(_buffers[0]), "%s[%s + %d]", modifier, offset_base, ABS(v->storage.var.offset));
+            else                                snprintf(buffer, sizeof(_buffers[0]), "%s[%s]", modifier, offset_base);
             return buffer;
         }
         case LIR_REGISTER: {
