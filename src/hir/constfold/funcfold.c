@@ -34,19 +34,47 @@ static int _register_params(symbol_id_t f_id, list_t* args, map_t* fcalls) {
     return 1;
 }
 
+static symbol_id_t _find_function(hir_subject_t* callee, sym_table_t* smt) {
+    if (callee->t == HIR_FNAME) return callee->storage.str.s_id;
+    if (!HIR_is_vartype(callee->t)) return NO_SYMBOL_ID;
+
+    symbol_id_t f_id = NO_SYMBOL_ID;
+    set_t slaves;
+    ALLIAS_get_slaves(callee->storage.var.v_id, &slaves, &smt->m);
+    if (set_size(&slaves) == 1) {
+        set_foreach (symbol_id_t slave, &slaves) {
+            func_info_t fi;
+            if (FNTB_get_info_id(slave, &fi, &smt->f)) f_id = fi.id;
+        }
+    }
+
+    set_free(&slaves);
+    return f_id;
+}
+
 /* Register a new function call in function call map.
    Params:
        - `cctx` - CFG context.
        - `fcalls` - Function call map.
    
    Returns 1 if succeeds. */
-static int _register_fcalls(cfg_ctx_t* cctx, map_t* fcalls) {
+static int _register_fcalls(cfg_ctx_t* cctx, map_t* fcalls, sym_table_t* smt) {
     foreach (cfg_func_t* fb, &cctx->funcs) {
+        if (!fb->used) continue;
         foreach (cfg_block_t* bb, &fb->blocks) {
             iterate_hir_instructions (bb) {
                 switch (hh->op) {
+                    case HIR_UFCLL:
+                    case HIR_STORE_UFCLL:
                     case HIR_FCLL:
-                    case HIR_STORE_FCLL: _register_params(hh->sarg->storage.str.s_id, &hh->targ->storage.list.h, fcalls); break;
+                    case HIR_STORE_FCLL: {
+                        symbol_id_t f_id = _find_function(hh->sarg, smt);
+                        if (
+                            f_id == NO_SYMBOL_ID ||
+                            !_register_params(f_id, &hh->targ->storage.list.h, fcalls)
+                        ) return 0;
+                        break;
+                    }
                     default: break;
                 }
             }
@@ -142,8 +170,7 @@ static int _unload_fcalls(list_t* l) {
 int HIR_sparse_const_funcall_propagation(cfg_ctx_t* cctx, sym_table_t* smt) {
     map_t fcalls;
     map_init(&fcalls, MAP_NO_CMP);
-    _register_fcalls(cctx, &fcalls);
-    int res = _propagate_params(cctx, smt, &fcalls);
+    int res = _register_fcalls(cctx, &fcalls, smt) && _propagate_params(cctx, smt, &fcalls);
     map_free_force_op(&fcalls, (int (*)(void*))_unload_fcalls);
     return res;
 }
