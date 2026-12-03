@@ -334,7 +334,7 @@ _predefine_64size: {}
             int folded = 0;
             do {
                 folded = 0;
-                HIR_sparse_const_propagation(&dagctx, &smt);
+                HIR_sparse_const_propagation(&cfgctx, &dagctx, &smt);
                 folded = HIR_sparse_const_funcall_propagation(&cfgctx, &smt) || folded;
                 folded = HIR_sparce_const_fret_propagation(&cfgctx, &smt)    || folded;
             } while (folded);

@@ -10,11 +10,12 @@
 /* Fill define slot in the symtable according to the DAG context.
    Note: This function doesn't change the code.
    Params:
+       - `cctx` - CFG context.
        - `dctx` - DAG context.
        - `smt` - Symtable.
    
    Returns 1 on success, otherwise 0. */
-int HIR_sparse_const_propagation(dag_ctx_t* dctx, sym_table_t* smt);
+int HIR_sparse_const_propagation(cfg_ctx_t* cctx, dag_ctx_t* dctx, sym_table_t* smt);
 
 /* Update define slots for loaded arguments in functions. It will collect all
    function calls, and if same function calls have same arguments (and these

@@ -101,7 +101,7 @@ static int _extract_variable_value(hir_subject_t* s, sym_table_t* smt, long* val
 
     if (HIR_is_vartype(s->t)) {
         variable_info_t vi;
-        if (VRTB_get_info_id(s->storage.var.v_id, &vi, &smt->v) && vi.vdi.defined == DEFINED_VARIABLE) {
+        if (VRTB_get_info_id(s->storage.var.v_id, &vi, &smt->v) && !vi.vmi.vlatile && vi.vdi.defined == DEFINED_VARIABLE) {
             *val = vi.vdi.definition;
             return 1;
         }
@@ -136,6 +136,7 @@ static int _propagate_params(cfg_ctx_t* cctx, sym_table_t* smt, map_t* fcalls) {
                 if (
                     param_index + 1 < list_size(rargs)                         &&
                     VRTB_get_info_id(hh->farg->storage.var.v_id, &vi, &smt->v) &&
+                    !vi.vmi.vlatile                                            &&
                     vi.vdi.defined != DEFINED_VARIABLE
                 ) {
                     long value = 0;

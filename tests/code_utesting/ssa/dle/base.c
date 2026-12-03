@@ -114,7 +114,7 @@ int main(int argc, char* argv[]) {
     dag_ctx_t dagctx = { 0 };
     HIR_DAG_init(&dagctx);
     HIR_DAG_generate(&cfgctx, &dagctx, &smt);
-    HIR_sparse_const_propagation(&dagctx, &smt);
+    HIR_sparse_const_propagation(&cfgctx, &dagctx, &smt);
     HIR_LOOP_perform_dle(&lctx, &smt);
     HIR_DAG_unload(&dagctx);
 

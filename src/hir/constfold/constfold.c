@@ -46,7 +46,8 @@ _parse_number_complete: {}
             variable_info_t vi;
             if (
                 HIR_is_vartype(nd->src->t) && 
-                VRTB_get_info_id(nd->src->storage.var.v_id, &vi, &smt->v) && vi.vdi.defined
+                VRTB_get_info_id(nd->src->storage.var.v_id, &vi, &smt->v) &&
+                !vi.vmi.vlatile && vi.vdi.defined
             ) {
                 cnst->t     = HIR_I64CONSTVAL;
                 cnst->value = vi.vdi.definition;
@@ -78,12 +79,44 @@ static int _const_args(dag_node_t* nd, dag_node_t** args, int args_size) {
     return 1;
 }
 
-int HIR_sparse_const_propagation(dag_ctx_t* dctx, sym_table_t* smt) {
+static void _prepare_const_propagation(cfg_ctx_t* cctx, set_t* overdefined, sym_table_t* smt) {
+    map_foreach (variable_info_t* vi, &smt->v.vartb) {
+        if (!vi->vmi.vlatile) continue;
+        set_add(overdefined, (void*)vi->v_id);
+        VRTB_update_definition(vi->v_id, FIELD_NO_CHANGE, vi->v_id, &smt->v, 1);
+    }
+
+    foreach (cfg_func_t* fb, &cctx->funcs) {
+        foreach (cfg_block_t* bb, &fb->blocks) {
+            iterate_hir_instructions (bb) {
+                if (hh->op != HIR_STASM) continue;
+                foreach (hir_subject_t* arg, &hh->targ->storage.list.h) {
+                    if (!HIR_is_vartype(arg->t)) continue;
+                    set_t slaves;
+                    ALLIAS_get_slaves(arg->storage.var.v_id, &slaves, &smt->m);
+                    set_add(&slaves, (void*)arg->storage.var.v_id);
+                    set_foreach (symbol_id_t slave, &slaves) {
+                        set_add(overdefined, (void*)slave);
+                        VRTB_update_definition(slave, FIELD_NO_CHANGE, slave, &smt->v, 1);
+                    }
+
+                    set_free(&slaves);
+                }
+            }
+        }
+    }
+}
+
+int HIR_sparse_const_propagation(cfg_ctx_t* cctx, dag_ctx_t* dctx, sym_table_t* smt) {
+    set_t overdefined;
+    set_init(&overdefined, SET_NO_CMP);
+    _prepare_const_propagation(cctx, &overdefined, smt);
     int changed = 0;
     do {
         changed = 0;
         map_foreach (dag_node_t* nd, &dctx->dag) {
             if (HIR_is_float(nd->src->t) && !nd->src->ptr) continue;
+            if (HIR_is_vartype(nd->src->t) && set_has(&overdefined, (void*)nd->src->storage.var.v_id)) continue;
             switch (nd->op) {
                 case HIR_PHI: {
                     if (!nd->src->home || !nd->src->home->targ) break;
@@ -135,6 +168,7 @@ int HIR_sparse_const_propagation(dag_ctx_t* dctx, sym_table_t* smt) {
             dag_node_t* args[4] = { NULL };
             if (!_const_args(nd, args, 4)) {
                 print_error("Argument flattening error!");
+                set_free(&overdefined);
                 return 0;
             }
             
@@ -245,6 +279,6 @@ _binary_operation_fold: {}
             }
         }
     } while (changed);
+    set_free(&overdefined);
     return 1;
 }
-// TODO: We can kill some branches after constant folding, but to re-apply new results, we need either to re-calucate DAG or idk.

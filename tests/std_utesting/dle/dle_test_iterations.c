@@ -458,7 +458,7 @@ static int _test_constant_propagation(void) {
     dag_ctx_t dag = { 0 };
     HIR_DAG_init(&dag);
     HIR_DAG_generate(&f.cfg.ctx, &dag, &f.smt);
-    HIR_sparse_const_propagation(&dag, &f.smt);
+    HIR_sparse_const_propagation(&f.cfg.ctx, &dag, &f.smt);
     assert(HIR_LOOP_analyze_iterations(&f.loop, &info, &f.smt), "Analysis after propagation failed!");
     assert(info.count == 4, "Analysis did not use arithmetic constants computed by propagation!");
     loop_iterator_info_t* iterator = list_get_head(&info.iterators);

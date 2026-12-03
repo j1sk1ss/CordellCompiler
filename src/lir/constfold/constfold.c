@@ -13,7 +13,7 @@ static int _apply_constfold_on_subject(lir_subject_t* s, sym_table_t* smt) {
     ) return 0;
 
     variable_info_t vi;
-    if (!VRTB_get_info_id(s->storage.var.v_id, &vi, &smt->v)) return 0;
+    if (!VRTB_get_info_id(s->storage.var.v_id, &vi, &smt->v) || vi.vmi.vlatile) return 0;
     if (TKN_is_float(vi.type) && !vi.vfs.ptr) return 0;
     if (vi.vdi.defined == DEFINED_VARIABLE) {
         s->storage.cnst.value = vi.vdi.definition;
