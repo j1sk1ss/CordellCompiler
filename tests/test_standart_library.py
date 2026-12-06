@@ -1,10 +1,18 @@
+""" Test whether the standart library works.
+    This test not ownly checks whether the library compiles, but also
+    checks whether the library works correct. For instance, is a list
+    adds data at the start? Or a set has only one entry for a key.
+Returns:
+    An exception if the standart library isn't working.
+"""
+
 import os
 import sys
 import json
 import argparse
 import subprocess
-from pathlib import Path
 
+from pathlib import Path
 from misc.builder import (
     CCBuilder, 
     default_compiler,
@@ -22,7 +30,6 @@ def _run_test(binary: str) -> bool:
     if proc.returncode != 0:
         if proc.stdout:
             print(proc.stdout, end="")
-
         if proc.stderr:
             print(proc.stderr, file=sys.stderr, end="")
 
