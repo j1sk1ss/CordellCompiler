@@ -1,23 +1,27 @@
-"""GCC selection and backend build regressions (make build-test)."""
-import itertools
+""" Test whether the compiler build or not and why
+    This is an important script which check whether we forget to
+    add something to include path in the makefile.
+Returns:
+    An exception if GCC won't build the compiler
+"""
+
 import os
-from pathlib import Path
 import shlex
-import subprocess
 import tempfile
 import unittest
+import itertools
+import subprocess
+
+from pathlib import Path
 from unittest.mock import patch
-
 from misc.builder import CCBuilder, CCBuilderConfig, default_compiler
-
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKENDS = {
-    "x86_64_gnu_nasm": ("x86_64", "linux64"),
+    "x86_64_gnu_nasm":   ("x86_64", "linux64"),
     "x86_64_macho_nasm": ("x86_64", "macho64"),
-    "i386_gnu_nasm": ("i386", "i386"),
+    "i386_gnu_nasm":     ("i386",   "i386"),
 }
-
 
 class CompilerSelectionTests(unittest.TestCase):
     def test_make_overrides_builtin_cc(self):
@@ -51,7 +55,6 @@ class CompilerSelectionTests(unittest.TestCase):
                     command = run.call_args.args[0]
                     self.assertEqual(command[:len(shlex.split(compiler))], shlex.split(compiler))
 
-
 class BackendBuildTests(unittest.TestCase):
     def run_checked(self, command, cwd=ROOT):
         result = subprocess.run(command, cwd=cwd, text=True, capture_output=True)
@@ -73,18 +76,25 @@ class BackendBuildTests(unittest.TestCase):
             combinations.append((0, 0, 0))
             for flags in combinations:
                 with self.subTest(disabled=flags):
-                    switches = [f"CPL_DISABLE_{name.upper()}={flag}"
-                                for name, flag in zip(BACKENDS, flags)]
+                    switches = [
+                        f"CPL_DISABLE_{name.upper()}={flag}"
+                        for name, flag in zip(BACKENDS, flags)
+                    ]
+                    
                     self.run_checked(make + switches)
                     symbols = self.run_checked(["nm", str(binary)])
+                    
                     for (name, (arch, system)), disabled in zip(BACKENDS.items(), flags):
                         symbol = name + "_generate_asm"
                         self.assertEqual(symbol in symbols, not disabled)
                         self.assertEqual(name + "_instruction_selection" in symbols, not disabled)
                         assembly = root / (name + ".s")
-                        command = [str(binary), "--arch", arch, "--sys-type", system,
-                                   "--no-object", "--emit-asm", "--asm-output", str(assembly),
-                                   "-O2", str(source)]
+                        command = [
+                            str(binary), "--arch", arch, "--sys-type", system,
+                            "--no-object", "--emit-asm", "--asm-output", str(assembly),
+                            "-O2", str(source)
+                        ]
+                        
                         result = subprocess.run(command, cwd=root, text=True, capture_output=True)
                         if disabled:
                             self.assertNotEqual(result.returncode, 0)
@@ -94,6 +104,7 @@ class BackendBuildTests(unittest.TestCase):
                         else:
                             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                             self.assertTrue(assembly.read_text().strip())
+                            
                     # Unchanged flags must not cause a rebuild on the next invocation.
                     timestamp = binary.stat().st_mtime_ns
                     self.run_checked(make + switches)
@@ -112,7 +123,6 @@ class BackendBuildTests(unittest.TestCase):
                         self.run_checked(shlex.split(default_compiler()) + [
                             f"-DCPL_DISABLE_{backend.upper()}", "-c", str(source), "-o", str(output)])
                         self.assertNotIn(backend + "_", self.run_checked(["nm", str(output)]))
-
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
