@@ -43,7 +43,7 @@ python3 leaks.py --log-path <path_to_log>
 # Module testing
 Additionally, the Compiler has a unit tester. To use it, input the next querry:
 ```bash
-python3 module_testing.py --path <path>
+python3 test_compiler_in_general.py --path <path>
 ```
 Here:
 - `--path` - Path to the unit test folder.
@@ -158,7 +158,7 @@ b
 It says, that we checks if the compiler returns two lines. Then we check if both lines are presented and have the correct content.
 
 # STD lib testing
-To make sure, that the std library works properly, the project has the `std_testing.py` script. It works the same as the `module_testing.py`.
+To make sure, that the std library works properly, the project has the `std_testing.py` script. It works the same as the `test_compiler_in_general.py`.
 
 `std_utesting` also includes direct tests of compiler graph algorithms:
 - `cfg/`: exact dominator sets, immediate dominators, dominance frontiers and tree links; CFG traversal, cycle handling, skip/stop and branch-local state.

@@ -251,13 +251,13 @@ run: $(OUTPUT) ## Compile INPUT with the built compiler.
 test: base-unit-test prod-unit-test std-test cli-test backend-generator-test ## Run unit, standard library, CLI, and backend generator tests.
 
 base-unit-test: ## Run module tests, e.g. make base-unit-test UTEST_BASE=code_utesting/ast.
-	cd tests && $(PYTHON) module_testing.py --path $(UTEST_BASE) --compiler "$(CC)" --output-dir $(TEST_OUTPUT_DIR)
+	cd tests && $(PYTHON) test_compiler_in_general.py --path $(UTEST_BASE) --compiler "$(CC)" --output-dir $(TEST_OUTPUT_DIR)
 
 prod-unit-test: ## Run module tests, e.g. make prod-unit-test UTEST_PROD=code_utesting/ast.
-	cd tests && $(PYTHON) module_testing.py --path $(UTEST_PROD) --compiler "$(CC)" --output-dir $(TEST_OUTPUT_DIR)
+	cd tests && $(PYTHON) test_compiler_in_general.py --path $(UTEST_PROD) --compiler "$(CC)" --output-dir $(TEST_OUTPUT_DIR)
 
 rewrite-test: ## Rewrite OUTPUT blocks for module tests.
-	cd tests && $(PYTHON) module_testing.py --path $(UTEST_BASE) --compiler "$(CC)" --output-dir $(TEST_OUTPUT_DIR) --base ../ --force-rewrite
+	cd tests && $(PYTHON) test_compiler_in_general.py --path $(UTEST_BASE) --compiler "$(CC)" --output-dir $(TEST_OUTPUT_DIR) --base ../ --force-rewrite
 
 std-test: ## Run std library tests, e.g. make std-test or make std-test STD_UTEST=std_utesting/list.
 	@if [ "$(STD_UTEST)" = "std_utesting" ]; then \

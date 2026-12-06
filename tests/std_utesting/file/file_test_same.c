@@ -8,7 +8,7 @@ int main() {
     string_t* other_file = create_string("std_testing.py");
     string_t* missing = create_string("std_utesting/file/no_such_file.c");
     string_t* no_slash = create_string("std_testing.py");
-    string_t* no_slash_2 = create_string("module_testing.py");
+    string_t* no_slash_2 = create_string("test_compiler_in_general.py");
     string_t* root_a = create_string("/tmp/a");
     string_t* root_b = create_string("/tmp/b");
     string_t manual_head = { 0 };

@@ -174,7 +174,7 @@
             "type": "shell",
             "command": "python3",
             "args": [
-                "module_testing.py",
+                "test_compiler_in_general.py",
                 "--path",
                 "${file}"
             ],
@@ -192,7 +192,7 @@
             "type": "shell",
             "command": "python3",
             "args": [
-                "module_testing.py",
+                "test_compiler_in_general.py",
                 "--path",
                 "${fileDirname}"
             ],
