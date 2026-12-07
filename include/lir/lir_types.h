@@ -312,5 +312,6 @@ int LIR_has_sideeffect(lir_operation_t op);
 
 // TODO: docs
 int LIR_is_defined_type(lir_subject_type_t t);
+int LIR_is_fcall(lir_operation_t op);
 
 #endif
