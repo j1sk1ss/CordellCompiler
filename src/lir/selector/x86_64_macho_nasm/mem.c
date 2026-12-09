@@ -332,7 +332,7 @@ static inline long long _get_defined_value(lir_subject_t* s) {
    Returns 1 if the operation succeeds, otherwise 0. */
 static int _validate_selected_instuction(cfg_block_t* bb, sym_table_t* smt) {
     iterate_lir_instructions (bb) {
-        if (x86_64_macho_nasm_validate_float(bb, lh, smt)) continue;
+        if (x86_64_macho_nasm_validate_float(bb, lh)) continue;
         list_t fixes, post_fixes;
         list_init(&fixes);
         list_init(&post_fixes);

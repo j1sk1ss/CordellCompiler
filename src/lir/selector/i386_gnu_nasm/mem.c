@@ -305,7 +305,7 @@ Params:
 Returns 1 if the operation succeeds, otherwise 0. */
 static int _validate_selected_instuction(cfg_block_t* bb, sym_table_t* smt) {
     iterate_lir_instructions (bb) {
-        if (i386_gnu_nasm_validate_float(bb, lh, smt)) continue;
+        if (i386_gnu_nasm_validate_float(bb, lh)) continue;
         list_t fixes;
         list_init(&fixes);
         if (lh->farg) {
