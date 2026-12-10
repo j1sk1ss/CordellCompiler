@@ -157,3 +157,7 @@ int LIR_is_defined_type(lir_subject_type_t t) {
         default: return 0;
     }
 }
+
+int LIR_is_fcall(lir_operation_t op) {
+    return op == LIR_FCLL || op == LIR_ECLL;
+}
