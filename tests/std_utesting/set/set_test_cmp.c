@@ -1,5 +1,5 @@
 #include <std/set.h>
-#include "../../misc/testing.h"
+#include <testing.h>
 
 static void _fill_the_set(set_t* s) {
     long data[] = { 1, 2, 3, 432, 1253, 928838, 1, 1, 532, 54, 123, 653, 7 };

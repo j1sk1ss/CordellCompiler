@@ -14,7 +14,7 @@ import subprocess
 
 from pathlib import Path
 from unittest.mock import patch
-from misc.builder import CCBuilder, CCBuilderConfig, default_compiler
+from test_compiler_in_general.builder import CCBuilder, CCBuilderConfig, default_compiler
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKENDS = {
@@ -49,7 +49,7 @@ class CompilerSelectionTests(unittest.TestCase):
             with self.subTest(compiler=compiler):
                 builder = CCBuilder(CCBuilderConfig("../", "unit", {}, compiler))
                 with patch.object(builder, "_expand_sources", return_value=["source.c"]), \
-                     patch("misc.builder.subprocess.run") as run:
+                     patch("test_compiler_in_general.builder.subprocess.run") as run:
                     run.return_value.returncode = 0
                     builder.build("test.c", "/tmp", show_logs=False)
                     command = run.call_args.args[0]

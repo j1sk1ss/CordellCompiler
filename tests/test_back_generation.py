@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from misc.builder import default_compiler
+from test_compiler_in_general.builder import default_compiler
 
 
 ROOT = Path(__file__).resolve().parents[1]

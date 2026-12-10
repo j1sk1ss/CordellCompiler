@@ -1,5 +1,5 @@
 #include <std/chars.h>
-#include "../../misc/testing.h"
+#include <testing.h>
 
 int main() {
     assert(str_isdigit('0'), "Digit lower bound failed!");

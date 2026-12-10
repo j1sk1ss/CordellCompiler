@@ -85,6 +85,8 @@ class CCBuilder:
         output_file: Path = Path(output_dir) / f"test_{self.settings.target}"
         base_flags: list = [
             f'-I{self.settings.include}include',
+            f'-I{self.settings.include}tests/std_utesting',
+            f'-I{self.settings.include}tests/code_utesting',
             '-g',
             '-std=gnu11',
             '-Wall',

@@ -1,5 +1,5 @@
-#include "../../misc/cfg_fixture.h"
-#include "../../misc/testing.h"
+#include <cfg_fixture.h>
+#include <testing.h>
 
 typedef struct {
     unsigned long incoming[CFG_TEST_MAX_BLOCKS];

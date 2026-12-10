@@ -16,7 +16,7 @@
 #include <hir/cfg.h>
 #include <hir/ssa.h>
 #include <hir/func.h>
-#include "../../../misc/cfg_helper.h"
+#include <cfg_helper.h>
 
 #include <lir/lirgen.h>
 #include <lir/lirgens/lirgens.h>

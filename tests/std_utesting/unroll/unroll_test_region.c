@@ -1,5 +1,5 @@
 #include <hir/loop.h>
-#include "../../misc/testing.h"
+#include <testing.h>
 
 static hir_subject_t* _var(long id) {
     return HIR_SUBJ_STKVAR(id, HIR_STKVARI64, 0);

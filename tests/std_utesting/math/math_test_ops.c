@@ -1,5 +1,5 @@
 #include <std/math.h>
-#include "../../misc/testing.h"
+#include <testing.h>
 
 static int _near(double a, double b) {
     double diff = a - b;

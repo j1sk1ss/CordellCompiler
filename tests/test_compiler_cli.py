@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 from pathlib import Path
-from misc.builder import default_compiler
+from test_compiler_in_general.builder import default_compiler
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]

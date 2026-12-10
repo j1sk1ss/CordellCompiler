@@ -18,7 +18,7 @@
 #include <hir/func.h>
 #include <hir/dag.h>
 #include <hir/constfold.h>
-#include "../../../misc/cfg_helper.h"
+#include <cfg_helper.h>
 
 #include <lir/lirgen.h>
 #include <lir/lirgens/lirgens.h>

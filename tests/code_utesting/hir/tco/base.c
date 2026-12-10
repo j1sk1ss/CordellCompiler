@@ -17,7 +17,7 @@
 #include <hir/func.h>
 #include <lir/func.h>
 #include <lir/dump.h>
-#include "../../../misc/cfg_helper.h"
+#include <cfg_helper.h>
 
 int main(int argc, char* argv[]) {
     if (argc != 3) {

@@ -1,5 +1,5 @@
 #include <std/hash.h>
-#include "../../misc/testing.h"
+#include <testing.h>
 
 int main() {
     const unsigned char data[] = "123456789";

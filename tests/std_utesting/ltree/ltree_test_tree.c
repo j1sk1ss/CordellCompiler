@@ -1,6 +1,6 @@
 #include <hir/loop.h>
-#include "../../misc/cfg_fixture.h"
-#include "../../misc/testing.h"
+#include <cfg_fixture.h>
+#include <testing.h>
 
 static loop_node_t* _find_header(list_t* loops, cfg_block_t* header) {
     foreach (loop_node_t* loop, loops) {

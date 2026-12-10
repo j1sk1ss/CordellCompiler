@@ -1,6 +1,6 @@
 #include <hir/loop.h>
-#include "../../misc/cfg_fixture.h"
-#include "../../misc/testing.h"
+#include <cfg_fixture.h>
+#include <testing.h>
 
 enum { NO_USE, EXIT_USE, BRANCH_USE, CALL_USE, PHI_USE, DUPLICATE_PHI_DEF, DUPLICATE_WRITE, UNREACHABLE_USE, SECOND_EXIT_USE, COUNTER_USE, UPDATED_USE, BODY_CALL, CASE_COUNT };
 

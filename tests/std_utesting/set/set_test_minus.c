@@ -1,5 +1,5 @@
 #include <std/set.h>
-#include "../../misc/testing.h"
+#include <testing.h>
 
 int main() {
     mm_init();

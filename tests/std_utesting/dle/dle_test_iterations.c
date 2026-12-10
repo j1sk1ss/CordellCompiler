@@ -1,7 +1,7 @@
 #include <hir/loop.h>
 #include <hir/constfold.h>
-#include "../../misc/cfg_fixture.h"
-#include "../../misc/testing.h"
+#include <cfg_fixture.h>
+#include <testing.h>
 
 typedef struct {
     cfg_fixture_t cfg;

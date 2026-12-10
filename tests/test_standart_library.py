@@ -13,7 +13,7 @@ import argparse
 import subprocess
 
 from pathlib import Path
-from misc.builder import (
+from test_compiler_in_general.builder import (
     CCBuilder, 
     default_compiler,
     CCBuilderConfig

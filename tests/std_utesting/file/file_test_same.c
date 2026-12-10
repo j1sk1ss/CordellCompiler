@@ -1,18 +1,18 @@
 #include <std/file.h>
-#include "../../misc/testing.h"
+#include <testing.h>
 
 int main() {
     mm_init();
     string_t* this_file = create_string("std_utesting/file/file_test_same.c");
     string_t* same_file = create_string("std_utesting/file/file_test_same.c");
-    string_t* other_file = create_string("std_testing.py");
+    string_t* other_file = create_string("test_standart_library.py");
     string_t* missing = create_string("std_utesting/file/no_such_file.c");
-    string_t* no_slash = create_string("std_testing.py");
+    string_t* no_slash = create_string("test_standart_library.py");
     string_t* no_slash_2 = create_string("test_compiler_in_general.py");
     string_t* root_a = create_string("/tmp/a");
     string_t* root_b = create_string("/tmp/b");
     string_t manual_head = { 0 };
-    manual_head.head = "std_testing.py";
+    manual_head.head = "test_standart_library.py";
     string_t* root_parent_a = create_string("/a");
     string_t* root_parent_b = create_string("/b");
 

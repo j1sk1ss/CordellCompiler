@@ -1,5 +1,5 @@
 #include <prep/token.h>
-#include "../../misc/testing.h"
+#include <testing.h>
 
 static int _test_copy() {
     string_t* filename = create_string("copy.cpl");

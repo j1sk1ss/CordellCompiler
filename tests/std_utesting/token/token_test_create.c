@@ -1,5 +1,5 @@
 #include <prep/token.h>
-#include "../../misc/testing.h"
+#include <testing.h>
 
 static int _check_value(token_type_t input_type, const char* input, token_type_t expected_type, const char* expected) {
     int allocated = mm_get_allocated();

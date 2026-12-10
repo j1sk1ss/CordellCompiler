@@ -264,22 +264,22 @@ std-test: ## Run std library tests, e.g. make std-test or make std-test STD_UTES
 		for dir in tests/std_utesting/*; do \
 			if [ -d "$$dir" ]; then \
 				name=$$(basename "$$dir"); \
-				cd tests && $(PYTHON) std_testing.py --path "std_utesting/$$name" --compiler "$(CC)" --output-dir $(TEST_OUTPUT_DIR) --base ../ || exit 1; \
+				cd tests && $(PYTHON) test_standart_library.py --path "std_utesting/$$name" --compiler "$(CC)" --output-dir $(TEST_OUTPUT_DIR) --base ../ || exit 1; \
 				cd ..; \
 			fi; \
 		done; \
 	else \
-		cd tests && $(PYTHON) std_testing.py --path $(STD_UTEST) --compiler "$(CC)" --output-dir $(TEST_OUTPUT_DIR) --base ../; \
+		cd tests && $(PYTHON) test_standart_library.py --path $(STD_UTEST) --compiler "$(CC)" --output-dir $(TEST_OUTPUT_DIR) --base ../; \
 	fi
 
 cli-test: $(OUTPUT) ## Run builder CLI tests.
-	cd tests && CC="$(CC)" CPLC_BINARY=$(abspath $(OUTPUT)) $(PYTHON) cli_testing.py
+	cd tests && CC="$(CC)" CPLC_BINARY=$(abspath $(OUTPUT)) $(PYTHON) test_compiler_cli.py
 
 build-test: ## Verify GCC selection and all backend combinations (requires nm).
-	cd tests && CC="$(CC)" $(PYTHON) build_testing.py
+	cd tests && CC="$(CC)" $(PYTHON) test_compiler_build.py
 
 backend-generator-test: ## Verify backend scaffolding and generated C interfaces.
-	cd tests && CC="$(CC)" $(PYTHON) backend_generator_testing.py
+	cd tests && CC="$(CC)" $(PYTHON) test_back_generation.py
 
 vscode-docker-build: | check-vscode-src ## Build the VS Code extension Docker image.
 	docker build -t $(VSCODE_DOCKER_IMAGE) $(VSCODE_ABS_DIR)

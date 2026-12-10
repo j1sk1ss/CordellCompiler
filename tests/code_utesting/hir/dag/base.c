@@ -15,7 +15,7 @@
 #include <hir/hirgens/hirgens.h>
 #include <hir/cfg.h>
 #include <hir/ssa.h>
-#include "../../../misc/cfg_helper.h"
+#include <cfg_helper.h>
 
 #include <hir/dag.h>
 

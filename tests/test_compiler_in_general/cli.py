@@ -11,7 +11,7 @@ from contextlib import redirect_stdout, redirect_stderr
 
 from tqdm import tqdm
 
-from misc.builder import CCBuilder, CCBuilderConfig, default_compiler
+from test_compiler_in_general.builder import CCBuilder, CCBuilderConfig, default_compiler
 
 from test_compiler_in_general import discovery
 from test_compiler_in_general.asm_arch import format_current_asm_arch

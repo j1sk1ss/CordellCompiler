@@ -1,5 +1,5 @@
 #include <std/qsort.h>
-#include "../../misc/testing.h"
+#include <testing.h>
 
 static int _cmp_int(const void* a, const void* b) {
     int av = *(const int*)a;

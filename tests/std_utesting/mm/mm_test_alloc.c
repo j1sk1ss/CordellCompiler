@@ -1,5 +1,5 @@
 #include <std/mm.h>
-#include "../../misc/testing.h"
+#include <testing.h>
 
 int main() {
     assert(mm_init(), "Memory manager init failed!");

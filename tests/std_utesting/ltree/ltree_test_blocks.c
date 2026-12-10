@@ -1,5 +1,5 @@
 #include <hir/loop.h>
-#include "../../misc/testing.h"
+#include <testing.h>
 
 typedef struct {
     cfg_ctx_t   ctx;

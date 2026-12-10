@@ -1,5 +1,5 @@
 #include <std/map.h>
-#include "../../misc/testing.h"
+#include <testing.h>
 
 static int freed = 0;
 
