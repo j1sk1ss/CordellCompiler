@@ -969,7 +969,7 @@ class BuilderCLITests(unittest.TestCase):
                         output = root / (source.stem + opt)
                         result = self.run_cplc(
                             "--arch", "x86_64", "--sys-type", "linux64", "--asm-format", "elf64",
-                            "--linker", "gcc", "--linker-no-pie", "--no-z3opt", opt,
+                            "--linker", "gcc", "--linker-no-pie", opt, "--no-z3opt",
                             "--output", output, source,
                         )
                         self.assertEqual(result.returncode, 0, result.stderr)

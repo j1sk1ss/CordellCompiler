@@ -1,25 +1,36 @@
-from src.parser import PTRNParser
+import sys
+import traceback
+
 from src.generator import CodeGenerator
+from src.parser import PTRNParser
+
 
 def _generate_from_ptrn(ptrn_source: str) -> str:
-    parser: PTRNParser = PTRNParser()
+    parser = PTRNParser()
     patterns = parser.parse_patterns(source=ptrn_source)
-    generator: CodeGenerator = CodeGenerator(patterns=patterns)
+    generator = CodeGenerator(patterns=patterns)
     return generator.generate()
 
-if __name__ == "__main__":
-    import sys
-    if len(sys.argv) > 1:
-        with open(sys.argv[1], 'r') as f:
-            ptrn_source = f.read()
-    else:
-        exit(1)
-    
+
+def _read_source() -> str:
+    if len(sys.argv) < 2:
+        print("Usage: python3 main.py <pattern.ptrn>", file=sys.stderr)
+        raise SystemExit(1)
+
+    with open(sys.argv[1], encoding="utf-8") as source_file:
+        return source_file.read()
+
+
+def main() -> None:
     try:
-        c_code = _generate_from_ptrn(ptrn_source)
-        with open("peephole_generated.c", "w") as f:
-            f.write(c_code)
-    except Exception as e:
-        import traceback
-        print(f"Error: {e}")
+        code = _generate_from_ptrn(_read_source())
+        with open("peephole_generated.c", "w", encoding="utf-8") as output:
+            output.write(code)
+    except Exception as error:
+        print(f"Error: {error}", file=sys.stderr)
         traceback.print_exc()
+        raise SystemExit(1) from error
+
+
+if __name__ == "__main__":
+    main()

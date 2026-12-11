@@ -346,6 +346,11 @@ int peephole_first_pass(cfg_block_t* bb) {
             case LIR_aMOV:
             case LIR_iMOV:
              {
+                if (
+                    lh->farg && lh->sarg &&
+                    lh->farg->t == LIR_REGISTER && lh->sarg->t == LIR_REGISTER &&
+                    lh->farg->size != lh->sarg->size
+                ) break;
                 if ((lh->op == LIR_iMOV || lh->op == LIR_aMOV) &&
                 (lh->farg &&
                 lh->farg->t == LIR_REGISTER &&
