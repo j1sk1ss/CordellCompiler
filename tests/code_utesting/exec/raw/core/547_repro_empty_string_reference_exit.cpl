@@ -1,16 +1,17 @@
-: BUG :
 : RUN_ASM :
 
-:/ The lexer/parser rejects ref "" as a missing unary operand, then continues
-compilation despite diagnostics. An empty string must be a valid terminated
-byte string with length zero. /:
+:/ A reference to an empty string must be a valid zero-length byte string.
+The local strlen verifies that the pointer is terminated and returns zero. /:
 
-#ifdef CCPL_MACHO64
-@[vname("_strlen")] @[abi] extern function strlen(ptr i8 value) -> u64;
-#endif
-#ifndef CCPL_MACHO64
-@[abi] extern function strlen(ptr i8 value) -> u64;
-#endif
+function strlen(ptr i8 value) -> u64 {
+    u64 length = 0u64;
+    while dref value; {
+        length += 1u64;
+        value += 1;
+    }
+    return length;
+}
+
 start() {
     u64 length = strlen(ref "");
     if length != 0u64; exit 1;

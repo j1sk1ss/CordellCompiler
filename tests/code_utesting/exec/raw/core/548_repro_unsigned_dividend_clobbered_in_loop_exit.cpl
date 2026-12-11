@@ -1,10 +1,7 @@
-: BUG :
 : RUN_ASM :
 
-:/ Unsigned division in the loop can overwrite RAX while zeroing the high
-dividend register. The quotient becomes zero, so capacity 16 is incorrectly
-considered sufficient for 13 entries at a 75 percent load limit.
-Reproduces at -O0, -O1 and -O2; expected capacity is 32. /:
+:/ Unsigned division in the loop must not clobber the quotient while zeroing
+the high dividend register. At 75 percent load, capacity 16 must grow to 32. /:
 
 @[inline(never)]
 glob function next_capacity(u64 initial, u64 requested) -> u64 {

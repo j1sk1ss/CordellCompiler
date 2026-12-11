@@ -385,7 +385,8 @@ static int _validate_selected_instuction(cfg_block_t* bb, sym_table_t* smt) {
                     }
 
                     lir_subject_t* tmp = x86_64_macho_nasm_create_tmp(R15, lh->sarg, smt, lh->farg->size);
-                    list_add(&fixes, LIR_create_block(lh->op, tmp, lh->sarg, NULL));
+                    lir_operation_t movop = x86_64_macho_nasm_get_proper_mov(tmp, lh->sarg, smt, lh->op);
+                    list_add(&fixes, LIR_create_block(movop, tmp, lh->sarg, NULL));
                     lh->sarg = tmp;
                     lh->op   = LIR_iMOV;
                     break;
