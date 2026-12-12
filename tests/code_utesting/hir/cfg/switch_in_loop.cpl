@@ -1,3 +1,4 @@
+function syscall(i64 number, ...) -> i64;
 function strlen(ptr i8 s) -> i32 {
     i32 l = 0;
     while dref s; {

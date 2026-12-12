@@ -1,3 +1,4 @@
+function syscall(i64 number, ...) -> i64;
 function itoa(i32 num, ptr i8 buffer, i32 blen) -> i0 {
     i32 i = 0;
     arr tmp[32, i8];

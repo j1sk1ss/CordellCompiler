@@ -1,5 +1,6 @@
 : ASM_ARCH=x86_64_nasm_macho :
 : RUN_ASM[args="","",""|args=""|args="","","",""] :
+#include "core/raw_syscall.inc"
 start(i32 argc) {
     while argc; {
         syscall(0x2000004, 1, ref "Iteration!\n", 11);

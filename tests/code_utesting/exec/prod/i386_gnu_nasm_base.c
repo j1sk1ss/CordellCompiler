@@ -79,6 +79,7 @@ int main(int argc, char* argv[]) {
     finder_ctx_t finctx = { .bpath = argv[2] };
     deftb_t macros;
     MCTB_init(&macros);
+    PP_predefine_flag(&macros, "CCPL_GNUI386");
     pp_ctx_t ppctx;
     PP_init_pp_ctx(&ppctx);
     fd = PP_perform(fd, &finctx, &ppctx, &macros);

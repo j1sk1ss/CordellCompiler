@@ -1,5 +1,6 @@
 : ASM_ARCH=x86_64_nasm_macho :
 : RUN_ASM :
+#include "../raw/core/raw_syscall.inc"
 function strlen(ptr i8 s) -> i32 {
     i32 l = 0;
     while dref s; {

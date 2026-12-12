@@ -1,3 +1,4 @@
+#include <syscall_h.cpl>
 container std {
     function putc(i8 c) -> i64 {
         return syscall(1, 1, ref c, 1) as i64;
@@ -8,7 +9,7 @@ container std {
     }
 
     function open(ptr i8 path, i32 flags, i32 mode) -> i64 {
-        return syscall(2, path, flags, mode) as i64; :/ TODO: maybe its time to remove syscall from CPL and create several macros / functions in CPLib /:
+        return syscall(2, path, flags, mode) as i64;
     }
 
     function fwrite(i32 fd, ptr u8 buffer, i32 size) -> i64 {

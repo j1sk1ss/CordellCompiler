@@ -1,3 +1,4 @@
+function syscall(i64 number, ...) -> i64;
 start() {
     syscall(1, 2, 3, 4);
 }

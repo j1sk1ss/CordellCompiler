@@ -522,6 +522,8 @@ int HIRWLKR_visit_gdref_instruction(HIR_VISITOR_ARGS) {
         return 1;
     }
 
+    if (fi.name && fi.name->requals(fi.name, "syscall")) return 1;
+
     return HIR_SEM_check_subject_value_and_provide_trace_ex(
         b, bb, b->sarg, smt, ctx, 0, "NULL", HIR_VALUE_TRACE_POSSIBLE, "NULL-dereference error"
     );
@@ -534,6 +536,8 @@ int HIRWLKR_visit_ldref_instruction(HIR_VISITOR_ARGS) {
     if (!FNTB_get_info_id(bb->pfunc->f_id, &fi, &smt->f)) {
         return 1;
     }
+
+    if (fi.name && fi.name->requals(fi.name, "syscall")) return 1;
 
     return HIR_SEM_check_subject_value_and_provide_trace_ex(
         b, bb, b->farg, smt, ctx, 0, "NULL", HIR_VALUE_TRACE_POSSIBLE, "NULL-dereference error"
@@ -688,6 +692,8 @@ int HIRWLKR_wrong_arg_type(HIR_VISITOR_ARGS) {
         !FNTB_get_info_id(b->sarg->storage.str.s_id, &fi, &smt->f) &&
         (!HIR_is_vartype(b->sarg->t) || !VRTB_get_info_id(b->sarg->storage.var.v_id, &vi, &smt->v))
     ) return 1;
+
+    if (fi.name && fi.name->requals(fi.name, "syscall")) return 1;
     
     list_t expected;
     list_init(&expected);
@@ -773,9 +779,26 @@ int HIRWLKR_wrong_arg_type(HIR_VISITOR_ARGS) {
     return 1;
 }
 
+static int _is_library_syscall_call(hir_block_t* b, sym_table_t* smt) {
+    if (
+        b->op != HIR_FCLL  && b->op != HIR_STORE_FCLL &&
+        b->op != HIR_ECLL  && b->op != HIR_STORE_ECLL &&
+        b->op != HIR_UFCLL && b->op != HIR_STORE_UFCLL
+    ) return 0;
+    if (!b->sarg || b->sarg->t != HIR_FNAME) return 0;
+
+    func_info_t fi;
+    if (!FNTB_get_info_id(b->sarg->storage.str.s_id, &fi, &smt->f)) return 0;
+    return fi.name && fi.name->requals(fi.name, "syscall");
+}
+
 int HIRWLKR_visit_syscall_instruction(HIR_VISITOR_ARGS) {
     HIR_VISITOR_ARGS_USE;
-    if (b->op != HIR_SYSC && b->op != HIR_STORE_SYSC) return 1;
+    if (
+        b->op != HIR_SYSC && b->op != HIR_STORE_SYSC &&
+        !_is_library_syscall_call(b, smt)
+    ) return 1;
+
     func_info_t fi;
     if (!FNTB_get_info_id(bb->pfunc->f_id, &fi, &smt->f)) {
         return 1;
@@ -886,6 +909,8 @@ int HIRWLKR_unused_rtype(HIR_VISITOR_ARGS) {
         (!b->sarg || b->sarg->t != HIR_FNAME) ||
         !FNTB_get_info_id(b->sarg->storage.str.s_id, &fi, &smt->f)
     ) return 1;
+
+    if (fi.name && fi.name->requals(fi.name, "syscall")) return 1;
 
     if (fi.rtype && fi.rtype->t->t_type != I0_TYPE_TOKEN) {
         trace_t trace;

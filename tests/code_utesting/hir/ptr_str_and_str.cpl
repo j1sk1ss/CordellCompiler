@@ -1,3 +1,4 @@
+function syscall(i64 number, ...) -> i64;
 function putc(i8 c) -> i0 {
     syscall(0x2000004, 1, ref c, 1);
 }

@@ -1,5 +1,6 @@
 : ASM_ARCH=x86_64_nasm_macho :
 : RUN_ASM :
+#include "core/raw_syscall.inc"
 start() {
     arr fst[0, i8] = "First option!\n";
     arr sec[0, i8] = "Second option!\n";

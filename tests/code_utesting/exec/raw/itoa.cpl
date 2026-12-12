@@ -1,6 +1,7 @@
 : ASM_ARCH=x86_64_nasm_macho :
 : BUG :
 : RUN_ASM :
+#include "core/raw_syscall.inc"
 function itoa(i32 num, ptr i8 buffer, i32 blen) -> i0 {
     if not num; {
         dref buffer = '0';

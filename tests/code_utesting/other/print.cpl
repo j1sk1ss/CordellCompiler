@@ -1,3 +1,4 @@
+function syscall(i64 number, ...) -> i64;
 #include "print_h.cpl"
 
 function print(ptr i8 msg) -> i0 {
