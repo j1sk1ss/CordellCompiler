@@ -7,7 +7,7 @@ static int _check(AST_VISITOR_ARGS) {
 
     int explicit_zero = TKN_is_numeric(nd->c->t) && nd->c->t->body->to_ullong(nd->c->t->body, 10) == 0;
     if (!TKN_is_numeric(nd->c->t) || explicit_zero) {
-        ASTVIS_WARNING(ctx, &nd->t->finfo, "Non-idiomatic exit operation found. You can use 'exit' without any exit code.");
+        ASTVIS_WARNING(ctx, &nd->t->finfo, "Non-idiomatic exit. Use 'exit' without an exit code.");
         REBUILD_CODE_1TRG(nd, nd->c);
         return 0;
     }

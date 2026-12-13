@@ -19,7 +19,7 @@ start() {
       at: 2:18
 2 | i32 a = a;
   |         ^
-[WARNING] Start doesn't have the 'exit' keyword on all paths!
+[WARNING] The start block does not have an 'exit' statement on all paths.
     at: 1:7
 1 | start ()
 3 | {

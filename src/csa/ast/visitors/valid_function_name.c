@@ -77,7 +77,7 @@ static int _check(AST_VISITOR_ARGS) {
     if (!FNTB_get_info_id(fname->sinfo.v_id, &fi, &ctx->smt->f)) {
         ASTVIS_ERROR(
             ctx, &fname->t->finfo,
-            "Function='%s' is not registered for some reason! Check previous logs!",
+            "Function '%s' is not registered. Check previous logs.",
             fname->t->body->body
         );
 
@@ -90,27 +90,26 @@ static int _check(AST_VISITOR_ARGS) {
     ) {
         ASTVIS_WARNING(
             ctx, &fname->t->finfo,
-            "Function '%s' has an underscore symbol at the name's start! These functions (with an underscore) are allocated for the compiler. "
-            "Consider to rename it, or save the same name and igone this warning, but be ready to face some possible fatal outcomes. In other words: "
-            "This action will have consequences.",
+            "Function '%s' starts with an underscore. Names beginning with an underscore are reserved for the compiler. "
+            "Rename it or ignore this warning at your own risk.",
             fname->t->body->body
         );
     }
 
     if (fi.name->requals(fi.name, "chloe")) {
-        ASTVIS_INFO(ctx, &fname->t->finfo, "Used 'Chloe' as a function name, and I'm not happy about it.");
+        ASTVIS_INFO(ctx, &fname->t->finfo, "You used 'Chloe' as a function name, and I'm not happy about it.");
     }
     else if (fi.name->requals(fi.name, "max&chloe")) {
         ASTVIS_INFO(
             ctx, &fname->t->finfo,
-            "Used 'Max' and 'Chloe' as a function name, and this is the worst name that is possible."
+            "You used 'Max' and 'Chloe' as a function name; this is the worst possible name."
         );
     }
     else if (fi.name->requals(fi.name, "fang")) {
         ASTVIS_INFO(
             ctx, &fname->t->finfo,
-            "Used 'Fang' as a function dragon-name, and now let's play some guitar songs, I guess? "
-            "Also, this type of a warning is pretty annoing, isn't it? But why did you call a function with such a name?"
+            "You used 'Fang' as a function dragon-name. Now let's play some guitar songs, I guess? "
+            "Also, this type of warning is pretty annoying, isn't it? But why did you call a function with such a name?"
         );
     }
 
@@ -118,7 +117,7 @@ static int _check(AST_VISITOR_ARGS) {
     if (name_format != 3) {
         ASTVIS_INFO(
             ctx, &fname->t->finfo,
-            "Function name='%s' isn't in the 'snake' case! Current case is '%s', consider to rename the function.",
+            "Function name '%s' is not in snake_case (current style: '%s'). Consider renaming the function.",
             fi.name->body, _format_name(name_format)
         );
     }

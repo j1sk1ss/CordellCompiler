@@ -4,11 +4,11 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] Non-idiomatic cast found for '1'. Use '1i32' instead.
+[WARNING] Non-idiomatic cast of '1'; use '1i32' instead.
     at: 2:22
 2 | 1 as i32;
   | ^^^^^^^^
-[WARNING] Start doesn't have the 'exit' keyword on all paths!
+[WARNING] The start block does not have an 'exit' statement on all paths.
     at: 1:7
 1 | start ()
 3 | {

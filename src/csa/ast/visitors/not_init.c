@@ -39,8 +39,8 @@ static int _check(AST_VISITOR_ARGS) {
     if (!rarg) {
         ASTVIS_WARNING(
             ctx, &larg->t->finfo,
-            "Variable '%s' doesn't have any initial value! If it used elsewhere below without store operation, "
-            "it will cause the UB. Consider to init this variable with '0'.",
+            "Variable '%s' has no initial value. Using it before a store causes undefined behavior. "
+            "Consider initializing it with '0'.",
             larg->t->body->body
         );
         REBUILD_CODE_0TRG(nd);

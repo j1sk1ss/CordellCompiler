@@ -9,7 +9,7 @@ static int _check(AST_VISITOR_ARGS) {
     ) {
         ASTVIS_WARNING(
             ctx, &nd->t->finfo,
-            "Non-idiomatic cast found for '%s'. Use '%s%s' instead.",
+            "Non-idiomatic cast of '%s'; use '%s%s' instead.",
             nd->c->siblings.n->t->body->body,
             nd->c->siblings.n->t->body->body, nd->c->t->body->body
         );

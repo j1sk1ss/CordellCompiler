@@ -8,7 +8,7 @@ static int _check(AST_VISITOR_ARGS) {
     if (vi.vmi.align % 2 != 0) {
         ASTVIS_WARNING(
             ctx, &nd->t->finfo,
-            "The '%s' variable has align that isn't even! '%i' %% 2 != 0.",
+            "Variable '%s' has an odd alignment ('%i' %% 2 != 0).",
             vi.name->body, vi.vmi.align
         );
         REBUILD_CODE_1TRG(nd, nd);

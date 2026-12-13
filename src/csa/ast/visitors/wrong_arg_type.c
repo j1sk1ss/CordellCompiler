@@ -16,7 +16,7 @@ static int _check(AST_VISITOR_ARGS) {
 
         ASTVIS_ERROR(
             ctx, (callee && callee->t) ? &callee->t->finfo : &nd->t->finfo,
-            "Function '%s' isn't registered for some reason! Check previous logs!",
+            "Function '%s' is not registered. Check previous logs.",
             (callee && callee->t && callee->t->body) ? callee->t->body->body : ""
         );
 

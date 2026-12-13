@@ -8,7 +8,7 @@ static int _check(AST_VISITOR_ARGS) {
     if (!rarg) return 1;
 
     if (larg->t->flags.ro) {
-        ASTVIS_ERROR(ctx, &larg->t->finfo, "Read-only variable '%s' is used to store a value!", larg->t->body->body);
+        ASTVIS_ERROR(ctx, &larg->t->finfo, "Cannot assign to read-only variable '%s'.", larg->t->body->body);
         REBUILD_CODE_2TRG(nd, larg, rarg);
         return 0;
     }

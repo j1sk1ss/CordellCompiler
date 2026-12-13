@@ -7,7 +7,7 @@ static int _check(AST_VISITOR_ARGS) {
     if (cond->t->body->to_llong(cond->t->body)) {
         ASTVIS_INFO(
             ctx, &nd->t->finfo,
-            "Consider to use a 'loop' statement instead of the 'while 1;'! It is more efficient and won't create additional compare"
+            "Consider using a 'loop' statement instead of 'while 1;'. It is more efficient and avoids an extra comparison."
         );
         REBUILD_CODE_1TRG(nd, cond);
         return 0;

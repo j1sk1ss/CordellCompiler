@@ -179,16 +179,16 @@ int ASTVIS_HELPERS_check_assign_types(char* msg, ast_node_t* l, ast_node_t* r, a
         if (TKN_is_numeric(rt)) {
             ASTVIS_WARNING(
                 ctx, &rt->finfo,
-                "%s of '%s' with '%s' (Number's bitness is '%s', but '%s' can handle bitness '%s')!",
-                msg, lt->body->body, rt->body->body, ASTVIS_HELPERS_fmt_type_size(rb),
+                "%s: cannot assign '%s' (bitness '%s') to '%s' (bitness '%s').",
+                msg, rt->body->body, ASTVIS_HELPERS_fmt_type_size(rb),
                 RST_restore_type(lt), ASTVIS_HELPERS_fmt_type_size(lb)
             );
         }
         else {
             ASTVIS_WARNING(
                 ctx, &rt->finfo,
-                "%s of '%s' with '%s'! '%s' can't handle bitness '%s'!",
-                msg, lt->body->body, rt->body->body, RST_restore_type(lt), ASTVIS_HELPERS_fmt_type_size(MAX(rb, (type_size_t)rtptr))
+                "%s: cannot assign '%s' to '%s' (bitness '%s').",
+                msg, rt->body->body, RST_restore_type(lt), ASTVIS_HELPERS_fmt_type_size(MAX(rb, (type_size_t)rtptr))
             );
         }
 
@@ -271,7 +271,7 @@ int ASTVIS_HELPERS_check_return_statement(char* fname, ast_node_t* nd, token_t* 
             if (rval && rtype->t_type == I0_TYPE_TOKEN && !rtype->flags.ptr) {
                 ASTVIS_WARNING(
                     ctx, &rval->finfo,
-                    "Function='%s' has its return value, but isn't supposed to!",
+                    "Function '%s' is declared as returning no value, but it returns one.",
                     fname
                 );
                 REBUILD_CODE_1TRG(nd, nd->c);
@@ -282,7 +282,7 @@ int ASTVIS_HELPERS_check_return_statement(char* fname, ast_node_t* nd, token_t* 
             if (MAX(ASTVIS_HELPERS_get_token_bitness(rval), (type_size_t)ptr) > ASTVIS_HELPERS_get_token_bitness(rtype)) {
                 ASTVIS_WARNING(
                     ctx, &rval->finfo,
-                    "Function '%s' has the wrong return value, that must be the '%s', but isn't!",
+                    "Function '%s' returns a value that is not compatible with the declared type '%s'.",
                     fname, RST_restore_type(rtype)
                 );
                 REBUILD_CODE_1TRG(nd, nd->c);

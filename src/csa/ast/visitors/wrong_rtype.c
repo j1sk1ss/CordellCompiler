@@ -10,8 +10,8 @@ static int _check(AST_VISITOR_ARGS) {
     if (!fi.rtype) {
         ASTVIS_INFO(
             ctx, &nd->t->finfo,
-            "Consider to add a return type to the '%s' function! It can be performed with '-> type' lexem and "
-            "will provide to the compiler and the static analyzer all essential information for work.",
+            "Consider adding a return type to function '%s'. Use the '-> type' syntax to provide the compiler "
+            "and the static analyzer with the necessary information.",
             fname->t->body->body
         );
         return 1;

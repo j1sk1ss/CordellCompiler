@@ -3,7 +3,7 @@
 static int _check(AST_VISITOR_ARGS) {
     AST_VISITOR_ARGS_USE;
     if (nd->siblings.n) {
-        ASTVIS_WARNING(ctx, &nd->t->finfo, "'Dead Code' after the termination statement!");
+        ASTVIS_WARNING(ctx, &nd->t->finfo, "Dead code after the termination statement.");
         REBUILD_CODE_1TRG(nd->p, nd->siblings.n);
         return 0;
     }

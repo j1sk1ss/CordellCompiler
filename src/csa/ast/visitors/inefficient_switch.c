@@ -28,14 +28,14 @@ static int _check(AST_VISITOR_ARGS) {
     else {
         ASTVIS_WARNING(
             ctx, &nd->t->finfo,
-            "Switch statement here has a custom annotation. Be aware that it will change code generation and may lower the final performance!"
+            "This switch statement has a custom annotation. It changes code generation and may reduce performance."
         );
     }
 
     if (case_count < 5 && binary) {
         ASTVIS_WARNING(
             ctx, &nd->t->finfo,
-            "Switch statement here has '%i' cases and uses the binary search. Consider to use @[select(straight)].",
+            "This switch statement has '%i' cases and uses binary search. Consider using @[select(straight)].",
             case_count
         );
         REBUILD_CODE_1TRG(nd, nd);
@@ -45,7 +45,7 @@ static int _check(AST_VISITOR_ARGS) {
     if (case_count > 10 && straight) {
         ASTVIS_WARNING(
             ctx, &nd->t->finfo,
-            "Switch statement here has '%i' cases and uses the straight search. Consider to use @[select(binary)].",
+            "This switch statement has '%i' cases and uses straight search. Consider using @[select(binary)].",
             case_count
         );
         REBUILD_CODE_1TRG(nd, nd);

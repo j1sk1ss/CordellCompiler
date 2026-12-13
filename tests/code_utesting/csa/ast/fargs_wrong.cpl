@@ -7,11 +7,11 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] Illegal argument of 'i8' with 'a'! 'i8' can't handle bitness 'max'!
+[WARNING] Illegal argument: cannot assign 'a' to 'i8' (bitness 'max').
     at: 5:18
 5 | foo(ref a);
   |     ^^^^^
-[WARNING] Illegal argument of 'i8' with '65535' (Number's bitness is 'max/4', but 'i8' can handle bitness 'max/8')!
+[WARNING] Illegal argument: cannot assign '65535' (bitness 'max/4') to 'i8' (bitness 'max/8').
     at: 3:18
 3 | foo(65535);
   |     ^^^^^

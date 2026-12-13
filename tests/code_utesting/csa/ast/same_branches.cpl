@@ -21,15 +21,15 @@
 }
 
 :/ OUTPUT
-[WARNING] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+[WARNING] Non-idiomatic exit. Use 'exit' without an exit code.
     at: 9:18
 9 | exit 0;
   |      ^
-[WARNING] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+[WARNING] Non-idiomatic exit. Use 'exit' without an exit code.
     at: 17:18
 17 | exit 0;
    |      ^
-[WARNING] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+[WARNING] Non-idiomatic exit. Use 'exit' without an exit code.
     at: 19:14
 19 | exit 0;
    |      ^

@@ -18,7 +18,7 @@ static int _check(AST_VISITOR_ARGS) {
     if (TKN_variable_bitness(fi.rtype->t, 1) != MAX(TKN_variable_bitness(ltype, 1), (type_size_t)ptr)) {
         ASTVIS_WARNING(
             ctx, &larg->t->finfo,
-            "Function '%s' has the '%s' return type, and it doesn't match to the %s type '%s'!",
+            "Function '%s' returns '%s', which does not match the %s type '%s'.",
             fi.name->body, RST_restore_type(fi.rtype->t), ASTVIS_HELPERS_fmt_tkn_op(nd->t->t_type), RST_restore_type(ltype)
         );
         REBUILD_CODE_1TRG(nd, rarg);

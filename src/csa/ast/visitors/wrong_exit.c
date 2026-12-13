@@ -18,7 +18,7 @@ static int _check(AST_VISITOR_ARGS) {
     if (f && t == 2) {
         ASTVIS_INFO(
             ctx, &nd->t->finfo,
-            "The function '%s' is an entry point! Consider the usage of the 'exit' statement over the 'return' statement!",
+            "Function '%s' is an entry point. Use 'exit' instead of 'return'.",
             fi.name->body
         );
 

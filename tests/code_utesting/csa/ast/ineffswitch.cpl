@@ -32,13 +32,11 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] Switch statement here has a custom annotation. Be aware that it will change code generation and may lower the
-          final performance!
+[WARNING] This switch statement has a custom annotation. It changes code generation and may reduce performance.
     at: 24:12
-[WARNING] Switch statement here has a custom annotation. Be aware that it will change code generation and may lower the
-          final performance!
+[WARNING] This switch statement has a custom annotation. It changes code generation and may reduce performance.
     at: 9:12
-[WARNING] Start doesn't have the 'exit' keyword on all paths!
+[WARNING] The start block does not have an 'exit' statement on all paths.
     at: 1:7
  1 | start ()
  3 | {

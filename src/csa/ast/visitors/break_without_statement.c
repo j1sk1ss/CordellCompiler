@@ -7,7 +7,7 @@ static int _check(AST_VISITOR_ARGS) {
         !ctx->flags.in_while &&
         !ctx->flags.in_switch
     ) {
-        ASTVIS_WARNING(ctx, &nd->t->finfo, "The 'break' statement without any loop that uses it!");
+        ASTVIS_WARNING(ctx, &nd->t->finfo, "The 'break' statement is not inside a loop or switch.");
         REBUILD_CODE_1TRG(nd->p, nd);
         return 0;
     }
