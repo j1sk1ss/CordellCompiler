@@ -19,7 +19,7 @@ static int _check(HIR_VISITOR_ARGS) {
         HIRVIS_HELPERS_create_type_name(HIR_get_tmptype_tkn(fi.rtype->t, 0), fi.rtype->t->flags.ptr, rtype, sizeof(rtype));
         TRACE_create_root(
             &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-            "Function '%s' has the '%s' return type but the call doesn't store it anywhere else.",
+            "Function '%s' returns '%s', but the call does not store the result.",
             fi.name->body, rtype
         );
 

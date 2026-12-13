@@ -39,7 +39,7 @@ static int _check(HIR_VISITOR_ARGS) {
 
         TRACE_create_root(
             &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, 
-            "The variable '%s' has a store operation which will cut the source value of %s",
+            "Storing into variable '%s' truncates the value of %s.",
             source, destination
         );
 
@@ -62,7 +62,7 @@ static int _check(HIR_VISITOR_ARGS) {
 
         TRACE_create_root(
             &trace, is_null == Z3A_MAYBE ? TRACE_SEVERITY_WARNING : TRACE_SEVERITY_ERROR, &ctx->curr_location, 
-            "The @[not_null] variable '%s' has a store operation which %s store a NULL value!",
+            "The @[not_null] variable '%s' %s be assigned a NULL value.",
             source, is_null == Z3A_MAYBE ? "can" : "will"
         );
 

@@ -4,8 +4,8 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] Function 'foo' has some arguments, which have a wrong type! Consider to use the 'as' operator!
+[WARNING] Function 'foo' has arguments of the wrong type. Consider using the 'as' operator.
     at: 3:9
-    trace: Value '10' has the 'i8' type! Consider the 'as i32' command!
+    trace: Value '10' has type 'i8'. Consider using 'as i32'.
       at: 3:9
 /:

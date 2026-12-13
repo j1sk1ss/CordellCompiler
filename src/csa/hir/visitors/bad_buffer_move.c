@@ -25,7 +25,7 @@ static int _check(HIR_VISITOR_ARGS) {
 
         trace_id_t base = TRACE_create_root(
             &trace, TRACE_SEVERITY_ERROR, &ctx->curr_location, 
-            "Possible buffer overflow! Current buffer '%s' is moved by %s that can be not in [0, %lli)",
+            "Possible buffer overflow: buffer '%s' is moved by %s, which may be outside [0, %lli).",
             HIRVIS_HELPERS_resolve_variable_name(buffer_id, ctx->smt), move_repr, buffer_size
         );
 
@@ -34,7 +34,7 @@ static int _check(HIR_VISITOR_ARGS) {
             str_memcpy(&loc, &ctx->curr_location, sizeof(file_position_t));
             HIRVIS_HELPERS_sparce_find_variable_define_location(b, b->targ->storage.var.v_id, &loc);
             TRACE_add_note(
-                &trace, base, &loc, "Variable '%s' declared here!",
+                &trace, base, &loc, "Variable '%s' is declared here.",
                 HIRVIS_HELPERS_resolve_variable_name(b->targ->storage.var.v_id, ctx->smt)
             );
         }

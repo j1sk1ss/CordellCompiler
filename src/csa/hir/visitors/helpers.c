@@ -272,7 +272,7 @@ int HIRVIS_HELPERS_add_interprocedural_value_notes_rec(
                 file_position_t call_loc = HIRVIS_HELPERS_find_instruction_location_or_current(hh, &ctx->curr_location);
                 TRACE_add_note(
                     trace, trace_id, &call_loc,
-                    "Call to '%s' passes argument #%li as %s, which %s %s here",
+                    "Call to '%s' passes argument #%li as %s, which %s %s here.",
                     function_name, arg_index + 1, actual_name, HIRVIS_HELPERS_z3_answer_phrase(actual_answer), value_repr
                 );
 
@@ -288,7 +288,7 @@ int HIRVIS_HELPERS_add_interprocedural_value_notes_rec(
 
     if (!found) {
         file_position_t loc = HIRVIS_HELPERS_find_instruction_location_or_current(bb->hmap.entry, &ctx->curr_location);
-        TRACE_add_note(trace, trace_id, &loc, "No direct call site for this argument was found");
+        TRACE_add_note(trace, trace_id, &loc, "No direct call site for this argument was found.");
     }
 
     return 1;
@@ -343,11 +343,11 @@ int HIR_SEM_check_subject_value_and_provide_trace_ex(
 
                 file_position_t loc = HIRVIS_HELPERS_find_variable_define_location_or_current(hb, s->storage.var.v_id, &ctx->curr_location);
                 trace_id_t trace_id = TRACE_create_root(&trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-                    "%s (variable '%s' is %s)!",
+                    "%s (variable '%s' is %s)",
                     error, HIRVIS_HELPERS_resolve_variable_name(s->storage.var.v_id, smt), value_repr
                 );
                 TRACE_add_note(
-                    &trace, trace_id, &loc, "Variable '%s' is assigned with %s here",
+                    &trace, trace_id, &loc, "Variable '%s' is assigned %s here.",
                     HIRVIS_HELPERS_resolve_variable_name(s->storage.var.v_id, smt), value_repr
                 );
                 TRACE_print_and_free_trace(&trace);
@@ -368,7 +368,7 @@ int HIR_SEM_check_subject_value_and_provide_trace_ex(
     char* display_name = HIRVIS_HELPERS_format_subject_name(s, smt, ctx->dctx, subject_name, sizeof(subject_name));
     trace_id_t trace_id = TRACE_create_root(
         &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-        "%s%s (variable '%s' is %s)!",
+        "%s%s (variable '%s' is %s)",
         z3_answer == Z3A_MAYBE ? "Possible " : "", error,
         display_name, value_repr
     );
@@ -383,7 +383,7 @@ int HIR_SEM_check_subject_value_and_provide_trace_ex(
                 if (
                     HIRVIS_HELPERS_get_parent_id(prev_id, smt) != HIRVIS_HELPERS_get_parent_id(v_id, smt)
                 ) TRACE_add_note(
-                    &trace, trace_id, &loc, "Variable '%s' is assigned with '%s' here",
+                    &trace, trace_id, &loc, "Variable '%s' is assigned '%s' here.",
                     HIRVIS_HELPERS_resolve_variable_name(prev_id, smt), HIRVIS_HELPERS_resolve_variable_name(v_id, smt)
                 );
 
@@ -402,7 +402,7 @@ int HIR_SEM_check_subject_value_and_provide_trace_ex(
                 else if (vi.vdi.defined == DEFINED_VARIABLE && vi.vdi.definition == value) {
                     has_static_possible_match = 1;
                     file_position_t loc = HIRVIS_HELPERS_find_variable_define_location_or_current(hb, vi.v_id, &ctx->curr_location);
-                    TRACE_add_note(&trace, trace_id, &loc, "Variable '%s' becomes %s", vi.name->body, value_repr);
+                    TRACE_add_note(&trace, trace_id, &loc, "Variable '%s' becomes %s.", vi.name->body, value_repr);
                 }
             }
         }

@@ -5,7 +5,7 @@ static int _check(HIR_VISITOR_ARGS) {
     if (b->op != HIR_iDIV && b->op != HIR_iMOD) return 1;
     if (!HIR_SEM_check_subject_value_and_provide_trace_ex(
         b, bb, b->targ, ctx->smt, ctx, 1, NULL, HIR_VALUE_TRACE_EXACT,
-        "Division by one! This expression won't change anything!"
+        "Division by one: this expression does not change anything."
     )) return 0;
     return 1;
 }

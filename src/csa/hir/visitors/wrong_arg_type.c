@@ -59,7 +59,7 @@ static int _check(HIR_VISITOR_ARGS) {
             if (trace_id == TRACE_NO_ID) {
                 trace_id = TRACE_create_root(
                     &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-                    "%s '%s' has some arguments, which have a wrong type! Consider to use the 'as' operator!",
+                    "%s '%s' has arguments of the wrong type. Consider using the 'as' operator.",
                     fi.name ? "Function" : "Call of", fi.name ? fi.name->body : HIRVIS_HELPERS_resolve_variable_name(b->sarg->storage.var.v_id, ctx->smt)
                 );
             }
@@ -69,7 +69,7 @@ static int _check(HIR_VISITOR_ARGS) {
                 if (!HIRVIS_HELPERS_resolve_subject_value(hir_args[arg_index], ctx->smt, &di)) continue;
                 TRACE_add_note(
                     &trace, trace_id, &ctx->curr_location,
-                    "Value '%ld' has the '%s' type! Consider the 'as %s' command!", di.const_value, received, expected
+                    "Value '%ld' has type '%s'. Consider using 'as %s'.", di.const_value, received, expected
                 );
             }
             else {
@@ -77,12 +77,12 @@ static int _check(HIR_VISITOR_ARGS) {
                 if (!VRTB_get_info_id(hir_args[arg_index]->storage.var.v_id, &vi, &ctx->smt->v)) continue;
                 TRACE_add_note(
                     &trace, trace_id, &ctx->curr_location,
-                    "Variable '%s' has the '%s' type! Consider the 'as %s' command!", vi.name->body, received, expected
+                    "Variable '%s' has type '%s'. Consider using 'as %s'.", vi.name->body, received, expected
                 );
 
                 file_position_t loc;
                 HIRVIS_HELPERS_sparce_find_variable_define_location(b, hir_args[arg_index]->storage.var.v_id, &loc);
-                TRACE_add_note(&trace, trace_id, &loc, "Variable '%s' declared here!", vi.name->body);
+                TRACE_add_note(&trace, trace_id, &loc, "Variable '%s' is declared here.", vi.name->body);
             }
 
         }

@@ -20,7 +20,7 @@ static int _check(HIR_VISITOR_ARGS) {
                 char error[192] = { 0 };
                 snprintf(
                     error, sizeof(error),
-                    "not_null argument violation in call to '%s': argument #%i ('%s') can be NULL",
+                    "not_null violation in call to '%s': argument #%i ('%s') can be NULL.",
                     fi.name ? fi.name->body : "function", arg_index + 1, formal.name ? formal.name->body : "argument"
                 );
                 HIR_SEM_check_subject_value_and_provide_trace_ex(

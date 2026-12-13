@@ -9,7 +9,7 @@ static int _check(HIR_VISITOR_ARGS) {
     if (HIR_is_tmptype(b->sarg->t)) {
         TRACE_create_root(
             &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-            "The danger reference to a temp value! Consider to reference from a variable with this value."
+            "Dangerous reference to a temporary value. Reference a variable with this value instead."
         );
     }
 

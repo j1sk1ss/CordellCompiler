@@ -13,13 +13,13 @@ static int _check(HIR_VISITOR_ARGS) {
     if (Z3_is_edge_feasible(ctx->z3, bb->pfunc, bb, bb->l) == Z3A_NO) {
         TRACE_create_root(
             &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-            "Can't reach the 'then' branch! Consider to refactor the code."
+            "The 'then' branch is unreachable. Consider refactoring the code."
         );
     }
     else if (Z3_is_edge_feasible(ctx->z3, bb->pfunc, bb, bb->jmp) == Z3A_NO) {
         TRACE_create_root(
             &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-            "Can't reach the 'else' branch! Consider to refactor the code."
+            "The 'else' branch is unreachable. Consider refactoring the code."
         );
     }
 
@@ -28,7 +28,7 @@ static int _check(HIR_VISITOR_ARGS) {
         case 1: {
             TRACE_create_root(
                 &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-                "'If' with a constant value '%s'!", di.const_value ? "true" : "false"
+                "'if' condition is always '%s'.", di.const_value ? "true" : "false"
             );
             break;
         }
@@ -37,11 +37,11 @@ static int _check(HIR_VISITOR_ARGS) {
             HIRVIS_HELPERS_sparce_find_variable_define_location(b, b->farg->storage.var.v_id, &loc);
             trace_id_t trace_id = TRACE_create_root(
                 &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-                "Condition with a constant value (variable '%s' is equals '%s' (%i))!",
+                "Condition is constant: variable '%s' equals '%s' (%i).",
                 HIRVIS_HELPERS_resolve_variable_name(b->farg->storage.var.v_id, ctx->smt), di.const_value ? "true" : "false", di.const_value
             );
             TRACE_add_note(
-                &trace, trace_id, &loc, "Variable '%s' declared as a constant here!",
+                &trace, trace_id, &loc, "Variable '%s' is declared as a constant here.",
                 HIRVIS_HELPERS_resolve_variable_name(b->farg->storage.var.v_id, ctx->smt)
             );
             break;

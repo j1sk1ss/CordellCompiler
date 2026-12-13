@@ -3,7 +3,7 @@
 static int _check(HIR_VISITOR_ARGS) {
     HIR_VISITOR_ARGS_USE;
     if (b->op != HIR_iDIV && b->op != HIR_iMOD) return 1;
-    char* zero_error = b->op == HIR_iDIV ? "Division by zero error!" : "Modulo by zero error!";
+    char* zero_error = b->op == HIR_iDIV ? "Division by zero." : "Modulo by zero.";
     if (!HIR_SEM_check_subject_value_and_provide_trace_ex(
             b, bb, b->targ, ctx->smt, ctx, 0, NULL, HIR_VALUE_TRACE_EXACT, zero_error
     )) {
@@ -13,7 +13,7 @@ static int _check(HIR_VISITOR_ARGS) {
     if (b->op == HIR_iDIV) {
         HIR_SEM_check_subject_value_and_provide_trace_ex(
             b, bb, b->sarg, ctx->smt, ctx, 0, NULL, HIR_VALUE_TRACE_EXACT,
-            "Division of zero! This expression will return 0."
+            "Division of zero: this expression returns 0."
         );
     }
 
@@ -24,7 +24,7 @@ static int _check(HIR_VISITOR_ARGS) {
         trace_t trace;
         TRACE_init_trace(&trace, TO_TRACE_CONF(ctx->config));
         TRACE_create_root(
-            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, "Possible %s by zero here! %s can be zero!",
+            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, "Possible %s by zero: %s can be zero.",
             b->op == HIR_iDIV ? "division" : "modulo",
             HIR_is_vartype(b->targ->t) ? HIRVIS_HELPERS_resolve_variable_name(b->targ->storage.var.v_id, ctx->smt) : "Value"
         );

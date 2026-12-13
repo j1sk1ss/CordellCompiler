@@ -8,16 +8,19 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] Function 'malloc' has some arguments, which have a wrong type! Consider to use the 'as' operator!
+[WARNING] Function 'malloc' has arguments of the wrong type. Consider using the 'as' operator.
     at: 4:13
-    trace: Value '0' has the 'i8' type! Consider the 'as i64' command!
+    trace: Value '0' has type 'i8'. Consider using 'as i64'.
       at: 4:13
 [WARNING] The 'malloc' function expects non-zero argument 'size', but the provided value is 0!
     at: 4:13
-[WARNING] Possible The 'free' function expects non-NULL argument 'ptr', but the provided value is NULL! (variable 'p' is
-          NULL)!
+[WARNING] Function 'free' does not return a value, but its result is used. Consider changing the return type.
     at: 5:14
-[WARNING] The 'free' function expects non-NULL argument 'ptr', but the provided value is NULL! (variable 'null' is
-          NULL)!
+[WARNING] Possible The 'free' function expects non-NULL argument 'ptr', but the provided value is NULL! (variable 'p' is
+          NULL)
+    at: 5:14
+[WARNING] Function 'free' does not return a value, but its result is used. Consider changing the return type.
+    at: 7:17
+[WARNING] The 'free' function expects non-NULL argument 'ptr', but the provided value is NULL! (variable 'null' is NULL)
     at: 7:17
 /:

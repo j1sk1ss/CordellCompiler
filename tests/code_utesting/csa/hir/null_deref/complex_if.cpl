@@ -9,8 +9,8 @@ function foo() {
 }
 
 :/ OUTPUT
-[WARNING] Can't reach the 'else' branch! Consider to refactor the code.
+[WARNING] The 'else' branch is unreachable. Consider refactoring the code.
     at: 4:8
-[WARNING] 'If' with a constant value 'true'!
+[WARNING] 'if' condition is always 'true'.
     at: 4:8
 /:

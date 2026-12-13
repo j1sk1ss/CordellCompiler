@@ -25,8 +25,14 @@ function foo() {
 }
 
 :/ OUTPUT
-[WARNING] Can't reach the 'else' branch! Consider to refactor the code.
+[WARNING] The 'else' branch is unreachable. Consider refactoring the code.
     at: 8:15
-[WARNING] Can't reach the 'else' branch! Consider to refactor the code.
+[WARNING] The 'else' branch is unreachable. Consider refactoring the code.
     at: 17:15
+[WARNING] The 'then' branch is unreachable. Consider refactoring the code.
+    at: 17:15
+[WARNING] The 'then' branch is unreachable. Consider refactoring the code.
+    at: 18:25
+[WARNING] The 'then' branch is unreachable. Consider refactoring the code.
+    at: 10:25
 /:

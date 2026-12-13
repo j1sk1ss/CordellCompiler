@@ -23,14 +23,16 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] Can't reach the 'else' branch! Consider to refactor the code.
+[WARNING] The 'else' branch is unreachable. Consider refactoring the code.
     at: 10:15
-[WARNING] Function 'foo' has some arguments, which have a wrong type! Consider to use the 'as' operator!
+[WARNING] Function 'foo' has arguments of the wrong type. Consider using the 'as' operator.
     at: 12:15
-    trace: Value '10' has the 'i8' type! Consider the 'as i32' command!
+    trace: Value '10' has type 'i8'. Consider using 'as i32'.
       at: 12:15
-[WARNING] Can't reach the 'else' branch! Consider to refactor the code.
+[WARNING] The 'else' branch is unreachable. Consider refactoring the code.
     at: 13:16
-[WARNING] 'If' with a constant value 'true'!
+[WARNING] 'if' condition is always 'true'.
     at: 13:16
+[WARNING] The 'then' branch is unreachable. Consider refactoring the code.
+    at: 21:10
 /:
