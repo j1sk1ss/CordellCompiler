@@ -14,9 +14,9 @@ static int _check(AST_VISITOR_ARGS) {
             )
         ) return 1;
 
-        SEMANTIC_ERROR(
-            " %s Function '%s' isn't registered for some reason! Check previous logs!",
-            FMT_LOC((callee && callee->t) ? &callee->t->finfo : &nd->t->finfo),
+        ASTVIS_ERROR(
+            ctx, (callee && callee->t) ? &callee->t->finfo : &nd->t->finfo,
+            "Function '%s' isn't registered for some reason! Check previous logs!",
             (callee && callee->t && callee->t->body) ? callee->t->body->body : ""
         );
 

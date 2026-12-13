@@ -1,4 +1,3 @@
-: BUG :
 {
     start(i64 argc, ptr u64 argv) {
         if 1; {
@@ -22,16 +21,22 @@
 }
 
 :/ OUTPUT
-[WARNING] [9:18] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+[WARNING] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+    at: 9:18
 9 | exit 0;
   |      ^
-[WARNING] [17:18] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+[WARNING] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+    at: 17:18
 17 | exit 0;
    |      ^
-[WARNING] [19:14] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+[WARNING] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+    at: 19:14
 19 | exit 0;
    |      ^
-[WARNING] Possible branch duplication! The branch at [4:17] is similar to the branch at [4:17]! Consider to refactor the logic and delete the copied branch. If this isn't possible, ignore this warning.
+[WARNING] Possible branch duplication! Consider to refactor the logic and delete the copied branch.
+    at: 4:17
+    trace: The similar branch is here
+      at: 12:17
  3 | if 1;
  4 | {
    | ^

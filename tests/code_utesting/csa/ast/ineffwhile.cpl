@@ -5,7 +5,9 @@ function foo() -> i0 {
 }
 
 :/ OUTPUT
-[INFO]    [2:11] Consider to use a 'loop' statement instead of the 'while 1;'! It is more efficient and won't create additional compare
+[INFO] Consider to use a 'loop' statement instead of the 'while 1;'! It is more efficient and won't create additional
+       compare
+    at: 2:11
 2 | while 1;
   |       ^
 3 | {

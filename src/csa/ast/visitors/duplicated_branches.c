@@ -8,12 +8,14 @@ static int _check(AST_VISITOR_ARGS) {
     if (!rbranch) return 1;
     
     if (AST_hash_node(lbranch) == AST_hash_node(rbranch)) {
-        SEMANTIC_WARNING(
-            " Possible branch duplication! The branch at %s is similar to the branch at %s! "
-            "Consider to refactor the logic and delete the copied branch. If this isn't possible, "
-            "ignore this warning.",
-            FMT_LOC(&lbranch->t->finfo), FMT_LOC(&rbranch->t->finfo)
+        trace_t trace;
+        TRACE_init_trace(&trace, TO_TRACE_CONF(ctx->config));
+        trace_id_t trace_id = TRACE_create_root(
+            &trace, TRACE_SEVERITY_WARNING, &lbranch->t->finfo,
+            "Possible branch duplication! Consider to refactor the logic and delete the copied branch."
         );
+        TRACE_add_note(&trace, trace_id, &rbranch->t->finfo, "The similar branch is here");
+        TRACE_print_and_free_trace(&trace);
         REBUILD_CODE_2TRG(nd, lbranch, rbranch);
         return 0;
     }

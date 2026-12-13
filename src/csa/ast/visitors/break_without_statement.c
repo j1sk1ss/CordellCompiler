@@ -7,7 +7,7 @@ static int _check(AST_VISITOR_ARGS) {
         !ctx->flags.in_while &&
         !ctx->flags.in_switch
     ) {
-        SEMANTIC_WARNING(" %s The 'break' statement without any loop that uses it!", FMT_LOC(&nd->t->finfo));
+        ASTVIS_WARNING(ctx, &nd->t->finfo, "The 'break' statement without any loop that uses it!");
         REBUILD_CODE_1TRG(nd->p, nd);
         return 0;
     }

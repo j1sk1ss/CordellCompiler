@@ -26,25 +26,27 @@ static int _check(AST_VISITOR_ARGS) {
 
     if (!straight && !binary && !jtable) return 1;
     else {
-        SEMANTIC_WARNING(
-            " %s Switch statement here has a custom annotation. Be aware that it will change code generation and may lower the final performance!", 
-            FMT_LOC(&nd->t->finfo)
+        ASTVIS_WARNING(
+            ctx, &nd->t->finfo,
+            "Switch statement here has a custom annotation. Be aware that it will change code generation and may lower the final performance!"
         );
     }
 
     if (case_count < 5 && binary) {
-        SEMANTIC_WARNING(
-            " %s Switch statement here has '%i' cases and uses the binary search. Consider to use @[select(straight)].", 
-            FMT_LOC(&nd->t->finfo), case_count
+        ASTVIS_WARNING(
+            ctx, &nd->t->finfo,
+            "Switch statement here has '%i' cases and uses the binary search. Consider to use @[select(straight)].",
+            case_count
         );
         REBUILD_CODE_1TRG(nd, nd);
         return 0;
     }
 
     if (case_count > 10 && straight) {
-        SEMANTIC_WARNING(
-            " %s Switch statement here has '%i' cases and uses the straight search. Consider to use @[select(binary)].", 
-            FMT_LOC(&nd->t->finfo), case_count
+        ASTVIS_WARNING(
+            ctx, &nd->t->finfo,
+            "Switch statement here has '%i' cases and uses the straight search. Consider to use @[select(binary)].",
+            case_count
         );
         REBUILD_CODE_1TRG(nd, nd);
         return 0;

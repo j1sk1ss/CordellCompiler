@@ -5,10 +5,12 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] [4:10] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+[WARNING] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+    at: 4:10
 4 | exit 0;
   |      ^
-[ERROR]   [3:7] Read-only variable 'a' is used to store a value!
+[ERROR] Read-only variable 'a' is used to store a value!
+    at: 3:7
 3 | a = 1;
   | ^   ^
 /:

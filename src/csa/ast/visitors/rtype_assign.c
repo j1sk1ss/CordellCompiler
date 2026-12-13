@@ -16,12 +16,11 @@ static int _check(AST_VISITOR_ARGS) {
     token_t* ltype = ASTVIS_HELPERS_get_token_from_ast(larg, &ptr, ctx->smt);
     if (!ltype) return 1;
     if (TKN_variable_bitness(fi.rtype->t, 1) != MAX(TKN_variable_bitness(ltype, 1), (type_size_t)ptr)) {
-        SEMANTIC_WARNING(
-            " %s Function '%s' has the '%s' return type, and it doesn't match to the %s type '%s'!", 
-            FMT_LOC(&larg->t->finfo), fi.name->body,
-            RST_restore_type(fi.rtype->t), ASTVIS_HELPERS_fmt_tkn_op(nd->t->t_type), RST_restore_type(ltype)
+        ASTVIS_WARNING(
+            ctx, &larg->t->finfo,
+            "Function '%s' has the '%s' return type, and it doesn't match to the %s type '%s'!",
+            fi.name->body, RST_restore_type(fi.rtype->t), ASTVIS_HELPERS_fmt_tkn_op(nd->t->t_type), RST_restore_type(ltype)
         );
-
         REBUILD_CODE_1TRG(nd, rarg);
         return 0;
     }

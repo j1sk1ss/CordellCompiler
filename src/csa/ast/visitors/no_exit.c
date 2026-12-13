@@ -5,7 +5,7 @@ static int _check(AST_VISITOR_ARGS) {
     int has_ret = 0;
     ASTVIS_HELPERS_search_term_node(nd->c, &has_ret, NULL);
     if (!has_ret) {
-        SEMANTIC_WARNING(" %s Start doesn't have the 'exit' keyword on all paths!", FMT_LOC(&nd->t->finfo));
+        ASTVIS_WARNING(ctx, &nd->t->finfo, "Start doesn't have the 'exit' keyword on all paths!");
         REBUILD_CODE_1TRG(nd, NULL);
         return 0;
     }

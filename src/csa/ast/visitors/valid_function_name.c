@@ -75,9 +75,10 @@ static int _check(AST_VISITOR_ARGS) {
 
     func_info_t fi;
     if (!FNTB_get_info_id(fname->sinfo.v_id, &fi, &ctx->smt->f)) {
-        SEMANTIC_ERROR(
-            " %s Function='%s' is not registered for some reason! Check previous logs!",
-            FMT_LOC(&fname->t->finfo), fname->t->body->body
+        ASTVIS_ERROR(
+            ctx, &fname->t->finfo,
+            "Function='%s' is not registered for some reason! Check previous logs!",
+            fname->t->body->body
         );
 
         return 0;
@@ -87,39 +88,38 @@ static int _check(AST_VISITOR_ARGS) {
         fi.name->body[0] == '_' && 
         (fi.name->len(fi.name) > 0 && fi.name->body[1] == '_')
     ) {
-        SEMANTIC_WARNING(
-            " %s Function '%s' has an underscore symbol at the name's start! These functions (with an underscore) are allocated for the compiler. "
+        ASTVIS_WARNING(
+            ctx, &fname->t->finfo,
+            "Function '%s' has an underscore symbol at the name's start! These functions (with an underscore) are allocated for the compiler. "
             "Consider to rename it, or save the same name and igone this warning, but be ready to face some possible fatal outcomes. In other words: "
             "This action will have consequences.",
-            FMT_LOC(&fname->t->finfo), fname->t->body->body
+            fname->t->body->body
         );
     }
 
     if (fi.name->requals(fi.name, "chloe")) {
-        SEMANTIC_INFO(
-            " %s Used 'Chloe' as a function name, and I'm not happy about it.",
-            FMT_LOC(&fname->t->finfo)
-        );
+        ASTVIS_INFO(ctx, &fname->t->finfo, "Used 'Chloe' as a function name, and I'm not happy about it.");
     }
     else if (fi.name->requals(fi.name, "max&chloe")) {
-        SEMANTIC_INFO(
-            " %s Used 'Max' and 'Chloe' as a function name, and this is the worst name that is possible.", 
-            FMT_LOC(&fname->t->finfo)
+        ASTVIS_INFO(
+            ctx, &fname->t->finfo,
+            "Used 'Max' and 'Chloe' as a function name, and this is the worst name that is possible."
         );
     }
     else if (fi.name->requals(fi.name, "fang")) {
-        SEMANTIC_INFO(
-            " %s Used 'Fang' as a function dragon-name, and now let's play some guitar songs, I guess? "
-            "Also, this type of a warning is pretty annoing, isn't it? But why did you call a function with such a name?", 
-            FMT_LOC(&fname->t->finfo)
+        ASTVIS_INFO(
+            ctx, &fname->t->finfo,
+            "Used 'Fang' as a function dragon-name, and now let's play some guitar songs, I guess? "
+            "Also, this type of a warning is pretty annoing, isn't it? But why did you call a function with such a name?"
         );
     }
-    
+
     int name_format = _determine_string_style(fi.name->body);
     if (name_format != 3) {
-        SEMANTIC_INFO(
-            " %s Function name='%s' isn't in the 'snake' case! Current case is '%s', consider to rename the function.", 
-            FMT_LOC(&fname->t->finfo), fi.name->body, _format_name(name_format)
+        ASTVIS_INFO(
+            ctx, &fname->t->finfo,
+            "Function name='%s' isn't in the 'snake' case! Current case is '%s', consider to rename the function.",
+            fi.name->body, _format_name(name_format)
         );
     }
 

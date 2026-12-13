@@ -16,9 +16,10 @@ static int _check(AST_VISITOR_ARGS) {
     int f = 0, t = 0;
     ASTVIS_HELPERS_search_term_node(nd->c, &f, &t);
     if (f && t == 2) {
-        SEMANTIC_INFO(
-            " %s The function '%s' is an entry point! Consider the usage of the 'exit' statement over the 'return' statement!", 
-            FMT_LOC(&nd->t->finfo), fi.name->body
+        ASTVIS_INFO(
+            ctx, &nd->t->finfo,
+            "The function '%s' is an entry point! Consider the usage of the 'exit' statement over the 'return' statement!",
+            fi.name->body
         );
 
         return 0;

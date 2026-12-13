@@ -6,9 +6,10 @@ static int _check(AST_VISITOR_ARGS) {
     variable_info_t vi;
     if (!VRTB_get_info_id(nd->c->sinfo.v_id, &vi, &ctx->smt->v)) return 0;
     if (vi.vmi.align % 2 != 0) {
-        SEMANTIC_WARNING(
-            " %s The '%s' variable has align that isn't even! '%i' %% 2 != 0.", 
-            FMT_LOC(&nd->t->finfo), vi.name->body, vi.vmi.align
+        ASTVIS_WARNING(
+            ctx, &nd->t->finfo,
+            "The '%s' variable has align that isn't even! '%i' %% 2 != 0.",
+            vi.name->body, vi.vmi.align
         );
         REBUILD_CODE_1TRG(nd, nd);
         return 0;

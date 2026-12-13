@@ -8,10 +8,11 @@ static int _check(AST_VISITOR_ARGS) {
     func_info_t fi;
     if (!FNTB_get_info_id(fname->sinfo.v_id, &fi, &ctx->smt->f)) return 0;
     if (!fi.rtype) {
-        SEMANTIC_INFO(
-            " %s Consider to add a return type to the '%s' function! It can be performed with '-> type' lexem and "
-            "will provide to the compiler and the static analyzer all essential information for work.", 
-            FMT_LOC(&nd->t->finfo), fname->t->body->body
+        ASTVIS_INFO(
+            ctx, &nd->t->finfo,
+            "Consider to add a return type to the '%s' function! It can be performed with '-> type' lexem and "
+            "will provide to the compiler and the static analyzer all essential information for work.",
+            fname->t->body->body
         );
         return 1;
     }

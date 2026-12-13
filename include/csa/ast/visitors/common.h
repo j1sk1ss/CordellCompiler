@@ -1,8 +1,8 @@
 #ifndef AST_VISITORS_COMMON_H_
 #define AST_VISITORS_COMMON_H_
 
-#include <stdio.h>
 #include <limits.h>
+#include <stdio.h>
 
 #include <std/set.h>
 #include <std/str.h>
@@ -10,10 +10,28 @@
 
 #include <csa/ast/ast_walker.h>
 #include <csa/misc/restore.h>
+#include <csa/misc/trace.h>
 
-#define SEMANTIC_ERROR(message, ...)   fprintf(stdout, "[ERROR]  " message "\n", ##__VA_ARGS__)
-#define SEMANTIC_WARNING(message, ...) fprintf(stdout, "[WARNING]" message "\n", ##__VA_ARGS__)
-#define SEMANTIC_INFO(message, ...)    fprintf(stdout, "[INFO]   " message "\n", ##__VA_ARGS__)
+#define ASTVIS_WARNING(ctx, loc, ...) do {                                      \
+        trace_t __trace;                                                        \
+        TRACE_init_trace(&__trace, TO_TRACE_CONF((ctx)->config));               \
+        TRACE_create_root(&__trace, TRACE_SEVERITY_WARNING, (loc), __VA_ARGS__); \
+        TRACE_print_and_free_trace(&__trace);                                   \
+} while (0)
+
+#define ASTVIS_ERROR(ctx, loc, ...) do {                                        \
+        trace_t __trace;                                                        \
+        TRACE_init_trace(&__trace, TO_TRACE_CONF((ctx)->config));               \
+        TRACE_create_root(&__trace, TRACE_SEVERITY_ERROR, (loc), __VA_ARGS__);   \
+        TRACE_print_and_free_trace(&__trace);                                   \
+} while (0)
+
+#define ASTVIS_INFO(ctx, loc, ...) do {                                         \
+        trace_t __trace;                                                        \
+        TRACE_init_trace(&__trace, TO_TRACE_CONF((ctx)->config));               \
+        TRACE_create_root(&__trace, TRACE_SEVERITY_INFO, (loc), __VA_ARGS__);    \
+        TRACE_print_and_free_trace(&__trace);                                   \
+} while (0)
 
 #define REBUILD_CODE_0TRG(nd) do {             \
         set_t __s;                             \
@@ -38,16 +56,6 @@
         RST_restore_code(stdout, nd, &__s, 0); \
         set_free(&__s);                        \
 } while (0)
-
-/* Format a source location according to the analyzer configuration.
-   Params:
-       - `p` - Source position.
-       - `ctx` - Walker context.
-
-   Returns the formatted location. */
-char* ASTVIS_format_location(ast_walker_t* ctx, file_position_t* p);
-
-#define FMT_LOC(p) ASTVIS_format_location(ctx, p)
 
 char* ASTVIS_HELPERS_fmt_tkn_op(token_type_t t);
 char* ASTVIS_HELPERS_fmt_type_size(type_size_t s);

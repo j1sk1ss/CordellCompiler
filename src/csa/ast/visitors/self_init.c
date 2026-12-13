@@ -23,11 +23,16 @@ static int _check(AST_VISITOR_ARGS) {
     ast_node_t *self = nd->c, *self_node = NULL;
     if (!self) return 1;
     if (_is_self_init(self->siblings.n, self->sinfo.v_id, &self_node) || self_node) {
-        SEMANTIC_WARNING(
-            " %s Found self initialization! The variable '%s' has been initialized with a "
+        trace_t trace;
+        TRACE_init_trace(&trace, TO_TRACE_CONF(ctx->config));
+        trace_id_t trace_id = TRACE_create_root(
+            &trace, TRACE_SEVERITY_WARNING, &nd->t->finfo,
+            "Found self initialization! The variable '%s' has been initialized with a "
             "value from itself. It will lead to UB! Consider to delete the variable.",
-            FMT_LOC(&nd->t->finfo), self->t->body->body
+            self->t->body->body
         );
+        if (self_node) TRACE_add_note(&trace, trace_id, &self_node->t->finfo, "The variable is used here");
+        TRACE_print_and_free_trace(&trace);
         REBUILD_CODE_1TRG(nd, self_node);
     }
 

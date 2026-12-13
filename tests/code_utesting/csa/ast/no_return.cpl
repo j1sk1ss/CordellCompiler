@@ -8,5 +8,7 @@ function fang() -> i32 {
 start() { exit 1; }
 
 :/ OUTPUT
-[INFO]    [2:16] Used 'Fang' as a function dragon-name, and now let's play some guitar songs, I guess? Also, this type of a warning is pretty annoing, isn't it? But why did you call a function with such a name?
+[INFO] Used 'Fang' as a function dragon-name, and now let's play some guitar songs, I guess? Also, this type of a
+       warning is pretty annoing, isn't it? But why did you call a function with such a name?
+    at: 2:16
 /:

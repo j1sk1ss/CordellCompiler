@@ -37,10 +37,11 @@ static int _check(AST_VISITOR_ARGS) {
 
     ast_node_t* rarg = larg->siblings.n;
     if (!rarg) {
-        SEMANTIC_WARNING(
-            " %s Variable '%s' doesn't have any initial value! If it used elsewhere below without store operation, "
-            "it will cause the UB. Consider to init this variable with '0'.", 
-            FMT_LOC(&larg->t->finfo), larg->t->body->body
+        ASTVIS_WARNING(
+            ctx, &larg->t->finfo,
+            "Variable '%s' doesn't have any initial value! If it used elsewhere below without store operation, "
+            "it will cause the UB. Consider to init this variable with '0'.",
+            larg->t->body->body
         );
         REBUILD_CODE_0TRG(nd);
         return 0;

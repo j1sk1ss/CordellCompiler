@@ -7,9 +7,10 @@ static int _check(AST_VISITOR_ARGS) {
         !nd->c->t->flags.ptr          &&
         nd->c->siblings.n->t->t_type == UNKNOWN_NUMERIC_TOKEN
     ) {
-        SEMANTIC_WARNING(
-            " %s Non-idiomatic cast found for '%s'. Use '%s%s' instead.", 
-            FMT_LOC(&nd->t->finfo),  nd->c->siblings.n->t->body->body,
+        ASTVIS_WARNING(
+            ctx, &nd->t->finfo,
+            "Non-idiomatic cast found for '%s'. Use '%s%s' instead.",
+            nd->c->siblings.n->t->body->body,
             nd->c->siblings.n->t->body->body, nd->c->t->body->body
         );
         REBUILD_CODE_1TRG(nd, nd);

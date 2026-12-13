@@ -177,16 +177,18 @@ int ASTVIS_HELPERS_check_assign_types(char* msg, ast_node_t* l, ast_node_t* r, a
     type_size_t rb = r->t->t_type == DREF_TYPE_TOKEN ? TKN_variable_bitness(rt, 0) : ASTVIS_HELPERS_get_token_bitness(rt);
     if (MAX(lb, (type_size_t)ltptr) < MAX(rb, (type_size_t)rtptr)) {
         if (TKN_is_numeric(rt)) {
-            SEMANTIC_WARNING(
-                " %s %s of '%s' with '%s' (Number's bitness is '%s', but '%s' can handle bitness '%s')!", FMT_LOC(&rt->finfo), msg,
-                lt->body->body, rt->body->body, ASTVIS_HELPERS_fmt_type_size(rb), 
+            ASTVIS_WARNING(
+                ctx, &rt->finfo,
+                "%s of '%s' with '%s' (Number's bitness is '%s', but '%s' can handle bitness '%s')!",
+                msg, lt->body->body, rt->body->body, ASTVIS_HELPERS_fmt_type_size(rb),
                 RST_restore_type(lt), ASTVIS_HELPERS_fmt_type_size(lb)
             );
         }
         else {
-            SEMANTIC_WARNING(
-                " %s %s of '%s' with '%s'! '%s' can't handle bitness '%s'!", FMT_LOC(&rt->finfo), msg,
-                lt->body->body, rt->body->body, RST_restore_type(lt), ASTVIS_HELPERS_fmt_type_size(MAX(rb, (type_size_t)rtptr))
+            ASTVIS_WARNING(
+                ctx, &rt->finfo,
+                "%s of '%s' with '%s'! '%s' can't handle bitness '%s'!",
+                msg, lt->body->body, rt->body->body, RST_restore_type(lt), ASTVIS_HELPERS_fmt_type_size(MAX(rb, (type_size_t)rtptr))
             );
         }
 
@@ -267,19 +269,21 @@ int ASTVIS_HELPERS_check_return_statement(char* fname, ast_node_t* nd, token_t* 
             token_t* rval = ASTVIS_HELPERS_get_token_from_ast(nd->c, &ptr, ctx->smt);
             if (!rval && rtype->t_type == I0_TYPE_TOKEN && !rtype->flags.ptr) return 1;
             if (rval && rtype->t_type == I0_TYPE_TOKEN && !rtype->flags.ptr) {
-                SEMANTIC_WARNING(
-                    " %s Function='%s' has its return value, but isn't supposed to!", 
-                    FMT_LOC(&rval->finfo), fname
+                ASTVIS_WARNING(
+                    ctx, &rval->finfo,
+                    "Function='%s' has its return value, but isn't supposed to!",
+                    fname
                 );
                 REBUILD_CODE_1TRG(nd, nd->c);
                 return 0;
             }
-            
+
             if (!rval) return 1;
             if (MAX(ASTVIS_HELPERS_get_token_bitness(rval), (type_size_t)ptr) > ASTVIS_HELPERS_get_token_bitness(rtype)) {
-                SEMANTIC_WARNING(
-                    " %s Function '%s' has the wrong return value, that must be the '%s', but isn't!", 
-                    FMT_LOC(&rval->finfo), fname, RST_restore_type(rtype)
+                ASTVIS_WARNING(
+                    ctx, &rval->finfo,
+                    "Function '%s' has the wrong return value, that must be the '%s', but isn't!",
+                    fname, RST_restore_type(rtype)
                 );
                 REBUILD_CODE_1TRG(nd, nd->c);
                 return 0;
