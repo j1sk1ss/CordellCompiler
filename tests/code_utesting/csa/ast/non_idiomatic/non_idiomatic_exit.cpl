@@ -3,7 +3,8 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] [2:10] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+[WARNING] Non-idiomatic exit. Use 'exit' without an exit code.
+    at: 2:10
 2 | exit 0;
   |      ^
 /:

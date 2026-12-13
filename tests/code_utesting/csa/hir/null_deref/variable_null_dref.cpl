@@ -4,6 +4,6 @@ function foo() {
 }
 
 :/ OUTPUT
-[WARNING] NULL-dereference error (variable 'a' is NULL)!
+[WARNING] NULL dereference. (variable 'a' is NULL)
     at: 3:9
 /:

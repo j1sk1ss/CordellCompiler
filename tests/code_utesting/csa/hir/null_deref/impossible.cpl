@@ -17,8 +17,8 @@ start(i32 a) {
 }
 
 :/ OUTPUT
-[WARNING] 'If' with a constant value 'true'!
+[WARNING] 'if' condition is always 'true'.
     at: 5:8
-[WARNING] 'If' with a constant value 'false'!
+[WARNING] 'if' condition is always 'false'.
     at: 8:8
 /:

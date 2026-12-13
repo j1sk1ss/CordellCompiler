@@ -5,6 +5,6 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] Division by one! This expression won't change anything! (variable 'b' is '1')!
+[WARNING] Division by one: this expression does not change anything. (variable 'b' is '1')
     at: 4:10
 /:

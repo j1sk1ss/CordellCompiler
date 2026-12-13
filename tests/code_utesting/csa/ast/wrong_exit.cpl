@@ -6,5 +6,6 @@
 }
 
 :/ OUTPUT
-[INFO]    [3:14] The function 'main' is an entry point! Consider the usage of the 'exit' statement over the 'return' statement!
+[INFO] Function 'main' is an entry point. Use 'exit' instead of 'return'.
+    at: 3:14
 /:

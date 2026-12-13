@@ -7,6 +7,6 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] Can't reach the 'else' branch! Consider to refactor the code.
+[WARNING] The 'else' branch is unreachable. Consider refactoring the code.
     at: 3:8
 /:

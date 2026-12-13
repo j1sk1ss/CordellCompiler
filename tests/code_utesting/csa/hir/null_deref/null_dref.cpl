@@ -3,6 +3,6 @@ function foo() {
 }
 
 :/ OUTPUT
-[WARNING] NULL-dereference error
+[WARNING] NULL dereference.
     at: 2:9
 /:

@@ -6,6 +6,6 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] Possible NULL-dereference error (variable 'c' is NULL)!
+[WARNING] Possible NULL dereference. (variable 'c' is NULL)
     at: 5:16
 /:

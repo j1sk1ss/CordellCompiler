@@ -3,59 +3,65 @@
 
 #include <symtab/symtab.h>
 #include <std/math.h>
+#include <std/mem.h>
 #include <std/list.h>
+
 #include <ast/ast.h>
 #include <ast/astgen.h>
+
 #include <csa/misc/warns.h>
+#include <csa/misc/config.h>
 #include <csa/ast/ast_data.h>
 #include <csa/ast/ast_visitor.h>
 
-typedef struct {
-    attention_level_t l;
-    ast_visitor_t*    w;
-} ast_sem_handler_t;
+/* Common AST analyzer context. Every checker receives it as `this`. */
+struct ast_walker {
+    ast_ctx_t*     actx;            /* AST context                       */
+    sym_table_t*   smt;             /* Symbol table                      */
+    walker_flags_t flags;           /* Traversal state                   */
+    csa_conf_t     config;          /* Output configuration              */
+    int            attention;       /* Cached CONF_get_attention_level() */
+    list_t         visitors;        /* ast_visitor_t*                    */
+    ast_visitor_t* current_visitor; /* Checker being dispatched          */
+};
 
-typedef struct {
-    walker_flags_t flags;    /* Current flags    */
-    list_t         visitors; /* The walkers list */
-    sym_table_t*   smt;      /* Symbolic table   */
-} ast_walker_t;
-
-/* Register a new one walker to the walker.
-   Params:
-       - `trg` - Target node (-s) type. 
-                 Note: To add a support for a few nodes, use
-                       a bit 'or' operation.
-                       For instance: ASSIGN_NODE | CALL_NODE
-       - `perform` - AST walker handler. Will invoke this 
-                     function when encounter with the 'trg'.
-       - `ctx` - Walker context.
-       - `l` - Attention level. Check attention_level_t to see details.
-   
-   Returns 1 if succeeds. */
-int ASTWLK_register_visitor(unsigned int trg, int (*perform)(AST_VISITOR_ARGS), ast_walker_t* ctx, attention_level_t l);
-
-/* Init a new one walker context.
+/* Init the walker context.
    Params:
        - `ctx` - Walker context.
-       - `smt` - Symtable.
-   
-   Returns 1 if succeeds. */
-int ASTWLK_init_ctx(ast_walker_t* ctx, sym_table_t* smt);
-
-/* Performs the main walker routeen. 
-   Params:
        - `actx` - AST context.
-       - `ctx` - Walker context.
-   
-   Returns 1 if succeeds. */
-int ASTWLK_walk(ast_ctx_t* actx, ast_walker_t* ctx);
+       - `smt` - Symtable.
+       - `conf` - Analyzer output configuration.
 
-/* Unload the context.
+   Returns 1 if succeeds. */
+int ASTWLK_init_ctx(ast_walker_t* ctx, ast_ctx_t* actx, sym_table_t* smt, csa_conf_t conf);
+
+/* Attach a checker to the walker.
    Params:
        - `ctx` - Walker context.
-   
+       - `visitor` - Checker descriptor.
+
+   Returns 1 if succeeds. */
+int ASTWLK_attach_visitor(ast_walker_t* ctx, ast_visitor_t* visitor);
+
+/* Perform the main walker routine.
+   Params:
+       - `ctx` - Walker context.
+
+   Returns 1 on success, -1 if a blocking checker fails, otherwise 0. */
+int ASTWLK_walk(ast_walker_t* ctx);
+
+/* Release the walker resources. The context itself is not freed.
+   Params:
+       - `ctx` - Walker context.
+
    Returns 1 if succeeds. */
 int ASTWLK_unload_ctx(ast_walker_t* ctx);
+
+/* Get the checker which is being dispatched.
+   Params:
+       - `ctx` - Walker context.
+
+   Returns the current checker. */
+ast_visitor_t* ASTWLK_visitor(ast_walker_t* ctx);
 
 #endif

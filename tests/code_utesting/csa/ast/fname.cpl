@@ -5,8 +5,14 @@ function sneaky_case() -> i0 {}
 function camelCase() -> i0 {}
 
 :/ OUTPUT
-[INFO]    [5:21] Function name='camelCase' isn't in the 'snake' case! Current case is 'camelCase', consider to rename the function.
-[INFO]    [3:18] Function name='BarBar' isn't in the 'snake' case! Current case is 'PascalCase', consider to rename the function.
-[WARNING] [2:21] Function '__private' has an underscore symbol at the name's start! These functions (with an underscore) are allocated for the compiler. Consider to rename it, or save the same name and igone this warning, but be ready to face some possible fatal outcomes. In other words: This action will have consequences.
-[INFO]    [1:16] Used 'Fang' as a function dragon-name, and now let's play some guitar songs, I guess? Also, this type of a warning is pretty annoing, isn't it? But why did you call a function with such a name?
+[INFO] Function name 'camelCase' is not in snake_case (current style: 'camelCase'). Consider renaming the function.
+    at: 5:21
+[INFO] Function name 'BarBar' is not in snake_case (current style: 'PascalCase'). Consider renaming the function.
+    at: 3:18
+[WARNING] Function '__private' starts with an underscore. Names beginning with an underscore are reserved for the
+          compiler. Rename it or ignore this warning at your own risk.
+    at: 2:21
+[INFO] You used 'Fang' as a function dragon-name. Now let's play some guitar songs, I guess? Also, this type of warning
+       is pretty annoying, isn't it? But why did you call a function with such a name?
+    at: 1:16
 /:

@@ -23,22 +23,22 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] Call of 'fnc' has some arguments, which have a wrong type! Consider to use the 'as' operator!
+[WARNING] Call of 'fnc' has arguments of the wrong type. Consider using the 'as' operator.
     at: 10:13
-    trace: Value '1' has the 'i8' type! Consider the 'as i32' command!
+    trace: Value '1' has type 'i8'. Consider using 'as i32'.
       at: 10:13
-    trace: Value '1' has the 'i8' type! Consider the 'as i32' command!
+    trace: Value '1' has type 'i8'. Consider using 'as i32'.
       at: 10:13
-[WARNING] Call of 'a' has some arguments, which have a wrong type! Consider to use the 'as' operator!
+[WARNING] Call of 'a' has arguments of the wrong type. Consider using the 'as' operator.
     at: 18:13
-    trace: Variable 'tmp' has the 'smth' type! Consider the 'as ptr els' command!
+    trace: Variable 'tmp' has type 'smth'. Consider using 'as ptr els'.
       at: 18:13
-    trace: Variable 'tmp' declared here!
+    trace: Variable 'tmp' is declared here.
       at: 18:13
-[WARNING] Call of 'b' has some arguments, which have a wrong type! Consider to use the 'as' operator!
+[WARNING] Call of 'b' has arguments of the wrong type. Consider using the 'as' operator.
     at: 19:13
-    trace: Variable 'tmp' has the 'els' type! Consider the 'as ptr smth' command!
+    trace: Variable 'tmp' has type 'els'. Consider using 'as ptr smth'.
       at: 19:13
-    trace: Variable 'tmp' declared here!
+    trace: Variable 'tmp' is declared here.
       at: 19:13
 /:

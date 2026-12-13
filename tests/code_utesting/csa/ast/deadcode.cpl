@@ -17,7 +17,8 @@
 }
 
 :/ OUTPUT
-[WARNING] [8:16] 'Dead Code' after the termination statement!
+[WARNING] Dead code after the termination statement.
+    at: 8:16
 3 | {
 3 |     i32 a = 0;
 4 |     a += 1;
@@ -29,13 +30,16 @@
 9 |     return ;
   |     ^^^^^^^
 3 | }
-[WARNING] [15:14] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+[WARNING] Non-idiomatic exit. Use 'exit' without an exit code.
+    at: 15:14
 15 | exit a;
    |      ^
-[WARNING] [14:14] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+[WARNING] Non-idiomatic exit. Use 'exit' without an exit code.
+    at: 14:14
 14 | exit 0;
    |      ^
-[WARNING] [14:14] 'Dead Code' after the termination statement!
+[WARNING] Dead code after the termination statement.
+    at: 14:14
 13 | {
 13 |     i32 a = 0;
 14 |     exit 0;

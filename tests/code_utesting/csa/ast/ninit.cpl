@@ -4,9 +4,12 @@ exit 0;
 }
 
 :/ OUTPUT
-[WARNING] [3:6] Non-idiomatic exit operation found. You can use 'exit' without any exit code.
+[WARNING] Non-idiomatic exit. Use 'exit' without an exit code.
+    at: 3:6
 3 | exit 0;
   |      ^
-[WARNING] [2:8] Variable 'a' doesn't have any initial value! If it used elsewhere below without store operation, it will cause the UB. Consider to init this variable with '0'.
+[WARNING] Variable 'a' has no initial value. Using it before a store causes undefined behavior. Consider initializing it
+          with '0'.
+    at: 2:8
 2 | i32 a;
 /:

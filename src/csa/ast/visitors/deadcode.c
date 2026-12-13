@@ -1,0 +1,23 @@
+#include <csa/ast/visitors/checkers.h>
+
+static int _check(AST_VISITOR_ARGS) {
+    AST_VISITOR_ARGS_USE;
+    if (nd->siblings.n) {
+        ASTVIS_WARNING(ctx, &nd->t->finfo, "Dead code after the termination statement.");
+        REBUILD_CODE_1TRG(nd->p, nd->siblings.n);
+        return 0;
+    }
+
+    return 1;
+}
+
+static ast_visitor_t _visitor = {
+    .name    = "ast.deadcode",
+    .trg     = TERM_NODE,
+    .level   = ATTENTION_MEDIUM_LEVEL,
+    .perform = _check,
+};
+
+ast_visitor_t* ASTVIS_DEADCODE_get_visitor() {
+    return &_visitor;
+}

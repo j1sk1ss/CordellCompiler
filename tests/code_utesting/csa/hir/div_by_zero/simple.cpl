@@ -4,6 +4,6 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] Division by zero error! (variable 'a' is '0')!
+[WARNING] Division by zero. (variable 'a' is '0')
     at: 3:10
 /:

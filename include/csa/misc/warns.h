@@ -9,4 +9,14 @@ typedef enum {
     ATTENTION_BLOCK_LEVEL   = 4  /* Will block the code compilation if it fires                               */
 } attention_level_t;
 
+/* Check whether a checker with the provided attention level is enabled.
+   Params:
+       - `configured` - Current CONF_get_attention_level() value.
+       - `level` - Checker attention level.
+
+   Returns 1 if the checker must be registered. */
+static inline int CSA_attention_enabled(int configured, attention_level_t level) {
+    return configured == 0 || (int)level > configured;
+}
+
 #endif

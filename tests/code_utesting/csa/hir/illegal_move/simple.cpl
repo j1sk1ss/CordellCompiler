@@ -7,6 +7,6 @@ start() {
 }
 
 :/ OUTPUT
-[WARNING] The variable 'b' has a store operation which will cut the source value of '100000'
+[WARNING] Storing into variable 'b' truncates the value of '100000'.
     at: 4:10
 /:

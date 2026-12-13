@@ -8,7 +8,7 @@
 #include <ast/ast.h>
 #include <ast/astgen.h>
 #include <csa/ast/ast_walker.h>
-#include <csa/ast/ast_visitors.h>
+#include <csa/ast/visitors/checkers.h>
 
 /* HIR based analysis (deep static analysis) */
 #include <hir/hir.h>
@@ -17,7 +17,7 @@
 
 #include <csa/misc/config.h>
 #include <csa/hir/hir_walker.h>
-#include <csa/hir/hir_visitors.h>
+#include <csa/hir/visitors/checkers.h>
 
 #define DEF_CONF (csa_conf_t) { .l_conf = { .provide_files = 1, .provide_lines = 1, .provide_rows = 1 } }
 

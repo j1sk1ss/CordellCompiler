@@ -1,31 +1,21 @@
 #ifndef AST_VISITOR_H_
 #define AST_VISITOR_H_
 
-#include <std/mm.h>
-#include <std/str.h>
-#include <prep/token_types.h>
 #include <ast/ast.h>
-#include <ast/astgen.h>
-#include <csa/ast/ast_data.h>
+#include <csa/misc/warns.h>
 
+typedef struct ast_walker ast_walker_t;
+
+/* A single AST checker. Instances live in static module tables. */
 typedef struct {
-    unsigned int trg;
-    int          (*perform)(AST_VISITOR_ARGS);
+    char*             name;                                          /* Stable identifier, e.g. "ast.self_init" */
+    unsigned int      trg;                                           /* Bitmask of ast_node_type_t values       */
+    attention_level_t level;                                         /* Checker attention level                 */
+    int               (*perform)(ast_node_t* nd, ast_walker_t* ctx); /* Checker implementation                  */
+    void*             data;                                          /* Optional checker parameters             */
 } ast_visitor_t;
 
-/* Create a new visitor for an AST node.
-   Params:
-       - `trg` - Target nodes.
-       - `perform` - Function handler.
-   
-   Returns a new one visitor. */
-ast_visitor_t* ASTVIS_create_visitor(unsigned int trg, int (*perform)(AST_VISITOR_ARGS));
-
-/* Unload a visitor.
-   Params:
-       - `v` - Visitor.
-   
-   Returns 1 if succeeds. */
-int ASTVIS_unload_visitor(ast_visitor_t* v);
+#define AST_VISITOR_ARGS     ast_node_t* nd, ast_walker_t* ctx
+#define AST_VISITOR_ARGS_USE (void)nd; (void)ctx;
 
 #endif

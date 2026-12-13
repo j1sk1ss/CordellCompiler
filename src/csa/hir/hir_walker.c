@@ -1,42 +1,45 @@
 #include <csa/hir/hir_walker.h>
 
-/* Create a semantic handler for a walker.
-Params:
-    - `v` - HIR visitor.
-    - `l` - Handler level.
+/* Init the walker context.
+   Params:
+       - `ctx` - Walker context.
+       - `dctx` - DAG context.
+       - `smt` - Symtable.
+       - `conf` - Analyzer output configuration.
 
-Returns the semantic handler */
-static hir_sem_handler_t* _create_sem_handler(hir_visitor_t* v, attention_level_t l) {
-    hir_sem_handler_t* h = (hir_sem_handler_t*)mm_malloc(sizeof(hir_sem_handler_t));
-    if (!h) return NULL;
-    h->w = v;
-    h->l = l;
-    return h;
-}
-
-int HIRWLK_register_visitor(unsigned int trg, int (*perform)(HIR_VISITOR_ARGS), hir_walker_t* ctx, attention_level_t l) {
-    hir_visitor_t* v = HIRVIS_create_visitor(trg, perform);
-    if (!v) return 0;
-    hir_sem_handler_t* w = _create_sem_handler(v, l);
-    if (!w) return 0;
-    return list_add(&ctx->visitors, w);
-}
-
-int HIRWLK_init_ctx(hir_walker_t* ctx, dag_ctx_t* dctx, sym_table_t* smt) {
+   Returns 1 if succeeds */
+int HIRWLK_init_ctx(hir_walker_t* ctx, dag_ctx_t* dctx, sym_table_t* smt, csa_conf_t conf) {
     str_memset(ctx, 0, sizeof(hir_walker_t));
-    map_init(&ctx->vctx.definitions, MAP_NO_CMP);
-    ctx->smt                   = smt;
-    ctx->vctx.dctx             = dctx;
-    ctx->vctx.z3               = NULL;
-    ctx->vctx.acceptable_level = CONF_get_acceptance_level();
+    map_init(&ctx->definitions, MAP_NO_CMP);
+    ctx->smt              = smt;
+    ctx->dctx             = dctx;
+    ctx->config           = conf;
+    ctx->attention        = CONF_get_attention_level();
+    ctx->acceptable_level = CONF_get_acceptance_level();
     return list_init(&ctx->visitors);
 }
 
-/* Get an instruction type based on the provided operation type.
-Params:
-    - `t` - Operation type.
+/* Attach a checker to the walker.
+   Params:
+       - `ctx` - Walker context.
+       - `visitor` - Checker descriptor.
 
-Returns an instruction type */
+   Returns 1 if succeeds */
+int HIRWLK_attach_visitor(hir_walker_t* ctx, hir_visitor_t* visitor) {
+    if (!ctx || !visitor) return 0;
+    if (!CSA_attention_enabled(ctx->attention, visitor->level)) return 1;
+    return list_add(&ctx->visitors, visitor);
+}
+
+hir_visitor_t* HIRWLK_visitor(hir_walker_t* ctx) {
+    return ctx ? ctx->current_visitor : NULL;
+}
+
+/* Get an instruction type based on the provided operation type.
+   Params:
+       - `t` - Operation type.
+
+   Returns an instruction type */
 static hir_instruction_type_t _get_instruction_type(hir_operation_t t) {
     switch (t) {
         case HIR_REF:         return REF_INST;
@@ -59,44 +62,80 @@ static hir_instruction_type_t _get_instruction_type(hir_operation_t t) {
     return UNKNOWN_INST;
 }
 
-/* Perform a recursive walk from a CFG block thru its successors.
-Params:
-    - `bb` - CFG block.
-    - `ctx` - Walker context.
+/* Track traversal state which is shared by all checkers.
+   Params:
+       - `b` - Current HIR block.
+       - `ctx` - Walker context. */
+static void _track_state(hir_block_t* b, hir_walker_t* ctx) {
+    if (b->op == HIR_SETPOS && b->farg) {
+        str_memcpy(&ctx->curr_location, &b->farg->storage.pos, sizeof(file_position_t));
+        return;
+    }
 
-Returns -1 if a blocking visitor fails, otherwise non-negative. */
+    if (b->op != HIR_PHI || !b->sarg || !b->targ) return;
+
+    list_t* vars = (list_t*)mm_malloc(sizeof(list_t));
+    if (!vars) return;
+    list_init(vars);
+    set_foreach (int_tuple_t* t, &b->targ->storage.set.h) {
+        list_add(vars, (void*)t->y);
+    }
+
+    map_put(&ctx->definitions, (long)b->sarg->storage.var.v_id, (void*)vars);
+}
+
+/* Dispatch the current instruction to the attached checkers.
+   Params:
+       - `b` - HIR block.
+       - `bb` - CFG block.
+       - `ctx` - Walker context.
+
+   Returns -1 if a blocking checker fails, otherwise non-negative. */
+static int _dispatch_instruction(hir_block_t* b, cfg_block_t* bb, hir_walker_t* ctx) {
+    hir_instruction_type_t type = _get_instruction_type(b->op);
+    if (type == UNKNOWN_INST) return 1;
+
+    foreach (hir_visitor_t* v, &ctx->visitors) {
+        if (!(v->trg & type)) continue;
+
+        ctx->current_visitor = v;
+        if (!v->perform(b, bb, ctx) && v->level == ATTENTION_BLOCK_LEVEL) return -1;
+    }
+
+    return 1;
+}
+
+/* Perform a recursive walk from a CFG block thru its successors.
+   Params:
+       - `bb` - CFG block.
+       - `ctx` - Walker context.
+
+   Returns -1 if a blocking visitor fails, otherwise non-negative. */
 static int _cfg_block_walk(cfg_block_t* bb, hir_walker_t* ctx) {
     if (!bb || !ctx) return 0;
     if (bb->visited) return 1;
     bb->visited = 1;
 
     iterate_hir_instructions (bb) {
-        foreach (hir_sem_handler_t* v, &ctx->visitors) {
-            if (_get_instruction_type(hh->op) & v->w->trg) {
-                int res = v->w->perform(hh, bb, ctx->smt, &ctx->vctx);
-                if (
-                    !res && 
-                    v->l == ATTENTION_BLOCK_LEVEL
-                ) return -1;
-            }
-        }
+        _track_state(hh, ctx);
+        if (_dispatch_instruction(hh, bb, ctx) < 0) return -1;
     }
 
     set_foreach (cfg_block_t* succ, &bb->succ) {
         if (_cfg_block_walk(succ, ctx) < 0) return -1;
     }
-    
+
     return 1;
 }
 
 /* Perform a recursive walk thru the HIR. This approach follows CFG edges
-from each function entry block, so unreachable blocks are skipped and loops
-are guarded by the block's visited flag.
-Params:
-    - `cctx` - CFG context.
-    - `ctx` - Walker context.
+   from each function entry block, so unreachable blocks are skipped and loops
+   are guarded by the block's visited flag.
+   Params:
+       - `cctx` - CFG context.
+       - `ctx` - Walker context.
 
-Returns 1 on success, otherwise 0 */
+   Returns 1 on success, otherwise 0 */
 static int _cfg_walk(cfg_ctx_t* cctx, hir_walker_t* ctx) {
     if (!cctx || !ctx) return 0;
 
@@ -124,12 +163,16 @@ static int _cfg_walk(cfg_ctx_t* cctx, hir_walker_t* ctx) {
 
 int HIRWLK_walk(cfg_ctx_t* cctx, hir_walker_t* ctx) {
     if (!ctx) return 0;
-    ctx->vctx.z3 = Z3A_create(cctx, ctx->smt);
-    int result   = _cfg_walk(cctx, ctx);
+
+    ctx->cctx = cctx;
+    ctx->z3   = Z3A_create(cctx, ctx->smt);
+
+    int res = _cfg_walk(cctx, ctx);
+
     HIR_CFG_cleanup_navigation(cctx);
-    Z3A_unload(ctx->vctx.z3);
-    ctx->vctx.z3 = NULL;
-    return result;
+    Z3A_unload(ctx->z3);
+    ctx->z3 = NULL;
+    return res;
 }
 
 static int _free_definitions_entry(list_t* l) {
@@ -137,18 +180,8 @@ static int _free_definitions_entry(list_t* l) {
     return mm_free(l);
 }
 
-/* Unload the semantic handler.
-Params:
-    - `h` - Semantic handler.
-
-Returns 1 if succeeds */
-static int _unload_sem_handler(hir_sem_handler_t* h) {
-    HIRVIS_unload_visitor(h->w);
-    return mm_free(h);
-}
-
 int HIRWLK_unload_ctx(hir_walker_t* ctx) {
-    map_free_force_op(&ctx->vctx.definitions, (int (*)(void*))_free_definitions_entry);
-    list_free_force_op(&ctx->visitors, (int (*)(void*))_unload_sem_handler);
-    return mm_free(ctx);
+    map_free_force_op(&ctx->definitions, (int (*)(void*))_free_definitions_entry);
+    list_free(&ctx->visitors);
+    return 1;
 }
