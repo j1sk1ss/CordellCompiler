@@ -22,6 +22,7 @@ int SEM_perform_ast_check(ast_ctx_t* actx, sym_table_t* smt, csa_conf_t conf) {
         ASTVIS_RO_ASSIGN_get_visitor(),
         ASTVIS_NO_EXIT_get_visitor(),
         ASTVIS_WRONG_EXIT_get_visitor(),
+        ASTVIS_MISSING_CPLLIB_INCLUDE_get_visitor(),
     };
 
     for (unsigned i = 0; i < sizeof(visitors) / sizeof(visitors[0]); i++) {

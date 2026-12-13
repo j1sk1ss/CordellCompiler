@@ -2,6 +2,7 @@
 #define AST_VISITORS_MODULES_H_
 
 #include <csa/ast/visitors/common.h>
+#include <csa/ast/visitors/cpllib_db.h>
 
 ast_visitor_t* ASTVIS_VALID_FUNCTION_NAME_get_visitor();
 ast_visitor_t* ASTVIS_DUPLICATED_BRANCHES_get_visitor();
@@ -20,5 +21,6 @@ ast_visitor_t* ASTVIS_WRONG_ARG_TYPE_get_visitor();
 ast_visitor_t* ASTVIS_RO_ASSIGN_get_visitor();
 ast_visitor_t* ASTVIS_NO_EXIT_get_visitor();
 ast_visitor_t* ASTVIS_WRONG_EXIT_get_visitor();
+ast_visitor_t* ASTVIS_MISSING_CPLLIB_INCLUDE_get_visitor();
 
 #endif
