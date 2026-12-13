@@ -8,7 +8,7 @@
 #include <ast/ast.h>
 #include <ast/astgen.h>
 #include <csa/ast/ast_walker.h>
-#include <csa/ast/ast_visitors.h>
+#include <csa/ast/visitors/checkers.h>
 
 /* HIR based analysis (deep static analysis) */
 #include <hir/hir.h>

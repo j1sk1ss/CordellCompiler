@@ -2,39 +2,36 @@
 
 int SEM_perform_ast_check(ast_ctx_t* actx, sym_table_t* smt, csa_conf_t conf) {
     ast_walker_t walker;
-    ASTWLK_init_ctx(&walker, smt);
+    ASTWLK_init_ctx(&walker, actx, smt, conf);
 
-    walker.flags.config = conf;
+    ast_visitor_t* visitors[] = {
+        ASTVIS_VALID_FUNCTION_NAME_get_visitor(),
+        ASTVIS_DUPLICATED_BRANCHES_get_visitor(),
+        ASTVIS_INEFFICIENT_WHILE_get_visitor(),
+        ASTVIS_INEFFICIENT_SWITCH_get_visitor(),
+        ASTVIS_NON_IDIOMATIC_CAST_get_visitor(),
+        ASTVIS_NON_IDIOMATIC_EXIT_get_visitor(),
+        ASTVIS_SELF_INIT_get_visitor(),
+        ASTVIS_RTYPE_ASSIGN_get_visitor(),
+        ASTVIS_NOT_INIT_get_visitor(),
+        ASTVIS_INCORRECT_ALIGN_get_visitor(),
+        ASTVIS_WRONG_RTYPE_get_visitor(),
+        ASTVIS_DEADCODE_get_visitor(),
+        ASTVIS_BREAK_WITHOUT_STATEMENT_get_visitor(),
+        ASTVIS_WRONG_ARG_TYPE_get_visitor(),
+        ASTVIS_RO_ASSIGN_get_visitor(),
+        ASTVIS_NO_EXIT_get_visitor(),
+        ASTVIS_WRONG_EXIT_get_visitor(),
+    };
 
-    switch (CONF_get_attention_level()) {
-        case 0:
-            ASTWLK_register_visitor(DECLARATION_NODE | ASSIGN_NODE | EXPRESSION_NODE, ASTWLKR_rtype_assign,              &walker, ATTENTION_LOW_LEVEL);
-            ASTWLK_register_visitor(DECLARATION_NODE,                                 ASTWLKR_not_init,                  &walker, ATTENTION_LOW_LEVEL);
-            ASTWLK_register_visitor(FUNCTION_NODE,                                    ASTWLKR_valid_function_name,       &walker, ATTENTION_LOW_LEVEL);
-            ASTWLK_register_visitor(IF_NODE,                                          ASTWLKR_duplicated_branches,       &walker, ATTENTION_LOW_LEVEL);
-            ASTWLK_register_visitor(WHILE_NODE,                                       ASTWLKR_inefficient_while,         &walker, ATTENTION_LOW_LEVEL);
-            ASTWLK_register_visitor(DECLARATION_NODE,                                 ASTWLKR_incorrect_align,           &walker, ATTENTION_LOW_LEVEL);
-            ASTWLK_register_visitor(SWITCH_NODE,                                      ASTWLKR_inefficient_switch,        &walker, ATTENTION_LOW_LEVEL);
-            ASTWLK_register_visitor(CAST_NODE,                                        ASTWLKR_non_idiomatic_cast,        &walker, ATTENTION_LOW_LEVEL);
-            ASTWLK_register_visitor(TERM_NODE,                                        ASTWLKR_non_idiomatic_exit,        &walker, ATTENTION_LOW_LEVEL);
-            __attribute__((fallthrough));
-        case 1:
-            ASTWLK_register_visitor(FUNCTION_NODE,                                    ASTWLKR_wrong_rtype,               &walker, ATTENTION_MEDIUM_LEVEL);
-            ASTWLK_register_visitor(TERM_NODE,                                        ASTWLKR_deadcode,                  &walker, ATTENTION_MEDIUM_LEVEL);
-            ASTWLK_register_visitor(BREAK_NODE,                                       ASTWLKR_break_without_statement,   &walker, ATTENTION_MEDIUM_LEVEL);
-            ASTWLK_register_visitor(DECLARATION_NODE,                                 ASTWLKR_self_init,                 &walker, ATTENTION_MEDIUM_LEVEL);
-            __attribute__((fallthrough));
-        case 2:
-            ASTWLK_register_visitor(CALL_NODE,                                        ASTWLKR_wrong_arg_type,            &walker, ATTENTION_HIGH_LEVEL);
-            __attribute__((fallthrough));
-        case 3:
-            ASTWLK_register_visitor(ASSIGN_NODE,                                      ASTWLKR_ro_assign,                 &walker, ATTENTION_BLOCK_LEVEL);
-            ASTWLK_register_visitor(START_NODE,                                       ASTWLKR_no_exit,                   &walker, ATTENTION_BLOCK_LEVEL);
-            ASTWLK_register_visitor(START_NODE | FUNCTION_NODE,                       ASTWLKR_wrong_exit,                &walker, ATTENTION_BLOCK_LEVEL);
-        default: break;
+    for (unsigned i = 0; i < sizeof(visitors) / sizeof(visitors[0]); i++) {
+        if (!ASTWLK_attach_visitor(&walker, visitors[i])) {
+            ASTWLK_unload_ctx(&walker);
+            return 0;
+        }
     }
 
-    int res = ASTWLK_walk(actx, &walker);
+    int res = ASTWLK_walk(&walker);
     ASTWLK_unload_ctx(&walker);
     return res;
 }
