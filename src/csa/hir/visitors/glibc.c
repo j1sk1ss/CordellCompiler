@@ -1,4 +1,4 @@
-#include <csa/hir/hir_visitors.h>
+#include <csa/hir/visitors/checkers.h>
 
 static inline func_info_t _get_finfo_from_call(hir_block_t* b, sym_table_t* smt) {
     if (b->op == HIR_SYSC || b->op == HIR_STORE_SYSC) {
@@ -198,7 +198,7 @@ static glibc_arg_check_t _glibc_functions[] = {
 };
 
 static inline int _glibc_get_checked_arg(
-    hir_block_t* b, const glibc_arg_check_t* check, hir_subject_t*** flattened_args, hir_subject_t** curr_arg
+    hir_block_t* b, glibc_arg_check_t* check, hir_subject_t*** flattened_args, hir_subject_t** curr_arg
 ) {
     size_t argc = list_size(&b->targ->storage.list.h);
     if (argc < check->min_argc || argc <= check->arg_for_check) {
@@ -218,9 +218,9 @@ static inline int _glibc_get_checked_arg(
     return 1;
 }
 
-int HIRWLKR_glibc_arg_checkers(HIR_VISITOR_ARGS) {
+static int _check(HIR_VISITOR_ARGS) {
     HIR_VISITOR_ARGS_USE;
-    func_info_t fi = _get_finfo_from_call(b, smt);
+    func_info_t fi = _get_finfo_from_call(b, ctx->smt);
     if (fi.id == NO_SYMBOL_ID) return 1;
     
     hir_subject_t** args = NULL;
@@ -239,7 +239,7 @@ int HIRWLKR_glibc_arg_checkers(HIR_VISITOR_ARGS) {
 
         if (curr_arg) {
             HIR_SEM_check_subject_value_and_provide_trace_ex(
-                b, bb, curr_arg, smt, ctx, check->val,
+                b, bb, curr_arg, ctx->smt, ctx, check->val,
                 check->is_null_check ? "NULL" : NULL,
                 HIR_VALUE_TRACE_POSSIBLE, check->error
             );
@@ -250,7 +250,13 @@ int HIRWLKR_glibc_arg_checkers(HIR_VISITOR_ARGS) {
     return 1;
 }
 
-int HIRWLRK_glibc_double_free_checker(HIR_VISITOR_ARGS) {
-    HIR_VISITOR_ARGS_USE;
-    return 1;
+static hir_visitor_t _visitor = {
+    .name    = "hir.glibc_args",
+    .trg     = CALL_INST | RET_CALL_INST,
+    .level   = ATTENTION_HIGH_LEVEL,
+    .perform = _check,
+};
+
+hir_visitor_t* HIRVIS_GLIBC_get_visitor() {
+    return &_visitor;
 }
