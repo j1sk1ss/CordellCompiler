@@ -1,0 +1,25 @@
+#include <test_h.cpl>
+
+container point {
+    i32 x;
+    i32 y;
+}
+
+@[test] @[abi]
+function container_fields() -> i0 {
+    point p;
+    p.x = 3i32;
+    p.y = 4i32;
+    assert(p.x != 3, ref "container field write failed\n", 1i8);
+    assert(p.y != 4, ref "container field read failed\n", 2i8);
+    assert((p.x + p.y) != 7, ref "container field arithmetic failed\n", 3i8);
+}
+
+@[test] @[abi]
+function local_array() -> i0 {
+    arr values[4, i32] = { 1i32, 2i32, 3i32, 4i32 };
+    assert(values[0] != 1, ref "array read failed\n", 4i8);
+    assert(values[3] != 4, ref "array last element failed\n", 5i8);
+    values[2] = 9i32;
+    assert(values[2] != 9, ref "array write failed\n", 6i8);
+}

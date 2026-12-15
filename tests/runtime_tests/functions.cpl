@@ -1,0 +1,23 @@
+#include <test_h.cpl>
+
+function add(i32 a, i32 b) -> i32 {
+    return a + b;
+}
+
+function fib(i32 n) -> i32 {
+    if n < 2; return n;
+    return fib(n - 1) + fib(n - 2);
+}
+
+@[test] @[abi]
+function direct_call() -> i0 {
+    i32 a = 2i32;
+    i32 b = 3i32;
+    assert(add(a, b) != 5, ref "direct call failed\n", 1i8);
+}
+
+@[test] @[abi]
+function recursion() -> i0 {
+    i32 n = 10i32;
+    assert(fib(n) != 55, ref "recursive call failed\n", 2i8);
+}

@@ -1,0 +1,25 @@
+#include <test_h.cpl>
+
+@[test] @[abi]
+function branch_choice() -> i0 {
+    i32 value = 7i32;
+    i32 result = 0i32;
+    if value > 5; {
+        result = 1i32;
+    }
+    else {
+        result = 2i32;
+    }
+    assert(result != 1, ref "true branch failed\n", 1i8);
+}
+
+@[test] @[abi]
+function loop_sum() -> i0 {
+    i32 total = 0i32;
+    i32 i = 0i32;
+    while i < 5; {
+        total += i;
+        i += 1;
+    }
+    assert(total != 10, ref "while loop failed\n", 2i8);
+}

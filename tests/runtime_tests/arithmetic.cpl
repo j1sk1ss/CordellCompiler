@@ -1,0 +1,20 @@
+#include <test_h.cpl>
+
+@[test] @[abi]
+function arithmetic_basic() -> i0 {
+    i32 a = 10 + 10;
+    assert(a != 20, ref "integer addition failed\n", 1i8);
+    assert(a - 5 != 15, ref "integer subtraction failed\n", 2i8);
+    assert(a * 2 != 40, ref "integer multiplication failed\n", 3i8);
+    assert(a / 4 != 5, ref "integer division failed\n", 4i8);
+    assert(a % 6 != 2, ref "integer modulo failed\n", 5i8);
+}
+
+@[test] @[abi]
+function unsigned_bitwise() -> i0 {
+    u64 x = 100u64;
+    assert((x >> 2u64) != 25u64, ref "right shift failed\n", 6i8);
+    assert((x << 1u64) != 200u64, ref "left shift failed\n", 7i8);
+    assert((x & 12u64) != 4u64, ref "bitwise and failed\n", 8i8);
+    assert((x | 3u64) != 103u64, ref "bitwise or failed\n", 9i8);
+}

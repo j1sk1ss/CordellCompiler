@@ -7,6 +7,7 @@ The test tree has several entry points:
 - `test_compiler_cli.py` — compiler CLI and builder behavior.
 - `test_compiler_build.py` — toolchain and backend build matrix.
 - `test_back_generation.py` — backend scaffolding checks.
+- `runtime_tests/` — CPL runtime tests using `@[test]` functions, compiled and run with `make runtime-test` (`cplc --test`).
 
 Memory leaks can be traced with the compiler memory manager:
 

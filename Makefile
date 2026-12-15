@@ -35,6 +35,8 @@ UTEST_BASE 				      ?= code_utesting/exec/raw
 UTEST_PROD				      ?= code_utesting/exec/prod
 STD_UTEST 				      ?= std_utesting
 TEST_OUTPUT_DIR               ?= bin
+RUNTIME_TESTS                 ?= tests/runtime_tests
+RUNTIME_TEST_OUTPUT           ?= tests/$(TEST_OUTPUT_DIR)/runtime_tests
 CPLLIB_SRC_DIR 		          ?= cpllib
 VSCODE_DIR 				      ?= vscode
 VSCODE_DOCKER_IMAGE 	      ?= cpl-extension
@@ -248,7 +250,7 @@ package: | check-cpllib-src ## Build a relocatable binary tarball with the stand
 run: $(OUTPUT) ## Compile INPUT with the built compiler.
 	$(OUTPUT) $(RUN_ARGS) $(INPUT)
 
-test: base-unit-test prod-unit-test std-test cli-test backend-generator-test ## Run unit, standard library, CLI, and backend generator tests.
+test: base-unit-test prod-unit-test std-test runtime-test cli-test backend-generator-test ## Run unit, standard library, runtime, CLI, and backend generator tests.
 
 base-unit-test: ## Run module tests, e.g. make base-unit-test UTEST_BASE=code_utesting/ast.
 	cd tests && $(PYTHON) test_compiler_in_general.py --path $(UTEST_BASE) --compiler "$(CC)" --output-dir $(TEST_OUTPUT_DIR)
@@ -271,6 +273,28 @@ std-test: ## Run std library tests, e.g. make std-test or make std-test STD_UTES
 	else \
 		cd tests && $(PYTHON) test_standart_library.py --path $(STD_UTEST) --compiler "$(CC)" --output-dir $(TEST_OUTPUT_DIR) --base ../; \
 	fi
+
+runtime-test: $(OUTPUT) $(CPLLIB_ARCHIVE) ## Compile and run CPL @[test] runtime tests with cplc --test.
+	@$(MKDIR_P) "$(RUNTIME_TEST_OUTPUT)"
+	@failed=0; \
+	for src in $$(find "$(RUNTIME_TESTS)" -type f -name '*.cpl' | sort); do \
+		name=$$(echo "$$src" | sed 's#^$(RUNTIME_TESTS)/##; s#/#_#g; s#\.cpl$$##'); \
+		exe="$(RUNTIME_TEST_OUTPUT)/$$name"; \
+		echo "compiling $$src"; \
+		if ! $(OUTPUT) $(RUN_ARGS) --test -I "$(CPLLIB_SRC_DIR)" --output "$$exe" "$$src"; then \
+			echo "error: failed to compile $$src" >&2; \
+			failed=1; \
+			continue; \
+		fi; \
+		echo "running $$src"; \
+		"$$exe"; \
+		status=$$?; \
+		if [ $$status -ne 0 ]; then \
+			echo "error: runtime test failed: $$src (exit $$status)" >&2; \
+			failed=1; \
+		fi; \
+	done; \
+	exit $$failed
 
 cli-test: $(OUTPUT) ## Run builder CLI tests.
 	cd tests && CC="$(CC)" CPLC_BINARY=$(abspath $(OUTPUT)) $(PYTHON) test_compiler_cli.py
@@ -340,6 +364,6 @@ help:
 
 .DELETE_ON_ERROR:
 .PHONY: FORCE build-test backend-generator-test
-.PHONY: all check-cpllib-src check-vscode-src cpllib debug release install package run test prod-unit-test base-unit-test rewrite-test std-test cli-test vscode-docker-build vscode-docker-package submodules clean clean-tests distclean print-sources print-config help
+.PHONY: all check-cpllib-src check-vscode-src cpllib debug release install package run test prod-unit-test base-unit-test rewrite-test std-test runtime-test cli-test vscode-docker-build vscode-docker-package submodules clean clean-tests distclean print-sources print-config help
 
 -include $(DEPS)
