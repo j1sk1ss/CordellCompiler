@@ -7,7 +7,7 @@ import re
 import sys
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[4]
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
