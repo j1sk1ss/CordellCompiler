@@ -16,6 +16,9 @@ ROOT_RE = re.compile(
     r"(?P<message>.*)$"
 )
 LOCATION_RE = re.compile(r"^    at:\s+(?P<location>.+?)\s*$")
+TEST_COMMENT_RE = re.compile(
+    r":/\s*CSA:\s*emm?ited\s+(?P<name>[A-Za-z0-9_]+\.[A-Za-z0-9_]+)\s*/:"
+)
 
 
 @dataclass
@@ -92,18 +95,55 @@ def parse_csa_output(text: str) -> list[CsaDiagnostic]:
     return diagnostics
 
 
+def parse_test_source(text: str, file: str | None = None) -> list[CsaDiagnostic]:
+    diagnostics: list[CsaDiagnostic] = []
+    for line_no, line in enumerate(text.splitlines(), start=1):
+        for match in TEST_COMMENT_RE.finditer(line):
+            diagnostics.append(
+                CsaDiagnostic(
+                    name=match.group("name"),
+                    file=file,
+                    line=line_no,
+                )
+            )
+    return diagnostics
+
+
+def parse_test_file(path: Path) -> list[CsaDiagnostic]:
+    return parse_test_source(path.read_text(encoding="utf-8"), str(path))
+
+
+def parse_test_path(path: Path) -> list[CsaDiagnostic]:
+    if path.is_dir():
+        diagnostics: list[CsaDiagnostic] = []
+        for file in sorted(path.rglob("*.cpl")):
+            diagnostics.extend(parse_test_file(file))
+        return diagnostics
+    return parse_test_file(path)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", nargs="?", default="-", help="CSA output file or '-' for stdin")
+    parser.add_argument(
+        "input",
+        nargs="?",
+        default="-",
+        help="CSA output file, CPL test file/directory, or '-' for stdin",
+    )
+    parser.add_argument("--tests", action="store_true", help="Parse expected diagnostics from test annotations")
     parser.add_argument("--json", action="store_true", help="Print parsed diagnostics as JSON")
     args = parser.parse_args()
 
-    if args.input == "-":
-        text = sys.stdin.read()
+    path = Path(args.input) if args.input != "-" else None
+    test_mode = args.tests or (path is not None and (path.is_dir() or path.suffix == ".cpl"))
+    if test_mode:
+        if path is None:
+            parser.error("test mode requires a test file or directory")
+        diagnostics = parse_test_path(path)
     else:
-        text = Path(args.input).read_text(encoding="utf-8")
+        text = sys.stdin.read() if path is None else path.read_text(encoding="utf-8")
+        diagnostics = parse_csa_output(text)
 
-    diagnostics = parse_csa_output(text)
     if args.json:
         print(json.dumps([asdict(item) for item in diagnostics], ensure_ascii=False, indent=2))
     else:
