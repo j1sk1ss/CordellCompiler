@@ -49,12 +49,23 @@ def compare_diagnostics(
     if phase:
         actual = [item for item in actual if item.name and item.name.startswith(phase + ".")]
 
-    expected_count = Counter(diagnostic_key(item) for item in expected)
+    expected_positive = [item for item in expected if item.kind != "not_emitted"]
+    negative_keys = {diagnostic_key(item) for item in expected if item.kind == "not_emitted"}
+    expected_count = Counter(diagnostic_key(item) for item in expected_positive)
     actual_count = Counter(diagnostic_key(item) for item in actual)
 
     missing = list((expected_count - actual_count).elements())
-    unexpected = list((actual_count - expected_count).elements())
-    return [format_diagnostic(item) for item in missing], [format_diagnostic(item) for item in unexpected]
+    unexpected_keys = list((actual_count - expected_count).elements())
+    unexpected = [
+        format_diagnostic(item) + (" (not_emmited)" if item in negative_keys else "")
+        for item in unexpected_keys
+    ]
+    leftover_count = Counter(unexpected_keys)
+    for key in negative_keys:
+        if actual_count[key] > 0 and leftover_count[key] == 0:
+            unexpected.append(format_diagnostic(key) + " (not_emmited)")
+
+    return [format_diagnostic(item) for item in missing], unexpected
 
 
 def main() -> int:
