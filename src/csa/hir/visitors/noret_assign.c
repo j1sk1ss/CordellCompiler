@@ -17,8 +17,8 @@ static int _check(HIR_VISITOR_ARGS) {
         trace_t trace;
         TRACE_init_trace(&trace, TO_TRACE_CONF(ctx->config));
         TRACE_create_root(
-            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-            "Function '%s' does not return a value, but its result is used. Consider changing the return type.",
+            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, 
+            "%s: Function '%s' does not return a value, but its result is used. Consider changing the return type.", HIRWLK_visitor(ctx)->name,
             fi.name->body
         );
 

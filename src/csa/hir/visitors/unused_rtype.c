@@ -18,8 +18,8 @@ static int _check(HIR_VISITOR_ARGS) {
         char rtype[64];
         HIRVIS_HELPERS_create_type_name(HIR_get_tmptype_tkn(fi.rtype->t, 0), fi.rtype->t->flags.ptr, rtype, sizeof(rtype));
         TRACE_create_root(
-            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-            "Function '%s' returns '%s', but the call does not store the result.",
+            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, 
+            "%s: Function '%s' returns '%s', but the call does not store the result.", HIRWLK_visitor(ctx)->name,
             fi.name->body, rtype
         );
 

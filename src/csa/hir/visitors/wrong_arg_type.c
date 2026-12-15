@@ -58,8 +58,8 @@ static int _check(HIR_VISITOR_ARGS) {
             
             if (trace_id == TRACE_NO_ID) {
                 trace_id = TRACE_create_root(
-                    &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-                    "%s '%s' has arguments of the wrong type. Consider using the 'as' operator.",
+                    &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, 
+                    "%s: %s '%s' has arguments of the wrong type. Consider using the 'as' operator.", HIRWLK_visitor(ctx)->name,
                     fi.name ? "Function" : "Call of", fi.name ? fi.name->body : HIRVIS_HELPERS_resolve_variable_name(b->sarg->storage.var.v_id, ctx->smt)
                 );
             }

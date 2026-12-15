@@ -38,8 +38,8 @@ static int _check(HIR_VISITOR_ARGS) {
             *destination = HIRVIS_HELPERS_format_subject_name(b->sarg, ctx->smt, ctx->dctx, destination_buffer, sizeof(destination_buffer));
 
         TRACE_create_root(
-            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, 
-            "Storing into variable '%s' truncates the value of %s.",
+            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,  
+            "%s: Storing into variable '%s' truncates the value of %s.", HIRWLK_visitor(ctx)->name,
             source, destination
         );
 
@@ -61,8 +61,8 @@ static int _check(HIR_VISITOR_ARGS) {
         char* source = HIRVIS_HELPERS_format_subject_name(b->farg, ctx->smt, ctx->dctx, source_buffer, sizeof(source_buffer));
 
         TRACE_create_root(
-            &trace, is_null == Z3A_MAYBE ? TRACE_SEVERITY_WARNING : TRACE_SEVERITY_ERROR, &ctx->curr_location, 
-            "The @[not_null] variable '%s' %s be assigned a NULL value.",
+            &trace, is_null == Z3A_MAYBE ? TRACE_SEVERITY_WARNING : TRACE_SEVERITY_ERROR, &ctx->curr_location,  
+            "%s: The @[not_null] variable '%s' %s be assigned a NULL value.", HIRWLK_visitor(ctx)->name,
             source, is_null == Z3A_MAYBE ? "can" : "will"
         );
 

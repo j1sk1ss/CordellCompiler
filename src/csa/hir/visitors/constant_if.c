@@ -12,14 +12,14 @@ static int _check(HIR_VISITOR_ARGS) {
     TRACE_init_trace(&trace, TO_TRACE_CONF(ctx->config));
     if (Z3_is_edge_feasible(ctx->z3, bb->pfunc, bb, bb->l) == Z3A_NO) {
         TRACE_create_root(
-            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-            "The 'then' branch is unreachable. Consider refactoring the code."
+            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, 
+            "%s: The 'then' branch is unreachable. Consider refactoring the code.", HIRWLK_visitor(ctx)->name
         );
     }
     else if (Z3_is_edge_feasible(ctx->z3, bb->pfunc, bb, bb->jmp) == Z3A_NO) {
         TRACE_create_root(
-            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-            "The 'else' branch is unreachable. Consider refactoring the code."
+            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, 
+            "%s: The 'else' branch is unreachable. Consider refactoring the code.", HIRWLK_visitor(ctx)->name
         );
     }
 
@@ -27,8 +27,8 @@ static int _check(HIR_VISITOR_ARGS) {
     if (HIRVIS_HELPERS_resolve_subject_value(b->farg, ctx->smt, &di)) switch (di.defined_value) {
         case 1: {
             TRACE_create_root(
-                &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-                "'if' condition is always '%s'.", di.const_value ? "true" : "false"
+                &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, 
+                "%s: 'if' condition is always '%s'.", HIRWLK_visitor(ctx)->name, di.const_value ? "true" : "false"
             );
             break;
         }
@@ -36,8 +36,8 @@ static int _check(HIR_VISITOR_ARGS) {
             file_position_t loc;
             HIRVIS_HELPERS_sparce_find_variable_define_location(b, b->farg->storage.var.v_id, &loc);
             trace_id_t trace_id = TRACE_create_root(
-                &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-                "Condition is constant: variable '%s' equals '%s' (%i).",
+                &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, 
+                "%s: Condition is constant: variable '%s' equals '%s' (%i).", HIRWLK_visitor(ctx)->name,
                 HIRVIS_HELPERS_resolve_variable_name(b->farg->storage.var.v_id, ctx->smt), di.const_value ? "true" : "false", di.const_value
             );
             TRACE_add_note(

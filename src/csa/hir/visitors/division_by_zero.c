@@ -24,7 +24,7 @@ static int _check(HIR_VISITOR_ARGS) {
         trace_t trace;
         TRACE_init_trace(&trace, TO_TRACE_CONF(ctx->config));
         TRACE_create_root(
-            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, "Possible %s by zero: %s can be zero.",
+            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,  "%s: Possible %s by zero: %s can be zero.", HIRWLK_visitor(ctx)->name,
             b->op == HIR_iDIV ? "division" : "modulo",
             HIR_is_vartype(b->targ->t) ? HIRVIS_HELPERS_resolve_variable_name(b->targ->storage.var.v_id, ctx->smt) : "Value"
         );

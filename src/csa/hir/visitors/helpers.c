@@ -323,7 +323,7 @@ int HIR_SEM_check_subject_value_and_provide_trace_ex(
             /* Number defined   */
             case 1: {
                 if (di.const_value == value) {
-                    TRACE_create_root(&trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, "%s", error);
+                    TRACE_create_root(&trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,  "%s: %s", HIRWLK_visitor(ctx)->name, error);
                     TRACE_print_and_free_trace(&trace);
                     queue_free(&work_vars);
                     return 0;
@@ -342,8 +342,8 @@ int HIR_SEM_check_subject_value_and_provide_trace_ex(
                 }
 
                 file_position_t loc = HIRVIS_HELPERS_find_variable_define_location_or_current(hb, s->storage.var.v_id, &ctx->curr_location);
-                trace_id_t trace_id = TRACE_create_root(&trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-                    "%s (variable '%s' is %s)",
+                trace_id_t trace_id = TRACE_create_root(&trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, 
+                    "%s: %s (variable '%s' is %s)", HIRWLK_visitor(ctx)->name,
                     error, HIRVIS_HELPERS_resolve_variable_name(s->storage.var.v_id, smt), value_repr
                 );
                 TRACE_add_note(
@@ -367,8 +367,8 @@ int HIR_SEM_check_subject_value_and_provide_trace_ex(
     char subject_name[96] = { 0 };
     char* display_name = HIRVIS_HELPERS_format_subject_name(s, smt, ctx->dctx, subject_name, sizeof(subject_name));
     trace_id_t trace_id = TRACE_create_root(
-        &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-        "%s%s (variable '%s' is %s)",
+        &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, 
+        "%s: %s%s (variable '%s' is %s)", HIRWLK_visitor(ctx)->name,
         z3_answer == Z3A_MAYBE ? "Possible " : "", error,
         display_name, value_repr
     );

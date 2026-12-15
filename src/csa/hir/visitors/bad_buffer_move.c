@@ -24,8 +24,8 @@ static int _check(HIR_VISITOR_ARGS) {
         TRACE_init_trace(&trace, TO_TRACE_CONF(ctx->config));
 
         trace_id_t base = TRACE_create_root(
-            &trace, TRACE_SEVERITY_ERROR, &ctx->curr_location, 
-            "Possible buffer overflow: buffer '%s' is moved by %s, which may be outside [0, %lli).",
+            &trace, TRACE_SEVERITY_ERROR, &ctx->curr_location,  
+            "%s: Possible buffer overflow: buffer '%s' is moved by %s, which may be outside [0, %lli).", HIRWLK_visitor(ctx)->name,
             HIRVIS_HELPERS_resolve_variable_name(buffer_id, ctx->smt), move_repr, buffer_size
         );
 

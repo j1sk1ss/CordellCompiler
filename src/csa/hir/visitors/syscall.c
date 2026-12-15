@@ -37,8 +37,8 @@ static int _check(HIR_VISITOR_ARGS) {
 
     if (di.const_value >= table_size || di.const_value < 0) {
         trace_id_t trace_id = TRACE_create_root(
-            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-            "The selected architecture has no registered syscall for value %li.", di.const_value
+            &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, 
+            "%s: The selected architecture has no registered syscall for value %li.", HIRWLK_visitor(ctx)->name, di.const_value
         );
         if (di.defined_value == 2) {
             file_position_t loc;
@@ -54,8 +54,8 @@ static int _check(HIR_VISITOR_ARGS) {
     syscall_t syscall = table[di.const_value];
     if (syscall.security > ctx->acceptable_level) {
         TRACE_create_root(
-            &trace, TRACE_SEVERITY_ERROR, &ctx->curr_location,
-            "Syscall %i (%s, %s) has security level %i, which exceeds the acceptance level (%i). Consider removing this call or raising the acceptance level.",
+            &trace, TRACE_SEVERITY_ERROR, &ctx->curr_location, 
+            "%s: Syscall %i (%s, %s) has security level %i, which exceeds the acceptance level (%i). Consider removing this call or raising the acceptance level.", HIRWLK_visitor(ctx)->name,
             di.const_value, syscall.name, syscall.description, syscall.security, ctx->acceptable_level
         );
         goto _force_exit_syscall_checker;
@@ -73,8 +73,8 @@ static int _check(HIR_VISITOR_ARGS) {
             HIRVIS_HELPERS_create_type_name(flatten_input[arg_index]->t, flatten_input[arg_index]->ptr, received, sizeof(received));
             if (wrong_args_trace_id == TRACE_NO_ID) {
                 wrong_args_trace_id = TRACE_create_root(
-                    &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location,
-                    "Syscall (%s, %s) with number %i has arguments of the wrong type. This can lead to undefined behavior; consider casting them:",
+                    &trace, TRACE_SEVERITY_WARNING, &ctx->curr_location, 
+                    "%s: Syscall (%s, %s) with number %i has arguments of the wrong type. This can lead to undefined behavior; consider casting them:", HIRWLK_visitor(ctx)->name,
                     syscall.name, syscall.description, di.const_value
                 );
             }
@@ -96,8 +96,8 @@ static int _check(HIR_VISITOR_ARGS) {
             char _[64] = { 0 };
             char* source = HIRVIS_HELPERS_format_subject_name(flatten_input[arg_index], ctx->smt, ctx->dctx, _, sizeof(_));
             TRACE_create_root(
-                &trace, is_null == Z3A_YES ? TRACE_SEVERITY_ERROR : TRACE_SEVERITY_WARNING, &ctx->curr_location, 
-                "Syscall dereferences argument %i, but %s %s NULL.",
+                &trace, is_null == Z3A_YES ? TRACE_SEVERITY_ERROR : TRACE_SEVERITY_WARNING, &ctx->curr_location,  
+                "%s: Syscall dereferences argument %i, but %s %s NULL.", HIRWLK_visitor(ctx)->name,
                 sarg_index + 1, source, is_null == Z3A_YES ? "is" : "can be"
             );
         }
