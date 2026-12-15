@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[4]
 HEADER_RE = re.compile(r"\bfunction\s+([a-zA-Z_]\w*)\s*\(")
 PRIORITY = (
     "stdio_h.cpl", "stdlib_h.cpl", "string_h.cpl", "math_h.cpl", "ctype_h.cpl",
