@@ -16,8 +16,8 @@ P.S.: Arch dependent files are:
 - src/lir/selector/x86_64_gnu_nasm/*.c - From HLIR to LLIR (from not depent to a depent version).
 - src/lir/peephole/x86_64_gnu_nasm.c - Second and third optimization passes. 
 
-To scaffold a new platform, use [`tools/generate_backend.py`](../tools/generate_backend.py):
+To scaffold a new platform, use [`src/back_gen.py`](back_gen.py):
 
 ```bash
-python3 tools/generate_backend.py --arch aarch64 --abi gnu --asm gas
+python3 src/back_gen.py --arch aarch64 --abi gnu --asm gas
 ```

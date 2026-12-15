@@ -12,7 +12,7 @@ from test_compiler_in_general.builder import default_compiler
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GENERATOR = ROOT / "tools/generate_backend.py"
+GENERATOR = ROOT / "src/back_gen.py"
 
 
 class BackendGeneratorTests(unittest.TestCase):
