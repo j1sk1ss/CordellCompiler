@@ -274,6 +274,9 @@ std-test: ## Run std library tests, e.g. make std-test or make std-test STD_UTES
 		cd tests && $(PYTHON) test_standart_library.py --path $(STD_UTEST) --compiler "$(CC)" --output-dir $(TEST_OUTPUT_DIR) --base ../; \
 	fi
 
+csa-test: $(OUTPUT) ## Compare CSA diagnostics with expected test annotations.
+	cd tests && $(PYTHON) csa_tests/run_csa_tests.py --compiler $(abspath $(OUTPUT)) --tests-dir csa_tests
+
 runtime-test: $(OUTPUT) $(CPLLIB_ARCHIVE) ## Compile and run CPL @[test] runtime tests with cplc --test.
 	@$(MKDIR_P) "$(RUNTIME_TEST_OUTPUT)"
 	@failed=0; \
@@ -364,6 +367,6 @@ help:
 
 .DELETE_ON_ERROR:
 .PHONY: FORCE build-test backend-generator-test
-.PHONY: all check-cpllib-src check-vscode-src cpllib debug release install package run test prod-unit-test base-unit-test rewrite-test std-test runtime-test cli-test vscode-docker-build vscode-docker-package submodules clean clean-tests distclean print-sources print-config help
+.PHONY: all check-cpllib-src check-vscode-src cpllib debug release install package run test prod-unit-test base-unit-test rewrite-test std-test csa-test runtime-test cli-test vscode-docker-build vscode-docker-package submodules clean clean-tests distclean print-sources print-config help
 
 -include $(DEPS)
