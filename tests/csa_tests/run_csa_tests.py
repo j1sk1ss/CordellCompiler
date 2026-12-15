@@ -7,7 +7,7 @@ import platform
 import subprocess
 import sys
 
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from parse_csa_output import CsaDiagnostic, parse_csa_output, parse_test_source
@@ -34,6 +34,13 @@ def format_diagnostic(key: tuple[str | None, str | None, int | None]) -> str:
     return f"{name}:{line}"
 
 
+def format_expected(item: CsaDiagnostic) -> str:
+    formatted = format_diagnostic(diagnostic_key(item))
+    if item.kind == "contains":
+        return f'{formatted} contains "{item.message}"'
+    return formatted
+
+
 def test_phase(test_file: Path, tests_dir: Path) -> str | None:
     relative = test_file.relative_to(tests_dir)
     if relative.parts and relative.parts[0] in ("ast", "hir"):
@@ -49,23 +56,55 @@ def compare_diagnostics(
     if phase:
         actual = [item for item in actual if item.name and item.name.startswith(phase + ".")]
 
-    expected_positive = [item for item in expected if item.kind != "not_emitted"]
     negative_keys = {diagnostic_key(item) for item in expected if item.kind == "not_emitted"}
-    expected_count = Counter(diagnostic_key(item) for item in expected_positive)
-    actual_count = Counter(diagnostic_key(item) for item in actual)
+    expected_by_key: dict[tuple[str | None, str | None, int | None], list[CsaDiagnostic]] = defaultdict(list)
+    for item in expected:
+        if item.kind != "not_emitted":
+            expected_by_key[diagnostic_key(item)].append(item)
 
-    missing = list((expected_count - actual_count).elements())
-    unexpected_keys = list((actual_count - expected_count).elements())
-    unexpected = [
-        format_diagnostic(item) + (" (not_emmited)" if item in negative_keys else "")
-        for item in unexpected_keys
-    ]
-    leftover_count = Counter(unexpected_keys)
+    actual_by_key: dict[tuple[str | None, str | None, int | None], list[CsaDiagnostic]] = defaultdict(list)
+    for item in actual:
+        actual_by_key[diagnostic_key(item)].append(item)
+    actual_counts = Counter(diagnostic_key(item) for item in actual)
+
+    missing: list[str] = []
+    unexpected: list[str] = []
+    leftover_counts: Counter[tuple[str | None, str | None, int | None]] = Counter()
+
+    for key, expected_items in expected_by_key.items():
+        available = list(actual_by_key.pop(key, []))
+        for expected_item in [item for item in expected_items if item.kind == "contains"]:
+            match_index = next(
+                (index for index, item in enumerate(available) if expected_item.message in (item.message or "")),
+                None,
+            )
+            if match_index is None:
+                missing.append(format_expected(expected_item))
+            else:
+                available.pop(match_index)
+
+        for expected_item in [item for item in expected_items if item.kind != "contains"]:
+            if available:
+                available.pop(0)
+            else:
+                missing.append(format_expected(expected_item))
+
+        if available:
+            leftover_counts[key] += len(available)
+
+    for key, items in actual_by_key.items():
+        leftover_counts[key] += len(items)
+
+    for key, count in leftover_counts.items():
+        suffix = " (not_emmited)" if key in negative_keys else ""
+        for _ in range(count):
+            unexpected.append(format_diagnostic(key) + suffix)
+
     for key in negative_keys:
-        if actual_count[key] > 0 and leftover_count[key] == 0:
+        if actual_counts[key] > 0 and leftover_counts[key] == 0:
             unexpected.append(format_diagnostic(key) + " (not_emmited)")
 
-    return [format_diagnostic(item) for item in missing], unexpected
+    return missing, unexpected
 
 
 def main() -> int:

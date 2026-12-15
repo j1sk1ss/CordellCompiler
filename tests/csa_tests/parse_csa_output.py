@@ -17,8 +17,9 @@ ROOT_RE = re.compile(
 )
 LOCATION_RE = re.compile(r"^    at:\s+(?P<location>.+?)\s*$")
 TEST_COMMENT_RE = re.compile(
-    r":/\s*CSA:\s*(?P<kind>not_emm?ited|emm?ited)\s+"
-    r"(?P<name>[A-Za-z0-9_]+\.[A-Za-z0-9_]+)\s*/:"
+    r":/\s*CSA:\s*(?P<kind>not_emm?ited|contains|emm?ited)\s+"
+    r"(?P<name>[A-Za-z0-9_]+\.[A-Za-z0-9_]+)"
+    r"(?:\s+(?P<message>.*?))?\s*/:"
 )
 
 
@@ -101,12 +102,23 @@ def parse_test_source(text: str, file: str | None = None) -> list[CsaDiagnostic]
     diagnostics: list[CsaDiagnostic] = []
     for line_no, line in enumerate(text.splitlines(), start=1):
         for match in TEST_COMMENT_RE.finditer(line):
-            kind = "not_emitted" if match.group("kind").startswith("not_") else "emitted"
+            raw_kind = match.group("kind")
+            if raw_kind == "contains":
+                kind = "contains"
+                message = (match.group("message") or "").strip()
+            elif raw_kind.startswith("not_"):
+                kind = "not_emitted"
+                message = ""
+            else:
+                kind = "emitted"
+                message = ""
+
             diagnostics.append(
                 CsaDiagnostic(
                     name=match.group("name"),
                     file=file,
                     line=line_no,
+                    message=message,
                     kind=kind,
                 )
             )
