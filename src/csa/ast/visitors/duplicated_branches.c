@@ -12,7 +12,8 @@ static int _check(AST_VISITOR_ARGS) {
         TRACE_init_trace(&trace, TO_TRACE_CONF(ctx->config));
         trace_id_t trace_id = TRACE_create_root(
             &trace, TRACE_SEVERITY_WARNING, &lbranch->t->finfo,
-            "Possible branch duplication! Consider to refactor the logic and delete the copied branch."
+            "%s: Possible branch duplication! Consider to refactor the logic and delete the copied branch.",
+            ASTWLK_visitor(ctx)->name
         );
         TRACE_add_note(&trace, trace_id, &rbranch->t->finfo, "The similar branch is here");
         TRACE_print_and_free_trace(&trace);

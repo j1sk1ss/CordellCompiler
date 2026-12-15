@@ -12,25 +12,28 @@
 #include <csa/misc/restore.h>
 #include <csa/misc/trace.h>
 
-#define ASTVIS_WARNING(ctx, loc, ...) do {                                      \
-        trace_t __trace;                                                        \
-        TRACE_init_trace(&__trace, TO_TRACE_CONF((ctx)->config));               \
-        TRACE_create_root(&__trace, TRACE_SEVERITY_WARNING, (loc), __VA_ARGS__); \
-        TRACE_print_and_free_trace(&__trace);                                   \
+#define ASTVIS_WARNING(ctx, loc, fmt, ...) do {                                                                            \
+        ast_visitor_t* __visitor = ASTWLK_visitor((ctx));                                                                  \
+        trace_t __trace;                                                                                                   \
+        TRACE_init_trace(&__trace, TO_TRACE_CONF((ctx)->config));                                                          \
+        TRACE_create_root(&__trace, TRACE_SEVERITY_WARNING, (loc), "%s: " fmt, __visitor ? __visitor->name : "", ##__VA_ARGS__); \
+        TRACE_print_and_free_trace(&__trace);                                                                              \
 } while (0)
 
-#define ASTVIS_ERROR(ctx, loc, ...) do {                                        \
-        trace_t __trace;                                                        \
-        TRACE_init_trace(&__trace, TO_TRACE_CONF((ctx)->config));               \
-        TRACE_create_root(&__trace, TRACE_SEVERITY_ERROR, (loc), __VA_ARGS__);   \
-        TRACE_print_and_free_trace(&__trace);                                   \
+#define ASTVIS_ERROR(ctx, loc, fmt, ...) do {                                                                              \
+        ast_visitor_t* __visitor = ASTWLK_visitor((ctx));                                                                  \
+        trace_t __trace;                                                                                                   \
+        TRACE_init_trace(&__trace, TO_TRACE_CONF((ctx)->config));                                                          \
+        TRACE_create_root(&__trace, TRACE_SEVERITY_ERROR, (loc), "%s: " fmt, __visitor ? __visitor->name : "", ##__VA_ARGS__); \
+        TRACE_print_and_free_trace(&__trace);                                                                              \
 } while (0)
 
-#define ASTVIS_INFO(ctx, loc, ...) do {                                         \
-        trace_t __trace;                                                        \
-        TRACE_init_trace(&__trace, TO_TRACE_CONF((ctx)->config));               \
-        TRACE_create_root(&__trace, TRACE_SEVERITY_INFO, (loc), __VA_ARGS__);    \
-        TRACE_print_and_free_trace(&__trace);                                   \
+#define ASTVIS_INFO(ctx, loc, fmt, ...) do {                                                                               \
+        ast_visitor_t* __visitor = ASTWLK_visitor((ctx));                                                                  \
+        trace_t __trace;                                                                                                   \
+        TRACE_init_trace(&__trace, TO_TRACE_CONF((ctx)->config));                                                          \
+        TRACE_create_root(&__trace, TRACE_SEVERITY_INFO, (loc), "%s: " fmt, __visitor ? __visitor->name : "", ##__VA_ARGS__); \
+        TRACE_print_and_free_trace(&__trace);                                                                              \
 } while (0)
 
 #define REBUILD_CODE_0TRG(nd) do {             \

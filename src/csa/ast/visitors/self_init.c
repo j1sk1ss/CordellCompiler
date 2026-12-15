@@ -27,9 +27,9 @@ static int _check(AST_VISITOR_ARGS) {
         TRACE_init_trace(&trace, TO_TRACE_CONF(ctx->config));
         trace_id_t trace_id = TRACE_create_root(
             &trace, TRACE_SEVERITY_WARNING, &nd->t->finfo,
-            "Found self initialization! The variable '%s' has been initialized with a "
+            "%s: Found self initialization! The variable '%s' has been initialized with a "
             "value from itself. It will lead to UB! Consider to delete the variable.",
-            self->t->body->body
+            ASTWLK_visitor(ctx)->name, self->t->body->body
         );
         if (self_node) TRACE_add_note(&trace, trace_id, &self_node->t->finfo, "The variable is used here");
         TRACE_print_and_free_trace(&trace);
