@@ -18,6 +18,7 @@ typedef struct {
     map_t       vars;
     map_t       vars_by_id;
     map_t       labels;
+    set_t       int_casts;
     int         complete;
 } z3_func_ctx_t;
 
@@ -612,6 +613,50 @@ static int _z3c_assert_subject_nonzero(z3_func_ctx_t* fctx, hir_subject_t* subje
     return 1;
 }
 
+static inline long _z3c_intcast_key(hir_subject_t* s) {
+    return s && HIR_is_vartype(s->t) ? (long)s->storage.var.v_id + 1 : 0;
+}
+
+static inline int _z3c_is_intcast_subject(z3_func_ctx_t* fctx, hir_subject_t* s) {
+    if (!fctx || !s || !s->ptr) return 0;
+    long key = _z3c_intcast_key(s);
+    return key && set_has(&fctx->int_casts, (void*)key);
+}
+
+static int _z3c_assert_pointer_arith_nonnull(z3_func_ctx_t* fctx, hir_block_t* h) {
+    if (!fctx || !h || !h->farg || !h->farg->ptr || !h->sarg) return 1;
+
+    hir_subject_t* sarg         = h->sarg;
+    hir_subject_t* targ         = h->targ;
+    int            s_is_offset  = _z3c_is_intcast_subject(fctx, sarg);
+    int            t_is_offset  = _z3c_is_intcast_subject(fctx, targ);
+    hir_subject_t* base         = NULL;
+
+    if (h->op == HIR_iSUB) {
+        if (!sarg->ptr) return 1;
+        if (targ && targ->ptr && (!t_is_offset || s_is_offset)) return 1;
+        base = sarg;
+    }
+    else {
+        if (sarg->ptr && (!targ || !targ->ptr)) base = sarg;
+        else if (targ && targ->ptr && !sarg->ptr) base = targ;
+        else if (sarg->ptr && targ && targ->ptr) {
+            if (s_is_offset == t_is_offset) return 1;
+            base = s_is_offset ? targ : sarg;
+        }
+    }
+
+    if (!base || !base->ptr) return 1;
+
+    Z3_ast base_is_zero = _z3c_subject_value_pred_op(fctx, base, 0, HIR_iCMP);
+    Z3_ast result_nonzero = _z3c_subject_value_pred_op(fctx, h->farg, 0, HIR_iNMP);
+    if (!base_is_zero || !result_nonzero) return 1;
+
+    Z3_ast args[] = { base_is_zero, result_nonzero };
+    Z3_solver_assert(fctx->ctx, fctx->solver, Z3_mk_or(fctx->ctx, 2, args));
+    return 1;
+}
+
 static int _z3c_lower_instruction(z3_func_ctx_t* fctx, hir_block_t* h) {
     if (!h || h->unused) return 1;
     switch (h->op) {
@@ -636,7 +681,12 @@ static int _z3c_lower_instruction(z3_func_ctx_t* fctx, hir_block_t* h) {
         case HIR_TI64: case HIR_TI32: case HIR_TI16: case HIR_TI8:
         case HIR_TU64: case HIR_TU32:
         case HIR_TU16: case HIR_TU8:  return _z3c_assert_assign(fctx, h->farg, _z3c_expr(fctx, h->sarg));
-        case HIR_iADD: case HIR_iSUB: case HIR_iMUL: case HIR_iDIV:
+        case HIR_iADD:
+        case HIR_iSUB: {
+            if (!_z3c_assert_assign(fctx, h->farg, _z3c_binary(fctx, h))) return 0;
+            return _z3c_assert_pointer_arith_nonnull(fctx, h);
+        }
+        case HIR_iMUL: case HIR_iDIV:
         case HIR_iMOD: case HIR_iLRG: case HIR_iLGE: case HIR_iLWR:
         case HIR_iLRE: case HIR_iCMP: case HIR_iNMP: case HIR_iAND:
         case HIR_iOR: case HIR_iBLFT: case HIR_iBRHT: case HIR_bAND:
@@ -713,8 +763,21 @@ static z3_func_ctx_t* _z3c_build_function(z3_analyzer_t* analyzer, cfg_func_t* f
     map_init(&fctx->vars, MAP_NO_CMP);
     map_init(&fctx->vars_by_id, MAP_NO_CMP);
     map_init(&fctx->labels, MAP_NO_CMP);
+    set_init(&fctx->int_casts, SET_NO_CMP);
     fctx->solver = Z3_mk_solver(fctx->ctx);
     Z3_solver_inc_ref(fctx->ctx, fctx->solver);
+
+    foreach (cfg_block_t* bb, &function->blocks) {
+        iterate_hir_instructions (bb) {
+            if (
+                hh->op == HIR_TPTR   &&
+                hh->farg             &&
+                hh->sarg             &&
+                hh->farg->ptr        &&
+                !hh->sarg->ptr
+            ) set_add(&fctx->int_casts, (void*)_z3c_intcast_key(hh->farg));
+        }
+    }
 
     map_t defs;
     map_init(&defs, MAP_NO_CMP);
@@ -748,6 +811,7 @@ static int _z3c_unload_function(z3_func_ctx_t* fctx) {
     map_free(&fctx->vars);
     map_free(&fctx->vars_by_id);
     map_free(&fctx->labels);
+    set_free(&fctx->int_casts);
     return mm_free(fctx);
 }
 
