@@ -1,4 +1,4 @@
-start() { :/ CSA: emmited ast.no_exit /:
+start() { :/ CSA: emitted ast.no_exit /:
     switch 1; {
         case 1; {}
         case 2; {}
@@ -6,7 +6,7 @@ start() { :/ CSA: emmited ast.no_exit /:
     }
 
     @[select(straight)]
-    switch 1; { :/ CSA: emmited ast.inefficient_switch /:
+    switch 1; { :/ CSA: emitted ast.inefficient_switch /:
         case 1; {}
         case 2; {}
     }
@@ -21,7 +21,7 @@ start() { :/ CSA: emmited ast.no_exit /:
     }
 
     @[select(straight)]
-    switch 1; { :/ CSA: emmited ast.inefficient_switch /:
+    switch 1; { :/ CSA: emitted ast.inefficient_switch /:
         case 1; {}
         case 2; {}
         case 3; {}

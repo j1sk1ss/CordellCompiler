@@ -111,13 +111,13 @@ def compare_diagnostics(
         leftover_counts[key] += len(items)
 
     for key, count in leftover_counts.items():
-        suffix = " (not_emmited)" if key in negative_keys else ""
+        suffix = " (not_emitted)" if key in negative_keys else ""
         for _ in range(count):
             unexpected.append(format_diagnostic(key) + suffix)
 
     for key in negative_keys:
         if actual_counts[key] > 0 and leftover_counts[key] == 0:
-            unexpected.append(format_diagnostic(key) + " (not_emmited)")
+            unexpected.append(format_diagnostic(key) + " (not_emitted)")
 
     return missing, unexpected
 

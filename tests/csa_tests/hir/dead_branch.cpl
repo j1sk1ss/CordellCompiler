@@ -4,7 +4,7 @@ function foo(i32 a) {
         return 1;
     }
 
-    if a == 15; { :/ CSA: emmited hir.constant_if /:
+    if a == 15; { :/ CSA: emitted hir.constant_if /:
         return 10;
     }
 

@@ -7,10 +7,10 @@ start() {
     ptr i32 b = 0xB8400;
     @[no_fall]
     @[select(straight)]
-    switch 1; { :/ CSA: emmited hir.constant_if /:
+    switch 1; { :/ CSA: emitted hir.constant_if /:
         case 1; { 
-            a = foo(10); :/ CSA: emmited hir.wrong_arg_type /:
-            if 1; { :/ CSA: emmited hir.constant_if /: :/ CSA: emmited hir.constant_if /:
+            a = foo(10); :/ CSA: emitted hir.wrong_arg_type /:
+            if 1; { :/ CSA: emitted hir.constant_if /: :/ CSA: emitted hir.constant_if /:
                 b = a;
             }
         }
@@ -18,5 +18,5 @@ start() {
         default { a = 1111; }
     }
 
-    exit dref b; :/ CSA: emmited hir.constant_if /:
+    exit dref b; :/ CSA: emitted hir.constant_if /:
 }

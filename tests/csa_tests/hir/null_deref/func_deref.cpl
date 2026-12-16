@@ -1,9 +1,9 @@
 function foo(ptr i8 msg) {
-    dref msg = 0 as i8; :/ CSA: emmited hir.ldref /:
+    dref msg = 0 as i8; :/ CSA: emitted hir.ldref /:
 }
 
 function bar(ptr i8 msg) {
-    dref msg = 0 as i8; :/ CSA: emmited hir.ldref /:
+    dref msg = 0 as i8; :/ CSA: emitted hir.ldref /:
 }
 
 start() {

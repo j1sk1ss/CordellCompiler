@@ -4,5 +4,5 @@ function foo() -> ptr i32 {
 
 start() {
     ptr i32 a = foo();
-    exit dref a; :/ CSA: emmited hir.null.gdref /:
+    exit dref a; :/ CSA: emitted hir.null.gdref /:
 }

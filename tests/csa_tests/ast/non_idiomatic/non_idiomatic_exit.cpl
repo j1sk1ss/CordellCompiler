@@ -1,3 +1,3 @@
 start() {
-    exit 0; :/ CSA: emmited ast.non_idiomatic_exit /:
+    exit 0; :/ CSA: emitted ast.non_idiomatic_exit /:
 }

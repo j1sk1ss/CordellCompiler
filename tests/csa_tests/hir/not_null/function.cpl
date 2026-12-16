@@ -6,11 +6,11 @@ start() {
 
     ptr i32 empty_buffer = 0;
 
-    free(buffer); :/ CSA: emmited hir.noret_assign /:
-    free(empty_buffer); :/ CSA: emmited hir.noret_assign /: :/ CSA: emmited hir.null_notnull /: :/ CSA: emmited hir.glibc_args /:
+    free(buffer); :/ CSA: emitted hir.noret_assign /:
+    free(empty_buffer); :/ CSA: emitted hir.noret_assign /: :/ CSA: emitted hir.null_notnull /: :/ CSA: emitted hir.glibc_args /:
 
     if a == 1; empty_buffer = buffer;
 
-    free(buffer); :/ CSA: emmited hir.noret_assign /:
-    free(empty_buffer); :/ CSA: emmited hir.noret_assign /: :/ CSA: emmited hir.null_notnull /: :/ CSA: emmited hir.glibc_args /:
+    free(buffer); :/ CSA: emitted hir.noret_assign /:
+    free(empty_buffer); :/ CSA: emitted hir.noret_assign /: :/ CSA: emitted hir.null_notnull /: :/ CSA: emitted hir.glibc_args /:
 }
