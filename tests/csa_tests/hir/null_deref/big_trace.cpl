@@ -16,5 +16,5 @@ function foo() {
         a = 2;
     }
     ptr i32 c = b;
-    dref c; :/ CSA: emmited hir.gdref /:
+    dref c; :/ CSA: emmited hir.null.gdref /:
 }

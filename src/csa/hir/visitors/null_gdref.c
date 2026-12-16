@@ -16,12 +16,12 @@ static int _check(HIR_VISITOR_ARGS) {
 }
 
 static hir_visitor_t _visitor = {
-    .name    = "hir.gdref",
+    .name    = "hir.null.gdref",
     .trg     = GDREF_INST | RET_CALL_INST | CALL_INST,
     .level   = ATTENTION_HIGH_LEVEL,
     .perform = _check,
 };
 
-hir_visitor_t* HIRVIS_GDREF_get_visitor() {
+hir_visitor_t* HIRVIS_NULL_GDREF_get_visitor() {
     return &_visitor;
 }

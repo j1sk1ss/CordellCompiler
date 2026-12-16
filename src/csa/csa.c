@@ -50,7 +50,7 @@ int SEM_perform_hir_check(cfg_ctx_t* ctx, dag_ctx_t* dctx, sym_table_t* smt, csa
         HIRVIS_ILLEGAL_STORE_get_visitor(),
         HIRVIS_SYSCALL_get_visitor(),
         HIRVIS_NORET_ASSIGN_get_visitor(),
-        HIRVIS_GDREF_get_visitor(),
+        HIRVIS_NULL_GDREF_get_visitor(),
         HIRVIS_LDREF_get_visitor(),
         HIRVIS_NULL_NOTNULL_get_visitor(),
         HIRVIS_BAD_BUFFER_MOVE_get_visitor(),

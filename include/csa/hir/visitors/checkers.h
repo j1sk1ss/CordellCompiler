@@ -12,7 +12,7 @@ hir_visitor_t* HIRVIS_DIVISION_BY_ONE_get_visitor();
 hir_visitor_t* HIRVIS_ILLEGAL_STORE_get_visitor();
 hir_visitor_t* HIRVIS_SYSCALL_get_visitor();
 hir_visitor_t* HIRVIS_NORET_ASSIGN_get_visitor();
-hir_visitor_t* HIRVIS_GDREF_get_visitor();
+hir_visitor_t* HIRVIS_NULL_GDREF_get_visitor();
 hir_visitor_t* HIRVIS_LDREF_get_visitor();
 hir_visitor_t* HIRVIS_NULL_NOTNULL_get_visitor();
 hir_visitor_t* HIRVIS_BAD_BUFFER_MOVE_get_visitor();
