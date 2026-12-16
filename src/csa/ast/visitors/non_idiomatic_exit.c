@@ -2,11 +2,12 @@
 
 static int _check(AST_VISITOR_ARGS) {
     AST_VISITOR_ARGS_USE;
-    if (nd->t->t_type != EXIT_TOKEN) return 1;
-    if (!nd->c || !nd->c->t) return 1;
+    if (
+        nd->t->t_type != EXIT_TOKEN ||
+        !nd->c || !nd->c->t
+    ) return 1;
 
-    int explicit_zero = TKN_is_numeric(nd->c->t) && nd->c->t->body->to_ullong(nd->c->t->body, 10) == 0;
-    if (!TKN_is_numeric(nd->c->t) || explicit_zero) {
+    if (!TKN_is_numeric(nd->c->t) && nd->c->t->body->to_ullong(nd->c->t->body, 10)) {
         ASTVIS_WARNING(ctx, &nd->t->finfo, "Non-idiomatic exit. Use 'exit' without an exit code.");
         REBUILD_CODE_1TRG(nd, nd->c);
         return 0;

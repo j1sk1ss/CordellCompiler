@@ -31,10 +31,6 @@
   |     ^^^^^^^
 3 | }
 [WARNING] Non-idiomatic exit. Use 'exit' without an exit code.
-    at: 15:14
-15 | exit a;
-   |      ^
-[WARNING] Non-idiomatic exit. Use 'exit' without an exit code.
     at: 14:14
 14 | exit 0;
    |      ^

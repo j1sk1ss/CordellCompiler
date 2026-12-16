@@ -12,6 +12,6 @@
     start(i64 argc, ptr u64 argv) {
         i32 a = 0;
         exit 0; :/ CSA: emitted ast.non_idiomatic_exit /: :/ CSA: emitted ast.deadcode /:
-        exit a; :/ CSA: emitted ast.non_idiomatic_exit /:
+        exit a; :/ CSA: not_emitted ast.non_idiomatic_exit /:
     }
 }
