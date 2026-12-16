@@ -12,13 +12,13 @@ from pathlib import Path
 
 ROOT_RE = re.compile(
     r"^\[(?P<severity>WARNING|ERROR|INFO)\]\s+"
-    r"(?:(?P<name>[A-Za-z0-9_]+\.[A-Za-z0-9_]+):\s+)?"
+    r"(?:(?P<name>[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+):\s+)?"
     r"(?P<message>.*)$"
 )
 LOCATION_RE = re.compile(r"^    at:\s+(?P<location>.+?)\s*$")
 TEST_COMMENT_RE = re.compile(
     r":/\s*CSA:\s*(?:(?P<neg>not)_)?(?P<kind>emitted|contains)\s+"
-    r"(?P<name>[A-Za-z0-9_]+\.[A-Za-z0-9_]+)"
+    r"(?P<name>[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)"
     r"(?:\s+(?P<message>.*?))?\s*/:"
 )
 
