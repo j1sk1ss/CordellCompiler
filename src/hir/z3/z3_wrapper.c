@@ -95,10 +95,7 @@ static Z3_sort _z3c_sort_for_subject(z3_func_ctx_t* fctx, hir_subject_t* s) {
     if (_z3c_is_bool_subject(s))  return Z3_mk_bool_sort(ctx);
     if (_z3c_is_float_subject(s)) return Z3_mk_real_sort(ctx);
     if (_z3c_is_array_subject(s)) return Z3_mk_uninterpreted_sort(ctx, Z3_mk_string_symbol(ctx, "HIR_array"));
-    if (
-        HIR_is_vartype(s->t) ||
-        HIR_is_defined_type(s->t)
-    ) {
+    if (HIR_is_vartype(s->t) || HIR_is_defined_type(s->t)) {
         int bits = _z3c_bv_bits(s->t);
         if (!_z3c_is_supported_bv_width(bits)) {
             printf("z3_wrapper: invalid bitvector width %d for subject type %d\n", bits, (int)s->t);
@@ -215,11 +212,7 @@ static Z3_ast _z3c_value_for_sort(z3_func_ctx_t* fctx, long long value, Z3_sort 
 static Z3_ast _z3c_literal(z3_func_ctx_t* fctx, hir_subject_t* s) {
     Z3_sort sort = _z3c_sort_for_subject(fctx, s);
     if (Z3_get_sort_kind(fctx->ctx, sort) == Z3_UNINTERPRETED_SORT) return NULL;
-    if (_z3c_is_bool_subject(s)) {
-        return _z3c_subject_int_value(s)
-            ? Z3_mk_true(fctx->ctx)
-            : Z3_mk_false(fctx->ctx);
-    }
+    if (_z3c_is_bool_subject(s)) return _z3c_subject_int_value(s) ? Z3_mk_true(fctx->ctx) : Z3_mk_false(fctx->ctx);
 
     if (_z3c_is_float_subject(s) && HIR_is_defined_type(s->t) == 1 && s->storage.num.value) {
         return Z3_mk_numeral(fctx->ctx, s->storage.num.value->body, sort);
@@ -244,7 +237,6 @@ static Z3_ast _z3c_zero_for_sort(Z3_context ctx, Z3_sort sort) {
         default: return NULL;
     }
 }
-
 
 static int _z3c_same_sort_raw(Z3_context ctx, Z3_ast lhs, Z3_ast rhs) {
     if (!lhs || !rhs) return 0;
@@ -314,25 +306,25 @@ static Z3_ast _z3c_coerce(z3_func_ctx_t* fctx, Z3_ast value, Z3_sort target, int
     if (source_kind == Z3_BOOL_SORT && target_kind == Z3_BV_SORT) {
         return Z3_mk_ite(ctx, value, Z3_mk_int(ctx, 1, target), Z3_mk_int(ctx, 0, target));
     }
-    else if (source_kind == Z3_BOOL_SORT && target_kind == Z3_INT_SORT) {
+    if (source_kind == Z3_BOOL_SORT && target_kind == Z3_INT_SORT) {
         return Z3_mk_ite(ctx, value, Z3_mk_int(ctx, 1, target), Z3_mk_int(ctx, 0, target));
     }
-    else if (source_kind == Z3_BOOL_SORT && target_kind == Z3_REAL_SORT) {
+    if (source_kind == Z3_BOOL_SORT && target_kind == Z3_REAL_SORT) {
         return Z3_mk_ite(ctx, value, Z3_mk_numeral(ctx, "1", target), Z3_mk_numeral(ctx, "0", target));
     }
-    else if (source_kind == Z3_BV_SORT && target_kind == Z3_BOOL_SORT) {
+    if (source_kind == Z3_BV_SORT && target_kind == Z3_BOOL_SORT) {
         return _z3c_as_bool(fctx, value);
     }
-    else if (source_kind == Z3_INT_SORT && target_kind == Z3_BOOL_SORT) {
+    if (source_kind == Z3_INT_SORT && target_kind == Z3_BOOL_SORT) {
         return _z3c_as_bool(fctx, value);
     }
-    else if (source_kind == Z3_REAL_SORT && target_kind == Z3_BOOL_SORT) {
+    if (source_kind == Z3_REAL_SORT && target_kind == Z3_BOOL_SORT) {
         return _z3c_as_bool(fctx, value);
     }
-    else if (source_kind == Z3_INT_SORT && target_kind == Z3_REAL_SORT) {
+    if (source_kind == Z3_INT_SORT && target_kind == Z3_REAL_SORT) {
         return Z3_mk_int2real(ctx, value);
     }
-    else if (source_kind == Z3_BV_SORT && target_kind == Z3_BV_SORT) {
+    if (source_kind == Z3_BV_SORT && target_kind == Z3_BV_SORT) {
         unsigned source_bits = Z3_get_bv_sort_size(ctx, source);
         unsigned target_bits = Z3_get_bv_sort_size(ctx, target);
         if (source_bits < target_bits) {
@@ -366,19 +358,19 @@ static int _z3c_align_eq(z3_func_ctx_t* fctx, Z3_ast* lhs, Z3_ast* rhs, int lhs_
         *rhs = _z3c_coerce(fctx, *rhs, target, rhs_signed);
         return *lhs && *rhs;
     }
-    else if (lhs_kind == Z3_BOOL_SORT && rhs_kind != Z3_BOOL_SORT) {
+    if (lhs_kind == Z3_BOOL_SORT && rhs_kind != Z3_BOOL_SORT) {
         *lhs = _z3c_coerce(fctx, *lhs, rhs_sort, lhs_signed);
         return *lhs != NULL;
     }
-    else if (rhs_kind == Z3_BOOL_SORT && lhs_kind != Z3_BOOL_SORT) {
+    if (rhs_kind == Z3_BOOL_SORT && lhs_kind != Z3_BOOL_SORT) {
         *rhs = _z3c_coerce(fctx, *rhs, lhs_sort, rhs_signed);
         return *rhs != NULL;
     }
-    else if (lhs_kind == Z3_INT_SORT && rhs_kind == Z3_REAL_SORT) {
+    if (lhs_kind == Z3_INT_SORT && rhs_kind == Z3_REAL_SORT) {
         *lhs = _z3c_coerce(fctx, *lhs, rhs_sort, lhs_signed);
         return *lhs != NULL;
     }
-    else if (lhs_kind == Z3_REAL_SORT && rhs_kind == Z3_INT_SORT) {
+    if (lhs_kind == Z3_REAL_SORT && rhs_kind == Z3_INT_SORT) {
         *rhs = _z3c_coerce(fctx, *rhs, lhs_sort, rhs_signed);
         return *rhs != NULL;
     }
@@ -431,7 +423,7 @@ static int _z3c_prepare_binary_raw(z3_func_ctx_t* fctx, int op, int lhs_signed, 
         *rhs = _z3c_coerce(fctx, *rhs, bv1, rhs_signed);
         return *lhs && *rhs;
     }
-    else if (lhs_kind == Z3_BV_SORT && rhs_kind == Z3_BV_SORT) {
+    if (lhs_kind == Z3_BV_SORT && rhs_kind == Z3_BV_SORT) {
         unsigned lhs_bits = Z3_get_bv_sort_size(ctx, lhs_sort);
         unsigned rhs_bits = Z3_get_bv_sort_size(ctx, rhs_sort);
         Z3_sort target = lhs_bits >= rhs_bits ? lhs_sort : rhs_sort;
@@ -439,19 +431,19 @@ static int _z3c_prepare_binary_raw(z3_func_ctx_t* fctx, int op, int lhs_signed, 
         *rhs = _z3c_coerce(fctx, *rhs, target, rhs_signed);
         return *lhs && *rhs;
     }
-    else if (lhs_kind == Z3_BOOL_SORT) {
+    if (lhs_kind == Z3_BOOL_SORT) {
         *lhs = _z3c_coerce(fctx, *lhs, rhs_sort, lhs_signed);
         return *lhs != NULL;
     }
-    else if (rhs_kind == Z3_BOOL_SORT) {
+    if (rhs_kind == Z3_BOOL_SORT) {
         *rhs = _z3c_coerce(fctx, *rhs, lhs_sort, rhs_signed);
         return *rhs != NULL;
     }
-    else if (lhs_kind == Z3_INT_SORT && rhs_kind == Z3_REAL_SORT) {
+    if (lhs_kind == Z3_INT_SORT && rhs_kind == Z3_REAL_SORT) {
         *lhs = _z3c_coerce(fctx, *lhs, rhs_sort, lhs_signed);
         return *lhs != NULL;
     }
-    else if (lhs_kind == Z3_REAL_SORT && rhs_kind == Z3_INT_SORT) {
+    if (lhs_kind == Z3_REAL_SORT && rhs_kind == Z3_INT_SORT) {
         *rhs = _z3c_coerce(fctx, *rhs, lhs_sort, rhs_signed);
         return *rhs != NULL;
     }
@@ -486,7 +478,7 @@ static Z3_ast _z3c_mk_order_safe(z3_func_ctx_t* fctx, Z3_ast lhs, Z3_ast rhs, in
             default: break;
         }
     }
-    else if (kind == Z3_REAL_SORT || kind == Z3_INT_SORT) {
+    if (kind == Z3_REAL_SORT || kind == Z3_INT_SORT) {
         switch (op) {
             case HIR_iLRG: return Z3_mk_gt(ctx, lhs, rhs);
             case HIR_iLGE: return Z3_mk_ge(ctx, lhs, rhs);
@@ -521,19 +513,13 @@ static Z3_ast _z3c_binary(z3_func_ctx_t* fctx, hir_block_t* h) {
     if (h->op == HIR_iCMP) {
         return _z3c_mk_eq_safe(fctx, lhs, rhs, lhs_signed, rhs_signed);
     }
-    else if (h->op == HIR_iNMP) {
+    if (h->op == HIR_iNMP) {
         return _z3c_mk_ne_safe(fctx, lhs, rhs, lhs_signed, rhs_signed);
     }
 
     Z3_sort lhs_sort = Z3_get_sort(ctx, lhs);
     Z3_sort_kind kind = Z3_get_sort_kind(ctx, lhs_sort);
     int signed_op = lhs_signed && rhs_signed;
-
-    if (kind == Z3_BOOL_SORT) {
-        switch (h->op) {
-            default: break;
-        }
-    }
 
     if (kind == Z3_BV_SORT) {
         switch (h->op) {
@@ -554,7 +540,7 @@ static Z3_ast _z3c_binary(z3_func_ctx_t* fctx, hir_block_t* h) {
             default: break;
         }
     }
-    else if (kind == Z3_REAL_SORT || kind == Z3_INT_SORT) {
+    if (kind == Z3_REAL_SORT || kind == Z3_INT_SORT) {
         Z3_ast args[] = { lhs, rhs };
         switch (h->op) {
             case HIR_iADD: return Z3_mk_add(ctx, 2, args);
@@ -626,11 +612,11 @@ static inline int _z3c_is_intcast_subject(z3_func_ctx_t* fctx, hir_subject_t* s)
 static int _z3c_assert_pointer_arith_nonnull(z3_func_ctx_t* fctx, hir_block_t* h) {
     if (!fctx || !h || !h->farg || !h->farg->ptr || !h->sarg) return 1;
 
-    hir_subject_t* sarg         = h->sarg;
-    hir_subject_t* targ         = h->targ;
-    int            s_is_offset  = _z3c_is_intcast_subject(fctx, sarg);
-    int            t_is_offset  = _z3c_is_intcast_subject(fctx, targ);
-    hir_subject_t* base         = NULL;
+    hir_subject_t* sarg        = h->sarg;
+    hir_subject_t* targ        = h->targ;
+    int            s_is_offset = _z3c_is_intcast_subject(fctx, sarg);
+    int            t_is_offset = _z3c_is_intcast_subject(fctx, targ);
+    hir_subject_t* base        = NULL;
 
     if (h->op == HIR_iSUB) {
         if (!sarg->ptr) return 1;
@@ -786,10 +772,7 @@ static z3_func_ctx_t* _z3c_build_function(z3_analyzer_t* analyzer, cfg_func_t* f
         iterate_hir_instructions (bb) {
             if (!_z3c_record_single_assignment(&defs, hh)) fctx->complete = 0;
             if (!_z3c_lower_instruction(fctx, hh)) fctx->complete = 0;
-            if (
-                hh->op == HIR_MKLB &&
-                hh->farg
-            ) map_put(&fctx->labels, (long)hh->farg->id, bb);
+            if (hh->op == HIR_MKLB && hh->farg) map_put(&fctx->labels, (long)hh->farg->id, bb);
             iterate_hir_args (hir_subject_t* s, hh, 0) {
                 if (s && HIR_is_vartype(s->t)) _z3c_var(fctx, s);
             }
@@ -797,10 +780,7 @@ static z3_func_ctx_t* _z3c_build_function(z3_analyzer_t* analyzer, cfg_func_t* f
     }
     map_free(&defs);
 
-    if (
-        fctx->complete &&
-        Z3_solver_check(fctx->ctx, fctx->solver) != Z3_L_TRUE
-    ) fctx->complete = 0;
+    if (fctx->complete && Z3_solver_check(fctx->ctx, fctx->solver) != Z3_L_TRUE) fctx->complete = 0;
 
     return fctx;
 }
@@ -822,7 +802,9 @@ static int _z3c_unload_callsite_list(void* ptr) {
     return mm_free(callsites);
 }
 
-static int _z3c_register_callsite(z3_analyzer_t* analyzer, symbol_id_t callee_id, cfg_func_t* caller, cfg_block_t* block, hir_block_t* call) {
+static int _z3c_register_callsite(
+    z3_analyzer_t* analyzer, symbol_id_t callee_id, cfg_func_t* caller, cfg_block_t* block, hir_block_t* call
+) {
     list_t* callsites = NULL;
     if (!map_get(&analyzer->callsites, (long)callee_id, (void**)&callsites)) {
         callsites = (list_t*)mm_malloc(sizeof(list_t));
@@ -845,9 +827,9 @@ static int _z3c_register_callsite(z3_analyzer_t* analyzer, symbol_id_t callee_id
 
 static int _z3c_direct_internal_call_target(hir_block_t* h, symbol_id_t* out) {
     if (
-        !h ||
-        (h->op != HIR_FCLL && h->op != HIR_STORE_FCLL) ||
-        !h->sarg ||
+        !h                                               ||
+        (h->op != HIR_FCLL && h->op != HIR_STORE_FCLL)   ||
+        !h->sarg                                         ||
         h->sarg->t != HIR_FNAME
     ) return 0;
 
@@ -869,8 +851,8 @@ static int _z3c_build_callsite_index(z3_analyzer_t* analyzer) {
                     if (!_z3c_register_callsite(analyzer, callee_id, fb, bb, hh)) return 0;
                 }
                 else if (
-                    hh->op == HIR_REF &&
-                    hh->sarg &&
+                    hh->op == HIR_REF          &&
+                    hh->sarg                   &&
                     hh->sarg->t == HIR_FNAME
                 ) map_put(&analyzer->addr_taken, (long)hh->sarg->storage.str.s_id, (void*)1);
             }
@@ -997,11 +979,13 @@ static int _z3c_check_current(z3_func_ctx_t* fctx, Z3_ast extra) {
     return check != Z3_L_FALSE;
 }
 
-static int _z3c_any_path_to_block_rec(z3_func_ctx_t* fctx, cfg_block_t* curr, cfg_block_t* target, Z3_ast extra, int depth, int max_depth, set_t* active) {
+static int _z3c_any_path_to_block_rec(
+    z3_func_ctx_t* fctx, cfg_block_t* curr, cfg_block_t* target, Z3_ast extra, int depth, int max_depth, set_t* active
+) {
     if (!curr) return 0;
     if (depth > max_depth) return 1;
     if (curr == target) return _z3c_check_current(fctx, extra);
-    
+
     if (set_has(active, curr)) return 1;
     set_add(active, curr);
 
@@ -1018,7 +1002,7 @@ static int _z3c_any_path_to_block_rec(z3_func_ctx_t* fctx, cfg_block_t* curr, cf
             set_remove(active, curr);
             return 1;
         }
-        
+
         if (!_z3c_ast_is_true(fctx->ctx, cond)) Z3_solver_assert(fctx->ctx, fctx->solver, cond);
         int found = _z3c_any_path_to_block_rec(fctx, succ, target, extra, depth + 1, max_depth, active);
         Z3_solver_pop(fctx->ctx, fctx->solver, 1);
@@ -1135,7 +1119,9 @@ static int _z3c_predicate_for_vid_value(z3_analyzer_t* analyzer, cfg_func_t* fun
     return _z3c_predicate_state(fctx, function, negate ? Z3_mk_not(fctx->ctx, eq) : eq);
 }
 
-static int _z3c_predicate_for_subject_op_value_local(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value, int op) {
+static int _z3c_predicate_for_subject_op_value_local(
+    z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value, int op
+) {
     z3_func_ctx_t* fctx = _z3c_get_function(analyzer, function);
     if (!fctx || !fctx->complete) return Z3A_UNKNOWN;
 
@@ -1216,7 +1202,8 @@ static int _z3c_assert_callsite_formal_facts(
 }
 
 static int _z3c_predicate_for_subject_op_value_at_callsite(
-    z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value, int op, z3_callsite_t* site, int depth
+    z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject,
+    long long value, int op, z3_callsite_t* site, int depth
 ) {
     z3_func_ctx_t* fctx = _z3c_get_function(analyzer, function);
     if (!fctx || !fctx->complete || !block) return Z3A_UNKNOWN;
@@ -1243,18 +1230,18 @@ static int _z3c_predicate_for_subject_op_value_at_block_rec(
     );
 
     if (
-        !analyzer ||
-        !function ||
-        !block ||
-        depth >= Z3_INTERPROC_MAX_DEPTH ||
+        !analyzer                                             ||
+        !function                                             ||
+        !block                                                ||
+        depth >= Z3_INTERPROC_MAX_DEPTH                       ||
         _z3c_function_has_unknown_callers(analyzer, function)
     ) return local;
 
     list_t* callsites = NULL;
     if (
-        !_z3c_build_callsite_index(analyzer) ||
+        !_z3c_build_callsite_index(analyzer)                                     ||
         !map_get(&analyzer->callsites, (long)function->f_id, (void**)&callsites) ||
-        !callsites ||
+        !callsites                                                               ||
         !list_size(callsites)
     ) return local;
 
@@ -1278,7 +1265,9 @@ static int _z3c_predicate_for_subject_op_value_at_block(
     return _z3c_predicate_for_subject_op_value_at_block_rec(analyzer, function, block, subject, value, op, 0);
 }
 
-static int _z3c_predicate_for_subjects_eq(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* lhs, hir_subject_t* rhs, int negate) {
+static int _z3c_predicate_for_subjects_eq(
+    z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* lhs, hir_subject_t* rhs, int negate
+) {
     z3_func_ctx_t* fctx = _z3c_get_function(analyzer, function);
     if (!fctx || !fctx->complete) return Z3A_UNKNOWN;
 
@@ -1329,7 +1318,9 @@ int Z3_check_subject_eq_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir
     return _z3c_predicate_for_subject_op_value_local(analyzer, function, subject, value, HIR_iCMP);
 }
 
-int Z3_check_subject_eq_llong_at_block(z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value) {
+int Z3_check_subject_eq_llong_at_block(
+    z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value
+) {
     return _z3c_predicate_for_subject_op_value_at_block(analyzer, function, block, subject, value, HIR_iCMP);
 }
 
@@ -1337,7 +1328,9 @@ int Z3_check_subject_ne_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir
     return _z3c_predicate_for_subject_op_value_local(analyzer, function, subject, value, HIR_iNMP);
 }
 
-int Z3_check_subject_ne_llong_at_block(z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value) {
+int Z3_check_subject_ne_llong_at_block(
+    z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value
+) {
     return _z3c_predicate_for_subject_op_value_at_block(analyzer, function, block, subject, value, HIR_iNMP);
 }
 
@@ -1357,19 +1350,27 @@ int Z3_check_subject_le_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir
     return _z3c_predicate_for_subject_op_value_local(analyzer, function, subject, value, HIR_iLRE);
 }
 
-int Z3_check_subject_gt_llong_at_block(z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value) {
+int Z3_check_subject_gt_llong_at_block(
+    z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value
+) {
     return _z3c_predicate_for_subject_op_value_at_block(analyzer, function, block, subject, value, HIR_iLRG);
 }
 
-int Z3_check_subject_ge_llong_at_block(z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value) {
+int Z3_check_subject_ge_llong_at_block(
+    z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value
+) {
     return _z3c_predicate_for_subject_op_value_at_block(analyzer, function, block, subject, value, HIR_iLGE);
 }
 
-int Z3_check_subject_lt_llong_at_block(z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value) {
+int Z3_check_subject_lt_llong_at_block(
+    z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value
+) {
     return _z3c_predicate_for_subject_op_value_at_block(analyzer, function, block, subject, value, HIR_iLWR);
 }
 
-int Z3_check_subject_le_llong_at_block(z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value) {
+int Z3_check_subject_le_llong_at_block(
+    z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value
+) {
     return _z3c_predicate_for_subject_op_value_at_block(analyzer, function, block, subject, value, HIR_iLRE);
 }
 
@@ -1485,7 +1486,8 @@ int Z3_is_edge_feasible(z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block
 }
 #else
 z3_analyzer_t* Z3A_create(cfg_ctx_t* cfg, sym_table_t* smt) {
-    (void)cfg; (void)smt;
+    (void)cfg;
+    (void)smt;
     return NULL;
 }
 
@@ -1495,224 +1497,340 @@ int Z3A_unload(z3_analyzer_t* analyzer) {
 }
 
 int Z3A_is_function_complete(z3_analyzer_t* analyzer, cfg_func_t* function) {
-    (void)analyzer; (void)function;
+    (void)analyzer;
+    (void)function;
     return 0;
 }
 
 int Z3_can_vid_be_equal_llong(z3_analyzer_t* analyzer, cfg_func_t* function, symbol_id_t v_id, long long value) {
-    (void)analyzer; (void)function; (void)v_id; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)v_id;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_can_vid_be_not_equal_llong(z3_analyzer_t* analyzer, cfg_func_t* function, symbol_id_t v_id, long long value) {
-    (void)analyzer; (void)function; (void)v_id; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)v_id;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_is_vid_always_equal_llong(z3_analyzer_t* analyzer, cfg_func_t* function, symbol_id_t v_id, long long value) {
-    (void)analyzer; (void)function; (void)v_id; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)v_id;
+    (void)value;
     return 0;
 }
 
 int Z3_is_vid_maybe_equal_llong(z3_analyzer_t* analyzer, cfg_func_t* function, symbol_id_t v_id, long long value) {
-    (void)analyzer; (void)function; (void)v_id; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)v_id;
+    (void)value;
     return 1;
 }
 
 int Z3_is_vid_always_zero(z3_analyzer_t* analyzer, cfg_func_t* function, symbol_id_t v_id) {
-    (void)analyzer; (void)function; (void)v_id;
+    (void)analyzer;
+    (void)function;
+    (void)v_id;
     return 0;
 }
 
 int Z3_is_vid_maybe_zero(z3_analyzer_t* analyzer, cfg_func_t* function, symbol_id_t v_id) {
-    (void)analyzer; (void)function; (void)v_id;
+    (void)analyzer;
+    (void)function;
+    (void)v_id;
     return 1;
 }
 
 int Z3_is_vid_always_nonzero(z3_analyzer_t* analyzer, cfg_func_t* function, symbol_id_t v_id) {
-    (void)analyzer; (void)function; (void)v_id;
+    (void)analyzer;
+    (void)function;
+    (void)v_id;
     return 0;
 }
 
 int Z3_check_subject_eq_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subject_eq_llong_at_block(
     z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value
 ) {
-    (void)analyzer; (void)function; (void)block; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)block;
+    (void)subject;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subject_ne_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subject_ne_llong_at_block(
     z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value
 ) {
-    (void)analyzer; (void)function; (void)block; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)block;
+    (void)subject;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subject_gt_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subject_ge_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subject_lt_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subject_le_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subject_gt_llong_at_block(
     z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value
 ) {
-    (void)analyzer; (void)function; (void)block; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)block;
+    (void)subject;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subject_ge_llong_at_block(
     z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value
 ) {
-    (void)analyzer; (void)function; (void)block; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)block;
+    (void)subject;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subject_lt_llong_at_block(
     z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value
 ) {
-    (void)analyzer; (void)function; (void)block; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)block;
+    (void)subject;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subject_le_llong_at_block(
     z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block, hir_subject_t* subject, long long value
 ) {
-    (void)analyzer; (void)function; (void)block; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)block;
+    (void)subject;
+    (void)value;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subjects_equal(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* lhs, hir_subject_t* rhs) {
-    (void)analyzer; (void)function; (void)lhs; (void)rhs;
+    (void)analyzer;
+    (void)function;
+    (void)lhs;
+    (void)rhs;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subjects_not_equal(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* lhs, hir_subject_t* rhs) {
-    (void)analyzer; (void)function; (void)lhs; (void)rhs;
+    (void)analyzer;
+    (void)function;
+    (void)lhs;
+    (void)rhs;
     return Z3A_MAYBE;
 }
 
 int Z3_check_subject_truth(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject) {
-    (void)analyzer; (void)function; (void)subject;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
     return Z3A_MAYBE;
 }
 
 int Z3_is_subject_always_true(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject) {
-    (void)analyzer; (void)function; (void)subject;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
     return 0;
 }
 
 int Z3_is_subject_maybe_true(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject) {
-    (void)analyzer; (void)function; (void)subject;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
     return 1;
 }
 
 int Z3_is_subject_always_false(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject) {
-    (void)analyzer; (void)function; (void)subject;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
     return 0;
 }
 
 int Z3_is_subject_maybe_false(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject) {
-    (void)analyzer; (void)function; (void)subject;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
     return 1;
 }
 
 int Z3_is_subject_maybe_zero(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject) {
-    (void)analyzer; (void)function; (void)subject;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
     return 1;
 }
 
 int Z3_is_subject_always_zero(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject) {
-    (void)analyzer; (void)function; (void)subject;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
     return 0;
 }
 
 int Z3_is_subject_always_nonzero(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject) {
-    (void)analyzer; (void)function; (void)subject;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
     return 0;
 }
 
 int Z3_is_subject_always_greater_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return 0;
 }
 
 int Z3_is_subject_maybe_greater_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return 1;
 }
 
 int Z3_is_subject_always_greater_or_equal_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return 0;
 }
 
 int Z3_is_subject_maybe_greater_or_equal_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return 1;
 }
 
 int Z3_is_subject_always_less_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return 0;
 }
 
 int Z3_is_subject_maybe_less_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return 1;
 }
 
 int Z3_is_subject_always_less_or_equal_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return 0;
 }
 
 int Z3_is_subject_maybe_less_or_equal_llong(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* subject, long long value) {
-    (void)analyzer; (void)function; (void)subject; (void)value;
+    (void)analyzer;
+    (void)function;
+    (void)subject;
+    (void)value;
     return 1;
 }
 
 int Z3_is_divisor_maybe_zero(z3_analyzer_t* analyzer, cfg_func_t* function, hir_subject_t* divisor) {
-    (void)analyzer; (void)function; (void)divisor;
+    (void)analyzer;
+    (void)function;
+    (void)divisor;
     return 1;
 }
 
 int Z3_is_label_reachable(z3_analyzer_t* analyzer, cfg_func_t* function, long l_id) {
-    (void)analyzer; (void)function; (void)l_id;
+    (void)analyzer;
+    (void)function;
+    (void)l_id;
     return 1;
 }
 
 int Z3_is_block_reachable(z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* block) {
-    (void)analyzer; (void)function; (void)block;
+    (void)analyzer;
+    (void)function;
+    (void)block;
     return 1;
 }
 
 int Z3_is_edge_feasible(z3_analyzer_t* analyzer, cfg_func_t* function, cfg_block_t* src, cfg_block_t* dst) {
-    (void)analyzer; (void)function; (void)src; (void)dst;
+    (void)analyzer;
+    (void)function;
+    (void)src;
+    (void)dst;
     return 1;
 }
 #endif
