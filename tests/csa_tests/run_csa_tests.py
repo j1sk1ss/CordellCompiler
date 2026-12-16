@@ -68,6 +68,7 @@ def compare_diagnostics(
     actual: list[CsaDiagnostic],
     phase: str | None,
 ) -> tuple[list[str], list[str]]:
+    actual_counts = Counter(diagnostic_key(item) for item in actual)
     if phase:
         actual = [item for item in actual if item.name and item.name.startswith(phase + ".")]
 
@@ -80,7 +81,6 @@ def compare_diagnostics(
     actual_by_key: dict[tuple[str | None, str | None, int | None], list[CsaDiagnostic]] = defaultdict(list)
     for item in actual:
         actual_by_key[diagnostic_key(item)].append(item)
-    actual_counts = Counter(diagnostic_key(item) for item in actual)
 
     missing: list[str] = []
     unexpected: list[str] = []
