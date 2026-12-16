@@ -48,6 +48,21 @@ def test_phase(test_file: Path, tests_dir: Path) -> str | None:
     return None
 
 
+def print_compiler_output(process: subprocess.CompletedProcess[str]) -> None:
+    printed = False
+    for label, text in (("stdout", process.stdout), ("stderr", process.stderr)):
+        text = text.rstrip("\n")
+        if not text:
+            continue
+        printed = True
+        print(f"  compiler {label}:")
+        for line in text.splitlines():
+            print(f"    {line}")
+
+    if not printed:
+        print("  compiler output: <empty>")
+
+
 def compare_diagnostics(
     expected: list[CsaDiagnostic],
     actual: list[CsaDiagnostic],
@@ -149,8 +164,7 @@ def main() -> int:
         if process.returncode != 0:
             failed += 1
             print(f"{test_file.relative_to(tests_dir)}: compiler exited with code {process.returncode}")
-            if process.stderr:
-                print(f"  {process.stderr.rstrip()}")
+            print_compiler_output(process)
             continue
 
         if not missing and not unexpected:
@@ -162,6 +176,7 @@ def main() -> int:
             print(f"  missing:    {item}")
         for item in unexpected:
             print(f"  unexpected: {item}")
+        print_compiler_output(process)
 
     print(f"CSA tests: {len(test_files) - failed} passed, {failed} failed")
     return 1 if failed else 0
