@@ -94,7 +94,14 @@ int HIR_LOOP_mark_loops(cfg_ctx_t* cctx, ltree_ctx_t* lctx);
    Returns 1 on success, otherwise 0. */
 int HIR_LTREE_canonicalization(cfg_ctx_t* cctx, ltree_ctx_t* lctx);
 
-// TODO: docs
+/* [Transformation] Unroll loops with a statically known finite iteration count.
+   Note: Only simple innermost loops without variable/string declarations,
+         address-of operations, asm or defer blocks are unrolled.
+   Params:
+       - `lctx` - Loop tree context.
+       - `smt` - Symtable.
+
+   Returns 1 on success, otherwise 0. */
 int HIR_LTREE_unroll(ltree_ctx_t* lctx, sym_table_t* smt);
 
 /* [Transformation] Perform LICM optimization on the canonicolized loops.
@@ -155,8 +162,22 @@ int HIR_LTREE_nested_count(loop_node_t* node);
    Returns 1 if succeeds. */
 int HIR_LOOP_perform_dle(ltree_ctx_t* lctx, sym_table_t* smt);
 
-// TODO: docs
+/* [Analyzation] Analyze the provided loop and its exit conditions.
+   Note: On failure the result is left with unknown status and count.
+         The output must be released with HIR_LOOP_free_iteration_info.
+   Params:
+       - `loop` - Loop to analyze.
+       - `out` - Iteration analysis result.
+       - `smt` - Symtable.
+
+   Returns 1 on success, otherwise 0. */
 int HIR_LOOP_analyze_iterations(loop_node_t* loop, loop_iteration_info_t* out, sym_table_t* smt);
+
+/* Release resources owned by a loop iteration analysis result.
+   Params:
+       - `info` - Iteration analysis result.
+
+   Returns nothing. */
 void HIR_LOOP_free_iteration_info(loop_iteration_info_t* info);
 
 /* Unload the loop context.

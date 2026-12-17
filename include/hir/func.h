@@ -31,7 +31,11 @@ typedef struct {
     map_t  verts;   /* Existed functions in a program                    */
 } call_graph_t;
 
-// TODO: docs
+/* Create a CFG function block for the provided entry HIR block.
+   Params:
+       - `entry` - Function's entry HIR block.
+
+   Returns pointer to the created function block, or NULL on failure. */
 cfg_func_t* HIR_func_create_funcblock(hir_block_t* entry);
 
 /* [Transformation] Apply call graph information to CFG.
@@ -124,7 +128,14 @@ int HIR_FUNC_set_unused_duplicated_functions(cfg_ctx_t* ctx);
    Returns 1 on success. */
 status_code_t HIR_FUNC_set_defer_calls(cfg_ctx_t* cctx);
 
-// TODO: docs
+/* Generate a test entry function that calls all @[test] functions.
+   Note: Does nothing when test compilation is disabled.
+   Params:
+       - `hctx` - HIR context.
+       - `cctx` - CFG context.
+       - `smt` - Symtable.
+
+   Returns 1 on success, otherwise 0. */
 int HIR_FUNC_generate_test_function(hir_ctx_t* hctx, cfg_ctx_t* cctx, sym_table_t* smt);
 
 #endif

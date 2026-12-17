@@ -310,8 +310,18 @@ int LIR_is_readop(lir_operation_t op);
    Returns 1 if the operation has a side effect. */ 
 int LIR_has_sideeffect(lir_operation_t op);
 
-// TODO: docs
+/* Check if the LIR subject type is a constant or a numeric literal.
+   Params:
+       - `t` - LIR subject type.
+
+   Returns 1 if the type is defined, otherwise 0. */
 int LIR_is_defined_type(lir_subject_type_t t);
+
+/* Check if the LIR operation is a function call.
+   Params:
+       - `op` - LIR operation.
+
+   Returns 1 if the operation is a function or external call, otherwise 0. */
 int LIR_is_fcall(lir_operation_t op);
 
 #endif

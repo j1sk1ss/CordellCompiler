@@ -137,9 +137,32 @@ typedef struct {
     const char* spath; /* Compiler-provided standard library directory */
 } finder_ctx_t;
 
-// TODO: docs
+/* Predefine a macro with the provided replacement value.
+   Params:
+       - `macros` - Macro table.
+       - `name` - Macro name.
+       - `value` - Replacement value.
+
+   Returns 1 on success, otherwise 0. */
 int PP_predefine_value(deftb_t* macros, char* name, char* value);
+
+/* Predefine a flag macro with the value '1'.
+   Params:
+       - `macros` - Macro table.
+       - `name` - Macro name.
+
+   Returns 1 on success, otherwise 0. */
 int PP_predefine_flag(deftb_t* macros, char* name);
+
+/* Run the preprocessor over the provided input file descriptor.
+   Note: Returns a temporary file descriptor with the preprocessed output.
+   Params:
+       - `fd` - Input file descriptor.
+       - `fctx` - Include search paths.
+       - `ppctx` - Preprocessor context.
+       - `macros` - Macro table.
+
+   Returns temporary output file descriptor on success, otherwise -1. */
 int PP_perform(int fd, finder_ctx_t* fctx, pp_ctx_t* ppctx, deftb_t* macros);
 
 #endif
