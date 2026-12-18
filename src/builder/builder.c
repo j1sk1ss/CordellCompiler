@@ -12,25 +12,28 @@
 
 static const char* _disabled_backend(arch_type_t target) {
     switch (target) {
-        case LINUX64:
+        case LINUX64: {
 #ifdef CPL_DISABLE_X86_64_GNU_NASM
             return "x86_64_gnu_nasm";
 #else
             return NULL;
 #endif
-        case I386:
+        }
+        case I386: {
 #ifdef CPL_DISABLE_I386_GNU_NASM
             return "i386_gnu_nasm";
 #else
             return NULL;
 #endif
-        default:
-        case MACHO64:
+        }
+        case MACHO64: {
 #ifdef CPL_DISABLE_X86_64_MACHO_NASM
-            return "x86_64_macho_nasm";
+        return "x86_64_macho_nasm";
 #else
-            return NULL;
+        return NULL;
 #endif
+        }
+        default: return NULL;
     }
 }
 
@@ -431,7 +434,6 @@ _predefine_64size: {}
     long             (*precolor)(lir_registers_t);
     switch (CONF_get_system_type()) {
 #ifndef CPL_DISABLE_X86_64_MACHO_NASM
-        default:
         case MACHO64: {
             inst_sel.select_instructions = x86_64_macho_nasm_instruction_selection;
             reg_save.save_registers      = x86_64_macho_nasm_caller_saving;
@@ -443,7 +445,6 @@ _predefine_64size: {}
             break;
         }
 #else
-        default: return EXIT_FAILURE;
 #endif
 #ifndef CPL_DISABLE_X86_64_GNU_NASM
         case LINUX64: {
@@ -469,6 +470,7 @@ _predefine_64size: {}
             break;
         }
 #endif
+        default: return EXIT_FAILURE;
     }
 
     LIR_select_instructions(&cfgctx, &smt, &inst_sel);
