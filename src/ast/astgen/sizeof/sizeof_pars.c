@@ -9,7 +9,6 @@ DEFINE_PARSER(cpl_parse_sizeof, {
     ast_node_t* body = cpl_parse_expression(it, ctx, smt, 1);
     PARSER_ASSERT(!body, base, "Error during the sizeof body parse! sizeof(<exp>)!");
 
-    AST_add_node(base, body);
     base->sizeof_node.operand = body;
     if (body->sinfo.t_id == NO_SYMBOL_ID) {
         body->sinfo.t_id = type_lookup(body->t, ctx, smt);

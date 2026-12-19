@@ -17,47 +17,29 @@ ast_node_t* AST_create_node_bt(token_t* tkn) {
     return node;
 }
 
-static ast_node_t* _find_copied_node(ast_node_t* src, ast_node_t* dst, ast_node_t* target) {
-    if (!src || !dst || !target) return NULL;
-    if (src == target) return dst;
-
-    ast_node_t *sc = src->c, *dc = dst->c;
-    while (sc && dc) {
-        if (sc == target) return dc;
-        sc = sc->siblings.n;
-        dc = dc->siblings.n;
-    }
-
-    sc = src->c;
-    dc = dst->c;
-    while (sc && dc) {
-        ast_node_t* found = _find_copied_node(sc, dc, target);
-        if (found) return found;
-        sc = sc->siblings.n;
-        dc = dc->siblings.n;
-    }
-
-    return NULL;
-}
-
 static void _sync_scope_node(ast_node_t* node) {
-    if (!node || !node->t || node->t->t_type != SCOPE_TOKEN) return;
+    if (!node || !node->t || node->t->t_type != SCOPE_TOKEN || !node->c) return;
     node->scope_node.body = node->c;
     node->block_node.body = node->c;
     node->call_args_node.args = node->c;
 }
 
-ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld, ast_node_t* stp) {
+static ast_node_t* _copy_node(ast_node_t* n, int sp, int sib, int chld, ast_node_t* stp, map_t* copied) {
     if (!n) return NULL;
+
+    ast_node_t* existing = NULL;
+    if (map_get(copied, (long)n, (void**)&existing)) return existing;
+
     ast_node_t* dst = AST_create_node(TKN_copy_token(n->t));
     if (!dst) return NULL;
+    map_put(copied, (long)n, dst);
 
     dst->bt = dst->t;
     str_memcpy(&dst->sinfo, &n->sinfo, sizeof(syntax_info_t));
 
     if (chld && n->c) {
         if (!(n->c->t && n->c == stp)) {
-            dst->c = AST_copy_node(n->c, 0, 1, 1, stp);
+            dst->c = _copy_node(n->c, 0, 1, 1, stp, copied);
             ast_node_t* cn = dst->c;
             while (cn) {
                 cn->p = dst;
@@ -68,7 +50,7 @@ ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld, ast_node_t* 
 
     if (sib && n->siblings.n) {
         if (!(n->siblings.n->t && n->siblings.n == stp)) {
-            dst->siblings.n = AST_copy_node(n->siblings.n, 0, 1, 1, stp);
+            dst->siblings.n = _copy_node(n->siblings.n, 0, 1, 1, stp, copied);
 
             ast_node_t* tail = dst->siblings.n;
             while (tail && tail->siblings.n) {
@@ -82,11 +64,27 @@ ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld, ast_node_t* 
     ast_node_t** src_ext = (ast_node_t**)&n->array_decl_node;
     ast_node_t** dst_ext = (ast_node_t**)&dst->array_decl_node;
     for (int i = 0; i < (int)(sizeof(ast_array_decl_node_t) / sizeof(ast_node_t*)); i++) {
-        dst_ext[i] = src_ext[i] ? _find_copied_node(n, dst, src_ext[i]) : NULL;
+        if (!src_ext[i] || (src_ext[i]->t && src_ext[i] == stp)) {
+            dst_ext[i] = NULL;
+            continue;
+        }
+
+        ast_node_t* copied_child = NULL;
+        dst_ext[i] = map_get(copied, (long)src_ext[i], (void**)&copied_child) ?
+                    copied_child : _copy_node(src_ext[i], 0, 0, 1, stp, copied);
     }
 
     _sync_scope_node(dst);
     if (sp) dst->p = NULL;
+    return dst;
+}
+
+ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld, ast_node_t* stp) {
+    if (!n) return NULL;
+    map_t copied;
+    if (!map_init(&copied, MAP_NO_CMP)) return NULL;
+    ast_node_t* dst = _copy_node(n, sp, sib, chld, stp, &copied);
+    map_free(&copied);
     return dst;
 }
 
@@ -154,13 +152,29 @@ int AST_remove_node(ast_node_t* parent, ast_node_t* child) {
     return found;
 }
 
-int AST_unload(ast_node_t* node) {
-    if (!node) return 0;
-    AST_unload(node->c);
-    AST_unload(node->siblings.n);
+static void _unload_node(ast_node_t* node, set_t* visited) {
+    if (!node || set_has(visited, node)) return;
+    set_add(visited, node);
+
+    _unload_node(node->c, visited);
+    _unload_node(node->siblings.n, visited);
+
+    ast_node_t** ext = (ast_node_t**)&node->array_decl_node;
+    for (int i = 0; i < (int)(sizeof(ast_array_decl_node_t) / sizeof(ast_node_t*)); i++) {
+        _unload_node(ext[i], visited);
+    }
+
     TKN_unload_token(node->bt);
     list_free_force_op(&node->annots, (int (*)(void*))ANNOT_destroy_annotation);
     mm_free(node);
+}
+
+int AST_unload(ast_node_t* node) {
+    if (!node) return 0;
+    set_t visited;
+    set_init(&visited, SET_NO_CMP);
+    _unload_node(node, &visited);
+    set_free(&visited);
     return 1;
 }
 

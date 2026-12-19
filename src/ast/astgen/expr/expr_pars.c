@@ -110,8 +110,6 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                 base->sinfo.t_id   = field_type;
                 member->sinfo.t_id = field_type;
 
-                AST_add_node(base, left);
-                AST_add_node(base, member);
                 base->member_access_node.owner = left;
                 base->member_access_node.member = member;
 
@@ -146,10 +144,7 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                         if (left->self) {
 #define WRAP_REFERENCE_NODE(nd) do {                                                             \
         ast_node_t* __pp = AST_create_node_bt(TKN_create_token(REF_TYPE_TOKEN, "ref", NULL));    \
-        if (__pp) {                                                                              \
-            AST_add_node(__pp, nd);                                                              \
-            __pp->unary_node.operand = nd;                                                       \
-        }                                                                                        \
+        if (__pp) __pp->unary_node.operand = nd;                                                 \
         nd = __pp;                                                                               \
     } while (0)
                             target->self = left->self;
@@ -189,14 +184,10 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                 
                 ast_node_t* tmp = left;
                 left = target;
-                if (tmp) AST_add_node(left, tmp);
                 if (
                     tmp && left->t->t_type == INDEXATION_TOKEN
                 ) left->sinfo.t_id = TPTB_get_indexed_type(tmp->sinfo.t_id, &smt->t);
-                if (data) {
-                    AST_add_node(left, data);
-                    forward_token(it, 1);
-                }
+                if (data) forward_token(it, 1);
 
                 if (left->t->t_type == CONVERT_TOKEN) {
                     left->conv_node.value = tmp;
@@ -243,8 +234,6 @@ _default_operator: {}
 
                 annotation_unreserve(ctx, annot_off);
                 DUMP_ANNOTATION_TO_NODE(ctx, left);
-                AST_add_node(op_node, left);
-                AST_add_node(op_node, right);
                 op_node->binary_node.left = left;
                 op_node->binary_node.right = right;
                 left = op_node;

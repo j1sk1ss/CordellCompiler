@@ -14,7 +14,7 @@ int cpl_parse_funcdef_args(PARSER_ARGS) {
             CURRENT_TOKEN->t_type == SIGNATURE_TOKEN
         ) {
             arg = cpl_parse_variable_declaration(it, ctx, smt, arg_type);
-            if (arg) VRTB_set_param(arg->c->sinfo.v_id, &smt->v);
+            if (arg) VRTB_set_param(arg->var_decl_node.name->sinfo.v_id, &smt->v);
         }
         else if (CURRENT_TOKEN->t_type == VAR_ARGUMENTS_TOKEN) {
             arg = AST_create_node(CURRENT_TOKEN);
@@ -67,7 +67,6 @@ DEFINE_PARSER(cpl_parse_function, {
     
     PARSER_ASSERT(!name, base, "Can't create a base for the function's name!");
     name->t->t_type = FUNC_NAME_TOKEN;
-    AST_add_node(base, name);
     base->function_node.name = name;
 
     stack_top(&ctx->scopes.stack, (void**)&name->sinfo.s_id);
@@ -100,7 +99,6 @@ DEFINE_PARSER(cpl_parse_function, {
         { AST_unload(base); list_free(&generic_types); stack_pop(&ctx->scopes.stack, NULL); }
     );
 
-    AST_add_node(base, args);
     base->function_node.args = args;
     args->sinfo.s_id = args_scope;
 
@@ -124,7 +122,6 @@ DEFINE_PARSER(cpl_parse_function, {
         ret_type->sinfo.t_id = type_lookup(ret_type->t, ctx, smt);
         if (ret_type->sinfo.t_id != NO_SYMBOL_ID) ret_type->t->t_type  = EXTRACT_TYPE_TYPE(ret_type->sinfo.t_id, smt);
         else                                      ret_type->sinfo.t_id = TPTB_add_info_from_token(base->sinfo.s_id, ret_type->t, NO_SYMBOL_ID, &smt->t);
-        AST_add_node(name, ret_type);
         base->function_node.ret_type = ret_type;
         name->func_name_node.ret_type = ret_type;
         forward_token(it, 1);

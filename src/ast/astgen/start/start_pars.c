@@ -48,7 +48,6 @@ DEFINE_PARSER(cpl_parse_start, {
         !body, "Error during the parsing of the 'start' body!", 
         { AST_unload(base); ANNOT_destroy_summary(&annots); }
     );
-    AST_add_node(base, body);
     base->start_node.body = body;
 
     if (!annots.section) annots.section = create_string(CONF_get_code_section());

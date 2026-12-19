@@ -24,8 +24,6 @@ static DEFINE_PARSER(_parse_array_type, {
                 { AST_unload(type); AST_unload(arr_size); AST_unload(arr_type); }
             );
 
-            AST_add_node(type, arr_size);
-            AST_add_node(type, arr_type);
             type->array_type_node.length = arr_size;
             type->array_type_node.type = arr_type;
             break;
@@ -67,8 +65,8 @@ static symbol_id_t _resolve_array_type(ast_node_t* type, ast_ctx_t* ctx, sym_tab
         return type->sinfo.t_id;
     }
 
-    ast_node_t* length     = type->c;
-    ast_node_t* elem_type  = length ? length->siblings.n : NULL;
+    ast_node_t* length     = type->array_type_node.length;
+    ast_node_t* elem_type  = type->array_type_node.type;
     if (!elem_type) return NO_SYMBOL_ID;
 
     long long const_length = SMT_NULL;
@@ -96,7 +94,6 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
         !name, "Can't create a base for the array's name!", 
         { AST_unload(base); ANNOT_destroy_summary(&annots); }
     );
-    AST_add_node(base, name);
     base->array_decl_node.name = name;
 
     PARSER_ASSERT_DO(
@@ -111,7 +108,6 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
         { AST_unload(base); ANNOT_destroy_summary(&annots); }
     );
 
-    AST_add_node(base, length);
     base->array_decl_node.length = length;
     
     PARSER_ASSERT_DO(
@@ -125,7 +121,6 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
         { AST_unload(base); ANNOT_destroy_summary(&annots); }
     );
 
-    AST_add_node(base, type);
     base->array_decl_node.type = type;
 
     PARSER_ASSERT_DO(
@@ -138,7 +133,6 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
     else const_length = length->t->body->to_llong(length->t->body);
     ast_node_t* init_values = cpl_parse_declaration_value(it, ctx, smt, &const_length);
     if (init_values) {
-        AST_add_node(base, init_values);
         base->array_decl_node.init = init_values;
     }
 
