@@ -18,54 +18,52 @@ lir_operation_t LIR_format_float_operation(lir_operation_t op, int is_float) {
     }
 }
 
-/* Returns 1 if the register belongs to the x86 SSE register bank. */
 int LIR_is_xmm_register(lir_registers_t reg) {
     return reg >= XMM0 && reg <= XMM7;
 }
 
 lir_registers_t LIR_format_register(lir_registers_t reg, int size) {
-#define CONVERTER(e, h, q, d)          \
-    do {                               \
-        if (size == 8) return e;       \
-        if (size == 4) return h;       \
-        if (size == 2) return q;       \
-        return d;                      \
+#define CONVERT(e, h, q, d)    \
+    do {                         \
+        if (size == 8) return e; \
+        if (size == 4) return h; \
+        if (size == 2) return q; \
+        return d;                \
     } while (0);
+#define NO_CONVERTER(reg) case reg: return reg
     switch (reg) {
         /* x86_64/32/16 */
-        case RAX: case EAX: case AX: case AL: case AH: CONVERTER(RAX, EAX, AX, AL);
-        case RBX: case EBX: case BX: case BL: case BH: CONVERTER(RBX, EBX, BX, BL);
-        case RCX: case ECX: case CX: case CL: case CH: CONVERTER(RCX, ECX, CX, CL);
-        case RDX: case EDX: case DX: case DL: case DH: CONVERTER(RDX, EDX, DX, DL);
-        case RSI: case ESI: case SI: case SIL:         CONVERTER(RSI, ESI, SI, SIL);
-        case RDI: case EDI: case DI: case DIL:         CONVERTER(RDI, EDI, DI, DIL);
-        case RBP: case EBP: case BP: case BPL:         CONVERTER(RBP, EBP, BP, BPL);
-        case RSP: case ESP: case SP: case SPL:         CONVERTER(RSP, ESP, SP, SPL);
-        case R8: case R8D: case R8W: case R8B:         CONVERTER(R8, R8D, R8W, R8B);
-        case R9: case R9D: case R9W: case R9B:         CONVERTER(R9, R9D, R9W, R9B);
-        case R10: case R10D: case R10W: case R10B:     CONVERTER(R10, R10D, R10W, R10B);
-        case R11: case R11D: case R11W: case R11B:     CONVERTER(R11, R11D, R11W, R11B);
-        case R12: case R12D: case R12W: case R12B:     CONVERTER(R12, R12D, R12W, R12B);
-        case R13: case R13D: case R13W: case R13B:     CONVERTER(R13, R13D, R13W, R13B);
-        case R14: case R14D: case R14W: case R14B:     CONVERTER(R14, R14D, R14W, R14B);
-        case R15: case R15D: case R15W: case R15B:     CONVERTER(R15, R15D, R15W, R15B);
-        case XMM0: return XMM0;
-        case XMM1: return XMM1;
-        case XMM2: return XMM2;
-        case XMM3: return XMM3;
-        case XMM4: return XMM4;
+        case RAX:  case EAX:  case AX:   case AL: case AH: CONVERT(RAX, EAX,  AX,   AL);
+        case RBX:  case EBX:  case BX:   case BL: case BH: CONVERT(RBX, EBX,  BX,   BL);
+        case RCX:  case ECX:  case CX:   case CL: case CH: CONVERT(RCX, ECX,  CX,   CL);
+        case RDX:  case EDX:  case DX:   case DL: case DH: CONVERT(RDX, EDX,  DX,   DL);
+        case RSI:  case ESI:  case SI:   case SIL:         CONVERT(RSI, ESI,  SI,   SIL);
+        case RDI:  case EDI:  case DI:   case DIL:         CONVERT(RDI, EDI,  DI,   DIL);
+        case RBP:  case EBP:  case BP:   case BPL:         CONVERT(RBP, EBP,  BP,   BPL);
+        case RSP:  case ESP:  case SP:   case SPL:         CONVERT(RSP, ESP,  SP,   SPL);
+        case R8:   case R8D:  case R8W:  case R8B:         CONVERT(R8,  R8D,  R8W,  R8B);
+        case R9:   case R9D:  case R9W:  case R9B:         CONVERT(R9,  R9D,  R9W,  R9B);
+        case R10:  case R10D: case R10W: case R10B:        CONVERT(R10, R10D, R10W, R10B);
+        case R11:  case R11D: case R11W: case R11B:        CONVERT(R11, R11D, R11W, R11B);
+        case R12:  case R12D: case R12W: case R12B:        CONVERT(R12, R12D, R12W, R12B);
+        case R13:  case R13D: case R13W: case R13B:        CONVERT(R13, R13D, R13W, R13B);
+        case R14:  case R14D: case R14W: case R14B:        CONVERT(R14, R14D, R14W, R14B);
+        case R15:  case R15D: case R15W: case R15B:        CONVERT(R15, R15D, R15W, R15B);
+        NO_CONVERTER(XMM0); NO_CONVERTER(XMM1); NO_CONVERTER(XMM2); NO_CONVERTER(XMM3); NO_CONVERTER(XMM4);
+        NO_CONVERTER(XMM5); NO_CONVERTER(XMM6); NO_CONVERTER(XMM7);
         /* RISC-V TODO */
         default: break;
     }
-#undef CONVERTER
+#undef NO_CONVERTER
+#undef CONVERT
     return reg;
 }
 
 /* Check whether an operation writes its destination by moving a value into it.
-Params:
-    - `op` - LIR operation.
-
-Returns 1 if operation is a value-moving write, otherwise 0. */
+   Params:
+       - `op` - LIR operation.
+   
+   Returns 1 if operation is a value-moving write, otherwise 0. */
 static int _is_move_write_by_value(lir_operation_t op) {
     switch (op) {
         case LIR_fNEG:     case LIR_fMOVQ:     case LIR_MOVSS:     case LIR_MOVSD:
