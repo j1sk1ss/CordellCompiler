@@ -7,7 +7,6 @@ DEFINE_PARSER(cpl_parse_unary, {
     forward_token(it, 1);
     ast_node_t* body = cpl_parse_expression(it, ctx, smt, 2);
     PARSER_ASSERT(!body, base, "Error during the unary's body parse! <unary> <exp>!");
-    AST_add_node(base, body);
     base->unary_node.operand = body;
     return base;
 })

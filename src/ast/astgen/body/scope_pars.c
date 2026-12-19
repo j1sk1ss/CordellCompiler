@@ -11,7 +11,6 @@ DEFINE_PARSER(cpl_parse_line_scope, {
         { if (carry) stack_pop(&ctx->scopes.stack, NULL); }
     );
     
-    AST_add_node(base, body);
     base->scope_node.body = body;
     base->block_node.body = body;
 

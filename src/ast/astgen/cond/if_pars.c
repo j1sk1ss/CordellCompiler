@@ -10,7 +10,6 @@ DEFINE_PARSER(cpl_parse_if, {
     forward_token(it, 1);
     ast_node_t* cond = cpl_parse_expression(it, ctx, smt, 1);
     PARSER_ASSERT(!cond, base, "Error during condition parsing in the 'if' structure!");
-    AST_add_node(base, cond);
     base->if_node.cond = cond;
 
     ast_node_t* tbranch = NULL;
@@ -18,7 +17,6 @@ DEFINE_PARSER(cpl_parse_if, {
     else                                      tbranch = cpl_parse_scope(it, ctx, smt, 1);
     
     PARSER_ASSERT(!tbranch, base, "Error during the 'then' branch parsing in the 'if' statement!");
-    AST_add_node(base, tbranch);
     base->if_node.then_branch = tbranch;
 
     if (CURRENT_TOKEN && CURRENT_TOKEN->t_type == ELSE_TOKEN) {
@@ -31,7 +29,6 @@ DEFINE_PARSER(cpl_parse_if, {
         }
         
         PARSER_ASSERT(!fbranch, base, "Error during the 'else' branch parsing in the 'if' statement!");
-        AST_add_node(base, fbranch);
         base->if_node.else_branch = fbranch;
     }
     

@@ -6,7 +6,6 @@ DEFINE_PARSER(cpl_parse_lambda, {
 
     ast_node_t* args = AST_create_node_bt(CREATE_SCOPE_TOKEN);
     PARSER_ASSERT(!args, base, "Can't create a base for the lambdas's arguments!");
-    AST_add_node(base, args);
     base->lambda_node.args = args;
 
     stack_top(&ctx->scopes.stack, (void**)&base->sinfo.s_id);

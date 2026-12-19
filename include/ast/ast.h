@@ -6,6 +6,8 @@
 #include <std/mm.h>
 #include <std/list.h>
 #include <std/stack.h>
+#include <std/map.h>
+#include <std/set.h>
 #include <symtab/symtab_id.h>
 
 #include <prep/token.h>

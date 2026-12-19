@@ -14,7 +14,6 @@ DEFINE_PARSER(cpl_parse_conv, {
     ast_node_t* type_node = AST_create_node(CURRENT_TOKEN);
     PARSER_ASSERT(!type_node, base, "Can't create a base for a type in a cast!");
 
-    AST_add_node(base, type_node);
     base->conv_node.type = type_node;
     if (type != NO_SYMBOL_ID) {
         type_node->sinfo.t_id = type;

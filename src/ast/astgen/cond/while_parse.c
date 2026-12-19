@@ -9,7 +9,6 @@ DEFINE_PARSER(cpl_parse_while, {
     forward_token(it, 1);
     ast_node_t* stmt = cpl_parse_expression(it, ctx, smt, 1);
     PARSER_ASSERT(!stmt, base, "Error during parsing process of a condition in the 'while' statement!");
-    AST_add_node(base, stmt);
     base->while_node.cond = stmt;
 
     ast_node_t* body = NULL;
@@ -17,7 +16,6 @@ DEFINE_PARSER(cpl_parse_while, {
     else                                      body = cpl_parse_scope(it, ctx, smt, 1);
     
     PARSER_ASSERT(!body, base, "Error during parsing in the 'while' statement body!");
-    AST_add_node(base, body);
     base->while_node.body = body;
     return base;
 })
