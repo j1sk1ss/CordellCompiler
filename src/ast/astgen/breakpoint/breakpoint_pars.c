@@ -13,6 +13,7 @@ DEFINE_PARSER(cpl_parse_breakpoint, {
         );
 
         AST_add_node(node, info);
+        node->breakpoint_node.message = info;
         forward_token(it, 1);
     }
 

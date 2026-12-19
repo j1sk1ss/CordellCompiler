@@ -8,6 +8,7 @@ DEFINE_PARSER(cpl_parse_defer, {
     ast_node_t* buffer = cpl_parse_expression(it, ctx, smt, 1);
     PARSER_ASSERT(!buffer, base, "Error during the defer body parse! defer call()!");
     AST_add_node(base, buffer);
+    base->defer_node.call = buffer;
 
     PARSER_ASSERT(buffer->t->t_type != CALLING_TOKEN, base, "Defer works only with function calls!");
     return base;

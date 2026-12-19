@@ -33,5 +33,6 @@ DEFINE_PARSER(cpl_parse_extern, {
 
     PARSER_ASSERT(!arg, base, "Extern declaration error! extern <[type]/function>!");
     AST_add_node(base, arg);
+    base->extern_node.decl = arg;
     return base;
 })

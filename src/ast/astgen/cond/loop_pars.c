@@ -13,5 +13,6 @@ DEFINE_PARSER(cpl_parse_loop, {
     
     PARSER_ASSERT(!body, base, "Error during parsing in the 'loop' statement body!");
     AST_add_node(base, body);
+    base->loop_node.body = body;
     return base;
 })

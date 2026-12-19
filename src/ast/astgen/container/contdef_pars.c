@@ -19,6 +19,7 @@ DEFINE_PARSER(cpl_parse_contdef, {
     );
 
     AST_add_node(base, name);
+    base->container_node.name = name;
     stack_top(&ctx->scopes.stack, (void**)&name->sinfo.s_id);
     name->sinfo.t_id = TPTB_add_info(
         name->t->body, name->sinfo.s_id, TYPE_CUSTOM, 
@@ -67,6 +68,7 @@ DEFINE_PARSER(cpl_parse_contdef, {
     
     TPTB_set_child_scope_id(name->sinfo.t_id, decls->sinfo.s_id, &smt->t);
     AST_add_node(base, decls);
+    base->container_node.body = decls;
     ANNOT_destroy_summary(&annots);
     return base;
 })
