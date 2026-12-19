@@ -5,7 +5,6 @@
 #include <stdio.h>
 
 #include <std/set.h>
-#include <std/str.h>
 #include <prep/token_types.h>
 
 #include <csa/ast/ast_walker.h>

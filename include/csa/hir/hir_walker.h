@@ -3,9 +3,7 @@
 
 #include <std/list.h>
 #include <std/map.h>
-#include <std/mem.h>
 #include <std/set.h>
-#include <std/tuple.h>
 #include <symtab/symtab.h>
 
 #include <hir/hir.h>

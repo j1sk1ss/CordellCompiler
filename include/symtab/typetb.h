@@ -3,7 +3,6 @@
 
 #include <std/mm.h>
 #include <std/map.h>
-#include <std/set.h>
 #include <std/str.h>
 #include <std/list.h>
 #include <prep/token_types.h>

@@ -8,12 +8,9 @@
 #include <std/str.h>
 #include <std/file.h>
 #include <std/stack.h>
-#include <std/tuple.h>
 #include <std/queue.h>
 
 #include <symtab/functb.h>
-
-#include <ast/ast.h>
 
 #include <hir/hir.h>
 #include <hir/cfg.h>

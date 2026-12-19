@@ -3,16 +3,11 @@
 
 #include <utils.h>
 #include <std/mm.h>
-#include <std/mem.h>
-#include <std/str.h>
 #include <std/set.h>
-#include <std/map.h>
 #include <std/list.h>
-#include <std/qsort.h>
 #include <symtab/symtab.h>
 
 #include <hir/hir.h>
-#include <hir/hir_types.h>
 #include <hir/cfg.h>
 
 typedef struct dag_node {

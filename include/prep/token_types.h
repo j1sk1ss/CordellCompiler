@@ -3,7 +3,6 @@
 
 #include <config.h>
 #include <position.h>
-#include <std/str.h>
 
 typedef enum {
     // Pre-processor tokens

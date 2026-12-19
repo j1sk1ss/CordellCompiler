@@ -12,9 +12,7 @@
 #define CFG_H_
 
 #include <std/mm.h>
-#include <std/mem.h>
 #include <std/set.h>
-#include <std/str.h>
 #include <std/list.h>
 #include <std/stack.h>
 

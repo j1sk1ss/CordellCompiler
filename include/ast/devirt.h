@@ -5,7 +5,6 @@
 #include <std/map.h>
 #include <std/queue.h>
 #include <symtab/symtab.h>
-#include <ast/ast.h>
 
 typedef struct {
     ast_node_t* root; /* Copy of a template without resolved calls */

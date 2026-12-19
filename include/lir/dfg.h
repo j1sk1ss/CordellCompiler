@@ -7,7 +7,6 @@
 #include <std/stack.h>
 #include <symtab/symtab.h>
 #include <hir/cfg.h>
-#include <lir/lir.h>
 #include <lir/lirgen.h>
 
 /* Compute USE and DEF sets. The idea is to collect 

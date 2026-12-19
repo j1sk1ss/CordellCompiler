@@ -5,12 +5,8 @@
 #include <stdarg.h>
 #include <position.h>
 
-#include <std/mm.h>
-#include <std/mem.h>
-#include <std/str.h>
 #include <std/list.h>
 
-#include <csa/misc/warns.h>
 #include <csa/misc/config.h>
 
 typedef struct {

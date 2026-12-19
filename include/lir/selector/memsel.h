@@ -2,10 +2,7 @@
 #define MEMSEL_H_
 
 #include <std/map.h>
-#include <hir/hir.h>
 #include <hir/cfg.h>
-#include <lir/lir.h>
-#include <lir/lir_types.h>
 
 typedef struct {
     int (*select_memory)(cfg_ctx_t*, map_t*, sym_table_t*);

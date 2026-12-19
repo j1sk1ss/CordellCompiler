@@ -4,8 +4,6 @@
 #include <std/list.h>
 #include <symtab/symtab.h>
 
-#include <prep/token_types.h>
-#include <ast/ast.h>
 #include <ast/astgen/astgen.h>
 #include <ast/devirt.h>
 

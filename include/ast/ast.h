@@ -9,7 +9,6 @@
 #include <symtab/symtab_id.h>
 
 #include <prep/token.h>
-#include <prep/token_types.h>
 #include <ast/astgen/annot.h>
 
 typedef struct {

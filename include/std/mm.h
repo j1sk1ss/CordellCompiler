@@ -3,7 +3,6 @@
 
 #include <stddef.h>
 #include <std/mem.h>
-#include <std/math.h>
 #include <std/logg.h>
 
 #ifdef PROD_MALLOC

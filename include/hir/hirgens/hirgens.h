@@ -4,11 +4,8 @@
 #include <std/math.h>
 #include <std/qsort.h>
 #include <ast/ast.h>
-#include <ast/astgen.h>
-#include <ast/astgen/annot.h>
 #include <ast/devirt.h>
 #include <hir/hir.h>
-#include <hir/hir_types.h>
 
 /* Create a temp variable in a variables' table
    - `t` - HIR type

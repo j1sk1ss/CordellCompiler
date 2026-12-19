@@ -3,7 +3,6 @@
 
 #include <symtab/symtab.h>
 #include <hir/cfg.h>
-#include <lir/lir.h>
 
 typedef struct {
     int (*generator)(cfg_ctx_t*, sym_table_t*, FILE*);

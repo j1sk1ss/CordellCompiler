@@ -4,12 +4,8 @@
 #include <utils.h>
 #include <position.h>
 
-#include <std/mm.h>
-#include <std/str.h>
-#include <std/mem.h>
 #include <std/map.h>
 #include <std/list.h>
-#include <std/stack.h>
 #include <std/stackmap.h>
 
 #include <symtab/symtab.h>

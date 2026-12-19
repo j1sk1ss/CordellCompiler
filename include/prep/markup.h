@@ -5,10 +5,8 @@
 #include <std/str.h>
 #include <std/hash.h>
 #include <std/list.h>
-#include <std/stack.h>
 #include <prep/dict.h>
 #include <prep/token.h>
-#include <prep/token_types.h>
 
 /* Preparing tokens list for parsing tree.
    We mark every token by command / symbol ar value type.

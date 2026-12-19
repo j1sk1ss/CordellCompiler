@@ -4,18 +4,10 @@
 #include <utils.h>
 #include <position.h>
 
-#include <std/mm.h>
-#include <std/mem.h>
-#include <std/str.h>
 #include <std/set.h>
-#include <std/map.h>
-#include <std/stack.h>
 
 #include <prep/token_types.h>
-#include <symtab/symtab.h>
 #include <ast/ast.h>
-#include <ast/astgen.h>
-#include <ast/devirt.h>
 
 #include <hir/hir_types.h>
 

@@ -2,9 +2,7 @@
 #define IRGEN_H_
 
 #include <symtab/symtab.h>
-#include <hir/hir.h>
 #include <hir/cfg.h>
-#include <lir/lir.h>
 #include <lir/lirgens/lirgens.h>
 
 /*

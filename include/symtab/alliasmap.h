@@ -2,10 +2,7 @@
 #define ALLIAS_H_
 
 #include <std/mm.h>
-#include <std/str.h>
 #include <std/set.h>
-#include <std/map.h>
-#include <std/logg.h>
 #include <symtab/symtab_id.h>
 
 typedef struct {
