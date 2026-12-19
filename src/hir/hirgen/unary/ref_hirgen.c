@@ -1,12 +1,12 @@
 #include <hir/hirgens/hirgens.h>
 
 static inline symbol_id_t _member_owner_id(ast_node_t* node) {
-    return node && node->c ? node->c->sinfo.t_id : NO_SYMBOL_ID;
+    ast_node_t* owner = node && node->t && node->t->t_type == MEMBER_ACCESS_TOKEN ? node->member_access_node.owner : NULL;
+    return owner ? owner->sinfo.t_id : NO_SYMBOL_ID;
 }
 
 static inline string_t* _member_name(ast_node_t* node) {
-    ast_node_t* owner = node ? node->c : NULL;
-    ast_node_t* name  = owner ? owner->siblings.n : NULL;
+    ast_node_t* name = node && node->t && node->t->t_type == MEMBER_ACCESS_TOKEN ? node->member_access_node.member : NULL;
     return name && name->t ? name->t->body : NULL;
 }
 
@@ -47,27 +47,28 @@ hir_subject_t* HIR_reference_subject(hir_subject_t* src, sym_table_t* smt, int i
 
 hir_subject_t* HIR_generate_ref(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) {
     HIR_SET_CURRENT_POS(ctx, node);
+    ast_node_t* operand = node->unary_node.operand;
     if (
-        node->c && node->c->t && 
-        node->c->t->t_type == MEMBER_ACCESS_TOKEN
+        operand && operand->t && 
+        operand->t->t_type == MEMBER_ACCESS_TOKEN
     ) {
         type_info_t ti = { 0 };
-        hir_subject_t* head = HIR_point_to_field(node->c, ctx, &ti, smt);
+        hir_subject_t* head = HIR_point_to_field(operand, ctx, &ti, smt);
         array_info_t ai;
         variable_info_t vi;
         if (
             ti.t == TYPE_ARRAY &&
-            HIR_find_member_variable(&ti, _member_owner_id(node->c), _member_name(node->c), &vi, smt) &&
+            HIR_find_member_variable(&ti, _member_owner_id(operand), _member_name(operand), &vi, smt) &&
             ARTB_get_info(vi.v_id, &ai, &smt->a)
         ) return HIR_load_array_field_head(head, &ai, ctx, smt);
         return head;
     }
 
     if (
-        node->c && node->c->t &&
-        node->c->t->t_type == INDEXATION_TOKEN
-    ) return HIR_generate_ref_indexation(node->c, ctx, smt);
-    hir_subject_t* src = HIR_generate_elem(node->c, ctx, smt);
+        operand && operand->t &&
+        operand->t->t_type == INDEXATION_TOKEN
+    ) return HIR_generate_ref_indexation(operand, ctx, smt);
+    hir_subject_t* src = HIR_generate_elem(operand, ctx, smt);
     hir_subject_t* ref = HIR_reference_subject(src, smt, 1);
     HIR_BLOCK2(ctx, HIR_REF, ref, src);
     return ref;

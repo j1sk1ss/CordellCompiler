@@ -144,10 +144,13 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                         target = AST_create_node_bt(CREATE_CALL_TOKEN);
                         data   = cpl_parse_call_arguments(it, ctx, smt, 0);
                         if (left->self) {
-#define WRAP_REFERENCE_NODE(nd) do {                                                          \
-        ast_node_t* __pp = AST_create_node_bt(TKN_create_token(REF_TYPE_TOKEN, "ref", NULL)); \
-        AST_add_node(__pp, nd);                                                               \
-        nd = __pp;                                                                            \
+#define WRAP_REFERENCE_NODE(nd) do {                                                             \
+        ast_node_t* __pp = AST_create_node_bt(TKN_create_token(REF_TYPE_TOKEN, "ref", NULL));    \
+        if (__pp) {                                                                              \
+            AST_add_node(__pp, nd);                                                              \
+            __pp->unary_node.operand = nd;                                                       \
+        }                                                                                        \
+        nd = __pp;                                                                               \
     } while (0)
                             target->self = left->self;
                             type_info_t self_ti;
