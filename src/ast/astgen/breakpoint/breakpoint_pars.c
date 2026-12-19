@@ -1,4 +1,4 @@
-#include <ast/astgen/astgen.h>
+#include <ast/astgen/nodes/breakpoint_node.h>
 
 DEFINE_PARSER(cpl_parse_breakpoint, {
     ast_node_t* node = AST_create_node(CURRENT_TOKEN);
@@ -13,6 +13,7 @@ DEFINE_PARSER(cpl_parse_breakpoint, {
         );
 
         AST_add_node(node, info);
+        node->breakpoint_node.message = info;
         forward_token(it, 1);
     }
 

@@ -1,4 +1,4 @@
-#include <ast/astgen/astgen.h>
+#include <ast/astgen/nodes/funccall_node.h>
 
 DEFINE_PARSER(cpl_parse_call_arguments, {
     int* args = (int*)carry;
@@ -17,5 +17,7 @@ DEFINE_PARSER(cpl_parse_call_arguments, {
         }
     }
     
+    base->call_args_node.args = base->c;
+    base->scope_node.body = base->c;
     return base;
 })

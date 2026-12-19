@@ -1,6 +1,9 @@
 #ifndef CPL_PARSER_H_
 #define CPL_PARSER_H_
 
+typedef struct ast_node ast_node_t;
+typedef struct ast_ctx ast_ctx_t;
+
 #include <config.h>
 #include <std/str.h>
 #include <std/stack.h>

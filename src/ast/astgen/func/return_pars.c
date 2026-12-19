@@ -1,4 +1,4 @@
-#include <ast/astgen/astgen.h>
+#include <ast/astgen/nodes/return_node.h>
 
 DEFINE_PARSER(cpl_parse_return, {
     ast_node_t* base = AST_create_node(CURRENT_TOKEN);
@@ -13,6 +13,7 @@ DEFINE_PARSER(cpl_parse_return, {
     ast_node_t* value = cpl_parse_expression(it, ctx, smt, 1);
     PARSER_ASSERT(!value, base, "Error during the return statement parsing!");
     AST_add_node(base, value);
+    base->return_node.value = value;
     forward_token(it, 1);
     return base;
 })

@@ -1,4 +1,4 @@
-#include <ast/astgen/astgen.h>
+#include <ast/astgen/nodes/vardecl_node.h>
 
 static symbol_id_t _resolve_plain_type(token_t* t, ast_ctx_t* ctx, sym_table_t* smt) {
     symbol_id_t type = type_lookup(t, ctx, smt);
@@ -94,6 +94,7 @@ DEFINE_PARSER(cpl_parse_variable_declaration, {
         { ANNOT_destroy_summary(&annots); AST_unload(base); }
     );
     AST_add_node(base, name);
+    base->var_decl_node.name = name;
 
     if (carry != NO_SYMBOL_ID) {
         base->sinfo.t_id = carry;
@@ -134,7 +135,10 @@ DEFINE_PARSER(cpl_parse_variable_declaration, {
     }
 
     ast_node_t* init_values = cpl_parse_declaration_value(it, ctx, smt, 0);
-    if (init_values) AST_add_node(base, init_values);
+    if (init_values) {
+        AST_add_node(base, init_values);
+        base->var_decl_node.init = init_values;
+    }
     
     /* Register the variable as a basic type of the parent type,
        if this is a declaraion in a type. */

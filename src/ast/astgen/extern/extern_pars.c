@@ -1,4 +1,4 @@
-#include <ast/astgen/astgen.h>
+#include <ast/astgen/nodes/extern_node.h>
 
 DEFINE_PARSER(cpl_parse_extern, {
     ast_node_t* base = AST_create_node(CURRENT_TOKEN);
@@ -33,5 +33,6 @@ DEFINE_PARSER(cpl_parse_extern, {
 
     PARSER_ASSERT(!arg, base, "Extern declaration error! extern <[type]/function>!");
     AST_add_node(base, arg);
+    base->extern_node.decl = arg;
     return base;
 })

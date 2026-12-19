@@ -1,4 +1,4 @@
-#include <ast/astgen/astgen.h>
+#include <ast/astgen/nodes/scope_node.h>
 
 DEFINE_PARSER(cpl_parse_line_scope, {
     ast_node_t* base = AST_create_node_bt(CREATE_SCOPE_TOKEN);
@@ -12,6 +12,8 @@ DEFINE_PARSER(cpl_parse_line_scope, {
     );
     
     AST_add_node(base, body);
+    base->scope_node.body = body;
+    base->block_node.body = body;
 
     stack_top(&ctx->scopes.stack, (void**)&base->sinfo.s_id);
     if (carry) stack_pop(&ctx->scopes.stack, NULL);
@@ -34,5 +36,10 @@ DEFINE_PARSER(cpl_parse_scope, {
     ast_node_t* body = cpl_parse_block(it, ctx, smt, CLOSE_BLOCK_TOKEN);
     PARSER_ASSERT_DO(!body, "Error during parse of a scope block!", { if (carry) stack_pop(&ctx->scopes.stack, NULL); });
     if (carry) stack_pop(&ctx->scopes.stack, NULL);
+    if (body) {
+        body->block_node.body = body->c;
+        body->scope_node.body = body->c;
+    }
+
     return body;
 })

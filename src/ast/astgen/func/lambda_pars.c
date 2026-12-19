@@ -1,4 +1,4 @@
-#include <ast/astgen/astgen.h>
+#include <ast/astgen/nodes/lambda_node.h>
 
 DEFINE_PARSER(cpl_parse_lambda, {
     ast_node_t* base = AST_create_node_bt(CREATE_LAMBDA_TOKEN);
@@ -7,6 +7,7 @@ DEFINE_PARSER(cpl_parse_lambda, {
     ast_node_t* args = AST_create_node_bt(CREATE_SCOPE_TOKEN);
     PARSER_ASSERT(!args, base, "Can't create a base for the lambdas's arguments!");
     AST_add_node(base, args);
+    base->lambda_node.args = args;
 
     stack_top(&ctx->scopes.stack, (void**)&base->sinfo.s_id);
     args->sinfo.s_id = SCPTB_push_scope(&smt->sc, &ctx->scopes.stack);
@@ -41,6 +42,8 @@ DEFINE_PARSER(cpl_parse_lambda, {
         { AST_unload(base); stack_pop(&ctx->types, NULL); stack_pop(&ctx->scopes.stack, NULL); }
     );
     AST_add_node(args, body);
+    base->lambda_node.body = body;
+    args->scope_node.body = args->c;
 
     stack_pop(&ctx->scopes.stack, NULL);
     stack_pop(&ctx->types, NULL);

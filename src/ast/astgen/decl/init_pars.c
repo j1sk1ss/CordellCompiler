@@ -1,4 +1,4 @@
-#include <ast/astgen/astgen.h>
+#include <ast/astgen/nodes/init_node.h>
 
 DEFINE_PARSER(cpl_parse_declaration_value, {
     long long const_length = -1;
@@ -43,6 +43,8 @@ DEFINE_PARSER(cpl_parse_declaration_value, {
                 break;
             }
         }
+
+        base->decl_value_node.values = base->c;
     }
 
     if (carry) *((long long*)carry) = const_length;

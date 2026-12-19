@@ -1,4 +1,4 @@
-#include <ast/astgen/astgen.h>
+#include <ast/astgen/nodes/block_node.h>
 
 typedef struct {
     ast_node_t*         (*handler)(PARSER_ARGS);
@@ -142,5 +142,7 @@ DEFINE_PARSER(cpl_parse_block, {
     }
 
     forward_token(it, 1); /* Move past the block terminator */
+    base->block_node.body = base->c;
+    base->scope_node.body = base->c;
     return base;
 })

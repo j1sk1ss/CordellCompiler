@@ -1,4 +1,4 @@
-#include <ast/astgen/astgen.h>
+#include <ast/astgen/nodes/funcdef_node.h>
 
 int cpl_parse_funcdef_args(PARSER_ARGS) {
     PARSER_ARGS_USE;
@@ -68,6 +68,7 @@ DEFINE_PARSER(cpl_parse_function, {
     PARSER_ASSERT(!name, base, "Can't create a base for the function's name!");
     name->t->t_type = FUNC_NAME_TOKEN;
     AST_add_node(base, name);
+    base->function_node.name = name;
 
     stack_top(&ctx->scopes.stack, (void**)&name->sinfo.s_id);
     symbol_id_t args_scope = SCPTB_push_scope(&smt->sc, &ctx->scopes.stack);
@@ -100,6 +101,7 @@ DEFINE_PARSER(cpl_parse_function, {
     );
 
     AST_add_node(base, args);
+    base->function_node.args = args;
     args->sinfo.s_id = args_scope;
 
     annotations_summary_t annots = { .section = NULL, .salign = SMT_NULL, .is_entry = 0, .is_naked = 0 };
@@ -123,6 +125,8 @@ DEFINE_PARSER(cpl_parse_function, {
         if (ret_type->sinfo.t_id != NO_SYMBOL_ID) ret_type->t->t_type  = EXTRACT_TYPE_TYPE(ret_type->sinfo.t_id, smt);
         else                                      ret_type->sinfo.t_id = TPTB_add_info_from_token(base->sinfo.s_id, ret_type->t, NO_SYMBOL_ID, &smt->t);
         AST_add_node(name, ret_type);
+        base->function_node.ret_type = ret_type;
+        name->func_name_node.ret_type = ret_type;
         forward_token(it, 1);
     }
 
@@ -232,6 +236,7 @@ DEFINE_PARSER(cpl_parse_function, {
         }
         
         base->t->t_type = FUNC_PROT_TOKEN;
+        args->scope_node.body = args->c;
         stack_pop(&ctx->scopes.stack, NULL);
         stack_pop(&ctx->types, NULL);
         list_free(&generic_types);
@@ -258,6 +263,8 @@ DEFINE_PARSER(cpl_parse_function, {
         { AST_unload(base); list_free(&generic_types); stack_pop(&ctx->scopes.stack, NULL); stack_pop(&ctx->types, NULL); }
     );
     AST_add_node(args, body);
+    base->function_node.body = body;
+    args->scope_node.body = args->c;
     
     list_free(&generic_types);
     stack_pop(&ctx->scopes.stack, NULL);

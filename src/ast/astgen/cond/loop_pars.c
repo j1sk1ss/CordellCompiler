@@ -1,4 +1,4 @@
-#include <ast/astgen/astgen.h>
+#include <ast/astgen/nodes/loop_node.h>
 
 DEFINE_PARSER(cpl_parse_loop, {
     ast_node_t* base = AST_create_node(CURRENT_TOKEN);
@@ -13,5 +13,6 @@ DEFINE_PARSER(cpl_parse_loop, {
     
     PARSER_ASSERT(!body, base, "Error during parsing in the 'loop' statement body!");
     AST_add_node(base, body);
+    base->loop_node.body = body;
     return base;
 })

@@ -1,4 +1,4 @@
-#include <ast/astgen/astgen.h>
+#include <ast/astgen/nodes/expr_node.h>
 
 /* Parse left part of a stmt.
    Params:
@@ -112,6 +112,8 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
 
                 AST_add_node(base, left);
                 AST_add_node(base, member);
+                base->member_access_node.owner = left;
+                base->member_access_node.member = member;
 
                 left = base;
                 forward_token(it, 1);
@@ -165,6 +167,10 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                                 )
                             ) WRAP_REFERENCE_NODE(left->self);
                             AST_insert_node(data, left->self);
+                            if (data) {
+                                data->call_args_node.args = data->c;
+                                data->scope_node.body = data->c;
+                            }
                             left->self = NULL;
                         }
 #undef WRAP_REFERENCE_NODE
@@ -187,6 +193,18 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                 if (data) {
                     AST_add_node(left, data);
                     forward_token(it, 1);
+                }
+
+                if (left->t->t_type == CONVERT_TOKEN) {
+                    left->conv_node.value = tmp;
+                }
+                else if (left->t->t_type == INDEXATION_TOKEN) {
+                    left->indexation_node.target = tmp;
+                    left->indexation_node.index = data;
+                }
+                else if (left->t->t_type == CALLING_TOKEN) {
+                    left->call_node.callee = tmp;
+                    left->call_node.args = data;
                 }
 
                 annotation_unreserve(ctx, annot_off);
@@ -224,6 +242,8 @@ _default_operator: {}
                 DUMP_ANNOTATION_TO_NODE(ctx, left);
                 AST_add_node(op_node, left);
                 AST_add_node(op_node, right);
+                op_node->binary_node.left = left;
+                op_node->binary_node.right = right;
                 left = op_node;
                 break;
             }
