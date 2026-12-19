@@ -3,7 +3,6 @@
 
 #include <csa/hir/hir_walker.h>
 #include <csa/misc/trace.h>
-#include <hir/z3_wrapper.h>
 
 typedef enum {
     HIR_VALUE_TRACE_POSSIBLE,

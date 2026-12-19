@@ -4,7 +4,6 @@
 #include <std/mm.h>
 #include <std/map.h>
 #include <std/list.h>
-#include <std/str.h>
 #include <symtab/symtab_id.h>
 
 typedef struct {

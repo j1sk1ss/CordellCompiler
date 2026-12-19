@@ -5,14 +5,12 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <stdio.h>
-#include <limits.h>
 #include <libgen.h>
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
 #include <sys/stat.h>
 
-#include <config.h>
 #include <std/str.h>
 #include <std/stack.h>
 #include <preproc/mctb.h>

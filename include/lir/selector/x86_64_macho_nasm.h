@@ -10,11 +10,6 @@
 #include <lir/lir.h>
 #include <lir/lirgens/lirgens.h>
 
-#include <symtab/symtab.h>
-#include <prep/token_types.h>
-#include <hir/cfg.h>
-#include <hir/func.h>
-
 /* Create a temporary virtual variable that is linked to a physical register. 
    Note: Virtual variable is a copy of the existed one from the LIR.
    Params:

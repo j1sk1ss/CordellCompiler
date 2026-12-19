@@ -14,7 +14,6 @@
 #include <std/set.h>
 #include <std/list.h>
 #include <hir/cfg.h>
-#include <lir/lir.h>
 #include <lir/lirgen.h>
 
 /* Drop variable writes whose values are never used later.

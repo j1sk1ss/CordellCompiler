@@ -2,7 +2,6 @@
 #define HIRGEN_H_
 
 #include <ast/ast.h>
-#include <ast/astgen.h>
 
 #include <hir/hir.h>
 #include <hir/hirgens/hirgens.h>

@@ -2,8 +2,6 @@
 #define MAP_H_
 
 #include <std/mm.h>
-#include <std/str.h>
-#include <std/logg.h>
 
 #define MAP_INITIAL_CAPACITY 16
 #define MAP_LOAD_FACTOR      0.5

@@ -2,9 +2,6 @@
 #define SEM_HIR_Z3_WRAPPER_H_
 
 #include <hir/cfg.h>
-#include <symtab/symtab_id.h>
-#include <symtab/symtab.h>
-#include <std/math.h>
 #ifdef CPL_ENABLE_Z3
     #include <stdio.h>
     #include <stdlib.h>

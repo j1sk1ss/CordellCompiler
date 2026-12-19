@@ -1,11 +1,7 @@
 #ifndef INSTSEL_H_
 #define INSTSEL_H_
 
-#include <std/map.h>
-#include <hir/hir.h>
 #include <hir/cfg.h>
-#include <lir/lir.h>
-#include <lir/lir_types.h>
 
 typedef struct {
     int (*select_instructions)(cfg_ctx_t*, sym_table_t*);

@@ -1,7 +1,6 @@
 #ifndef ARRMEM_H_
 #define ARRMEM_H_
 
-#include <std/str.h>
 #include <std/map.h>
 #include <std/list.h>
 #include <prep/token_types.h>

@@ -2,7 +2,6 @@
 #define CONFIG_H_
 
 #include <std/logg.h>
-#include <std/mem.h>
 
 typedef enum {
     UNKNOWN,

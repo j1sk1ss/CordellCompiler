@@ -1,9 +1,7 @@
 #ifndef STACKMAP_H_
 #define STACKMAP_H_
 
-#include <config.h>
 #include <std/str.h>
-#include <std/math.h>
 
 #define STACK_CELL_SIZE 8
 #define STACK_MAP_DEFAULT   8196

@@ -2,13 +2,10 @@
 #define TKNZ_H_
 
 #include <fcntl.h>
-#include <ctype.h>
 #include <stddef.h>
 #include <unistd.h>
 #include <utils.h>
 #include <position.h>
-#include <std/mm.h>
-#include <std/str.h>
 #include <std/hash.h>
 #include <std/list.h>
 #include <prep/dict.h>

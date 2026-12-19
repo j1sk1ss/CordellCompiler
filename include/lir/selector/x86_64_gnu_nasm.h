@@ -10,11 +10,8 @@
 #include <std/stackmap.h>
 
 #include <symtab/symtab.h>
-#include <prep/token_types.h>
 #include <hir/cfg.h>
-#include <hir/func.h>
 
-#include <lir/lir.h>
 #include <lir/lirgens/lirgens.h>
 
 /* Create a temporary virtual variable that is linked to a physical register. 

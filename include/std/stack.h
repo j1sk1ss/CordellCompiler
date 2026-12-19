@@ -2,7 +2,6 @@
 #define STACK_H_
 
 #include <std/mm.h>
-#include <std/mem.h>
 
 #define STACK_INIT_CAPACITY 16
 

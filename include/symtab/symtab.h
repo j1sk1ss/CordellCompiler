@@ -10,7 +10,6 @@
 #include <symtab/alliasmap.h>
 #include <symtab/sectb.h>
 #include <symtab/typetb.h>
-#include <symtab/scopetb.h>
 
 typedef struct {
     vartab_ctx_t   v;  /* Variables' symtable    */

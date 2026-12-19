@@ -2,12 +2,6 @@
 #define AST_WALKER_H_
 
 #include <symtab/symtab.h>
-#include <std/math.h>
-#include <std/mem.h>
-#include <std/list.h>
-
-#include <ast/ast.h>
-#include <ast/astgen.h>
 
 #include <csa/misc/warns.h>
 #include <csa/misc/config.h>

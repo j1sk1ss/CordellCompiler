@@ -22,28 +22,20 @@
 #include <csa/csa.h>
 
 /* AST generation part and AST optimization part */
-#include <ast/ast.h>
 #include <ast/astgen.h>
-#include <ast/astgen/astgen.h>
 
 /* HIR generation part and CFG generation part   */
-#include <hir/hirgen.h>
-#include <hir/hirgens/hirgens.h>
-#include <hir/cfg.h>
 #include <hir/dump.h>
 
 /* SSA + const fold / prop + TRE + inline + LICM */
 #include <hir/ssa.h>
-#include <hir/dag.h>
 #include <hir/constfold.h>
 #include <hir/func.h>
-#include <hir/loop.h>
 #include <hir/deadbranch.h>
 
 /* HLIR generation                               */
 #include <lir/lirgen.h>
 #include <lir/func.h>
-#include <lir/lirgens/lirgens.h>
 #include <lir/dump.h>
 
 /* HLIR copy prop                                */
@@ -60,9 +52,6 @@
 #include <lir/selector/i386_gnu_nasm.h>
 #include <lir/selector/x86_64_macho_nasm.h>
 
-/* Instruction scheduling                        */
-#include <lir/instplan/targinfo.h>
-#include <lir/instplan/instplan.h>
 
 /* Liveness analysis + Register allocation       */
 #include <lir/dfg.h>

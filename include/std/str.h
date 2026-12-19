@@ -3,8 +3,6 @@
 
 #include <limits.h>
 #include <std/mm.h>
-#include <std/mem.h>
-#include <std/logg.h>
 #include <std/math.h>
 #include <std/chars.h>
 

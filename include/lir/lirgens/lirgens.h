@@ -3,18 +3,13 @@
 
 #include <config.h>
 
-#include <std/map.h>
-#include <std/qsort.h>
 #include <std/stack.h>
-#include <std/stackmap.h>
 
 #include <hir/hir.h>
-#include <hir/hir_types.h>
 #include <symtab/symtab.h>
 
 #include <lir/lir.h>
 #include <lir/lirgen.h>
-#include <lir/lir_types.h>
 
 /* Generate a LIR code from a HIR code. Will traverse blocks in functions.
    Note: It will produce a HLIR form of a code, which means it isn't ready

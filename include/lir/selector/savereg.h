@@ -1,12 +1,7 @@
 #ifndef SAVEREG_H_
 #define SAVEREG_H_
 
-#include <std/map.h>
-#include <hir/hir.h>
 #include <hir/cfg.h>
-#include <hir/func.h>
-#include <lir/lir.h>
-#include <lir/lir_types.h>
 
 typedef struct {
     int (*save_registers)(cfg_ctx_t*, sym_table_t*);

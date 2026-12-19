@@ -4,9 +4,7 @@
 #include <utils.h>
 
 #include <std/mm.h>
-#include <std/str.h>
 #include <std/set.h>
-#include <std/map.h>
 #include <std/list.h>
 #include <symtab/symtab.h>
 

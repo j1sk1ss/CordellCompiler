@@ -6,12 +6,9 @@
 
 #include <std/mm.h>
 #include <std/set.h>
-#include <std/map.h>
-#include <std/logg.h>
 #include <std/list.h>
 #include <hir/interval.h>
 #include <hir/hirutils.h>
-#include <hir/hir.h>
 #include <hir/cfg.h>
 
 typedef struct loop_node {

@@ -1,7 +1,6 @@
 #ifndef SET_H_
 #define SET_H_
 
-#include <std/mm.h>
 #include <std/map.h>
 #include <std/tuple.h>
 

@@ -7,7 +7,6 @@
 #include <prep/token_types.h>
 #include <ast/ast.h>
 #include <ast/dump.h>
-#include <symtab/symtab_id.h>
 #include <symtab/scopetb.h>
 
 typedef struct {

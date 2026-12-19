@@ -3,16 +3,10 @@
 
 #include <config.h>
 #include <std/str.h>
-#include <std/set.h>
 #include <std/stack.h>
-#include <prep/dict.h>
 #include <prep/token.h>
-#include <prep/token_types.h>
-#include <prep/dict.h>
 #include <symtab/symtab.h>
-#include <ast/ast.h>
 #include <ast/astgen.h>
-#include <ast/astgen/annot.h>
 
 #define SAVE_TOKEN_POINT    void* __dump_tkn = it->curr; (void)__dump_tkn;
 #define RESTORE_TOKEN_POINT it->curr = __dump_tkn;
