@@ -20,5 +20,6 @@ int main(int argc, char* argv[]) {
     return BUILD_start(argc, argv);
 }
 // TODO list:
-// - Huge refactoring for LIR-part and arch-dependent part
-// - Matrises in the library for the NN project
+// - Remove raw calls of add_node to a node;
+// - Implement a full free routine (which depends on the node's type) for nodes;
+// - Utilize lists and sets for block-nodes and scope-nodes, arguments and parameters.
