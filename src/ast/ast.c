@@ -17,6 +17,36 @@ ast_node_t* AST_create_node_bt(token_t* tkn) {
     return node;
 }
 
+static ast_node_t* _find_copied_node(ast_node_t* src, ast_node_t* dst, ast_node_t* target) {
+    if (!src || !dst || !target) return NULL;
+    if (src == target) return dst;
+
+    ast_node_t *sc = src->c, *dc = dst->c;
+    while (sc && dc) {
+        if (sc == target) return dc;
+        sc = sc->siblings.n;
+        dc = dc->siblings.n;
+    }
+
+    sc = src->c;
+    dc = dst->c;
+    while (sc && dc) {
+        ast_node_t* found = _find_copied_node(sc, dc, target);
+        if (found) return found;
+        sc = sc->siblings.n;
+        dc = dc->siblings.n;
+    }
+
+    return NULL;
+}
+
+static void _sync_scope_node(ast_node_t* node) {
+    if (!node || !node->t || node->t->t_type != SCOPE_TOKEN) return;
+    node->scope_node.body = node->c;
+    node->block_node.body = node->c;
+    node->call_args_node.args = node->c;
+}
+
 ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld, ast_node_t* stp) {
     if (!n) return NULL;
     ast_node_t* dst = AST_create_node(TKN_copy_token(n->t));
@@ -49,6 +79,13 @@ ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld, ast_node_t* 
         }
     }
 
+    ast_node_t** src_ext = (ast_node_t**)&n->array_decl_node;
+    ast_node_t** dst_ext = (ast_node_t**)&dst->array_decl_node;
+    for (int i = 0; i < (int)(sizeof(ast_array_decl_node_t) / sizeof(ast_node_t*)); i++) {
+        dst_ext[i] = src_ext[i] ? _find_copied_node(n, dst, src_ext[i]) : NULL;
+    }
+
+    _sync_scope_node(dst);
     if (sp) dst->p = NULL;
     return dst;
 }
@@ -69,6 +106,7 @@ int AST_add_node(ast_node_t* parent, ast_node_t* child) {
         }
     }
 
+    _sync_scope_node(parent);
     return 1;
 }
 
@@ -86,6 +124,7 @@ int AST_insert_node(ast_node_t* parent, ast_node_t* child) {
         parent->c             = child;
     }
 
+    _sync_scope_node(parent);
     return 1;
 }
 
@@ -107,7 +146,11 @@ int AST_remove_node(ast_node_t* parent, ast_node_t* child) {
         current = current->siblings.n;
     }
 
-    if (found) child->siblings.n = child->p = NULL;
+    if (found) {
+        child->siblings.n = child->p = NULL;
+        _sync_scope_node(parent);
+    }
+
     return found;
 }
 

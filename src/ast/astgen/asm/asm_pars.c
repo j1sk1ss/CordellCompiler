@@ -12,10 +12,12 @@ DEFINE_PARSER(cpl_parse_asm, {
     ast_node_t* args = cpl_parse_call_arguments(it, ctx, smt, 0);
     PARSER_ASSERT(!args, base, "Error during the 'asm' argument value parsing! Provide variables or values.");
     AST_add_node(base, args);
+    base->asm_node.args = args;
 
     ast_node_t* body = AST_create_node_bt(CREATE_SCOPE_TOKEN);
     PARSER_ASSERT(!body, base, "Can't create a body for the 'asm' structure!");
     AST_add_node(base, body);
+    base->asm_node.body = body;
 
     PARSER_ASSERT(
         !consume_token(it, OPEN_BLOCK_TOKEN), base, 
@@ -38,6 +40,7 @@ DEFINE_PARSER(cpl_parse_asm, {
         AST_add_node(body, arg);
         consume_token(it, COMMA_TOKEN);
     } while (CURRENT_TOKEN && CURRENT_TOKEN->t_type != CLOSE_BLOCK_TOKEN);
+    body->scope_node.body = body->c;
     forward_token(it, 1);
     return base;
 })

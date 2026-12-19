@@ -11,10 +11,12 @@ DEFINE_PARSER(cpl_parse_switch, {
     ast_node_t* stmt = cpl_parse_expression(it, ctx, smt, 1);
     PARSER_ASSERT(!stmt, base, "Error during the parsing of the 'switch' statement!");
     AST_add_node(base, stmt);
+    base->switch_node.cond = stmt;
 
     ast_node_t* cases_scope = AST_create_node_bt(CREATE_SCOPE_TOKEN);
     PARSER_ASSERT(!cases_scope, base, "Can't create a base for a case scope!");
     AST_add_node(base, cases_scope);
+    base->switch_node.cases = cases_scope;
 
     PARSER_ASSERT(
         !consume_token(it, OPEN_BLOCK_TOKEN), base, 
@@ -43,6 +45,7 @@ DEFINE_PARSER(cpl_parse_switch, {
             forward_token(it, 1);
             ast_node_t* case_stmt = cpl_parse_expression(it, ctx, smt, 1);
             AST_add_node(case_node, case_stmt);
+            case_node->case_node.value = case_stmt;
         }
 
         ast_node_t* case_body = NULL;
@@ -51,8 +54,11 @@ DEFINE_PARSER(cpl_parse_switch, {
 
         PARSER_ASSERT(!case_body, base, "Error during the parsing process for the case!");
         AST_add_node(case_node, case_body);
+        case_node->case_node.body = case_body;
     }
 
+    cases_scope->scope_node.body = cases_scope->c;
+    cases_scope->block_node.body = cases_scope->c;
     forward_token(it, 1);
     return base;
 })

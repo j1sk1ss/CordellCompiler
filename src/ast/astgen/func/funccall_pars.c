@@ -17,5 +17,7 @@ DEFINE_PARSER(cpl_parse_call_arguments, {
         }
     }
     
+    base->call_args_node.args = base->c;
+    base->scope_node.body = base->c;
     return base;
 })

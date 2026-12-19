@@ -20,6 +20,7 @@ DEFINE_PARSER(cpl_parse_syscall, {
         AST_add_node(base, arg);
     }
 
+    base->syscall_node.args = base->c;
     forward_token(it, 1);
     return base;
 })

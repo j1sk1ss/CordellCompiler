@@ -13,6 +13,7 @@ DEFINE_PARSER(cpl_parse_start, {
         !cpl_parse_funcdef_args(it, ctx, smt, (long)base), "Can't parse start's arguments!", 
         { AST_unload(base); ANNOT_destroy_summary(&annots); }
     );
+    base->start_node.args = base->c;
 
     PARSER_ASSERT_DO(
         !consume_token(it, OPEN_BLOCK_TOKEN), "Expected the '{' in a body of the 'start' statement! start( ... ) { ... }!",
@@ -48,6 +49,7 @@ DEFINE_PARSER(cpl_parse_start, {
         { AST_unload(base); ANNOT_destroy_summary(&annots); }
     );
     AST_add_node(base, body);
+    base->start_node.body = body;
 
     if (!annots.section) annots.section = create_string(CONF_get_code_section());
     SCTB_move_to_section(annots.section, annots.salign, base->sinfo.v_id, SECTION_ELEMENT_FUNCTION, &smt->c);

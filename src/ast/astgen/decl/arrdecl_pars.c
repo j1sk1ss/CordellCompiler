@@ -26,6 +26,8 @@ static DEFINE_PARSER(_parse_array_type, {
 
             AST_add_node(type, arr_size);
             AST_add_node(type, arr_type);
+            type->array_type_node.length = arr_size;
+            type->array_type_node.type = arr_type;
             break;
         }
         default: {
@@ -95,6 +97,7 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
         { AST_unload(base); ANNOT_destroy_summary(&annots); }
     );
     AST_add_node(base, name);
+    base->array_decl_node.name = name;
 
     PARSER_ASSERT_DO(
         !consume_token(it, OPEN_INDEX_TOKEN), "Error during array parsing! arr <name>[<size>, <type>]! Expected the '[' token!", 
@@ -109,6 +112,7 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
     );
 
     AST_add_node(base, length);
+    base->array_decl_node.length = length;
     
     PARSER_ASSERT_DO(
         CURRENT_TOKEN->t_type != COMMA_TOKEN, "Error during array parsing! arr <name>[<size>, <type>]! Expected the ',' token!", 
@@ -122,6 +126,7 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
     );
 
     AST_add_node(base, type);
+    base->array_decl_node.type = type;
 
     PARSER_ASSERT_DO(
         !consume_token(it, CLOSE_INDEX_TOKEN), "Error during array parsing! arr <name>[<size>, <type>]! Expected the ']' token!", 
@@ -132,7 +137,10 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
     if (length->t->t_type != UNKNOWN_NUMERIC_TOKEN) base->t->flags.vla = 1;
     else const_length = length->t->body->to_llong(length->t->body);
     ast_node_t* init_values = cpl_parse_declaration_value(it, ctx, smt, &const_length);
-    if (init_values) AST_add_node(base, init_values);
+    if (init_values) {
+        AST_add_node(base, init_values);
+        base->array_decl_node.init = init_values;
+    }
 
     stack_top(&ctx->scopes.stack, (void**)&name->sinfo.s_id);
     _resolve_array_type(type, ctx, smt);
