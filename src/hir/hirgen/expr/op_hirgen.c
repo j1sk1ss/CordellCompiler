@@ -2,8 +2,8 @@
 
 hir_subject_t* HIR_generate_update_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt, int ret) {
     HIR_SET_CURRENT_POS(ctx, node);
-    ast_node_t* left  = node->c;
-    ast_node_t* right = left->siblings.n;
+    ast_node_t* left  = node->binary_node.left;
+    ast_node_t* right = node->binary_node.right;
 
     hir_subject_t* dst = HIR_generate_elem(left, ctx, smt);
     hir_subject_t* upd = HIR_generate_elem(right, ctx, smt);
@@ -160,8 +160,8 @@ static hir_subject_t* _generate_logic_operator(ast_node_t* op, ast_node_t* r, as
 hir_subject_t* HIR_generate_operand(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) {
     HIR_SET_CURRENT_POS(ctx, node);
     ast_node_t* op     = node;
-    ast_node_t* left   = node->c;
-    ast_node_t* right  = left->siblings.n;
+    ast_node_t* left   = node->binary_node.left;
+    ast_node_t* right  = node->binary_node.right;
     hir_subject_t* res = NULL;
 
     switch (op->t->t_type) {

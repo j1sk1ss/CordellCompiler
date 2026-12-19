@@ -2,8 +2,8 @@
 
 int HIR_generate_while_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) {
     HIR_SET_CURRENT_POS(ctx, node);
-    ast_node_t* cond    = node->c;
-    ast_node_t* lbranch = cond->siblings.n;
+    ast_node_t* cond    = node->while_node.cond;
+    ast_node_t* lbranch = node->while_node.body;
     
     hir_subject_t* entry_lb = HIR_SUBJ_LABEL();
     hir_subject_t* body_lb  = HIR_SUBJ_LABEL();
@@ -17,7 +17,7 @@ int HIR_generate_while_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt)
         
         hir_subject_t* backup = ctx->carry.brk;
         ctx->carry.brk = end_lb;
-        HIR_generate_block(lbranch->c, ctx, smt);
+        HIR_generate_block(lbranch->scope_node.body, ctx, smt);
         ctx->carry.brk = backup;
 
         HIR_BLOCK0(ctx, HIR_ENDSCOPE);
