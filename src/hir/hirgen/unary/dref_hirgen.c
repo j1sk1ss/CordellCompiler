@@ -2,7 +2,7 @@
 
 hir_subject_t* HIR_generate_dref(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt, hir_subject_t* data) {
     HIR_SET_CURRENT_POS(ctx, node);
-    hir_subject_t* src = HIR_generate_elem(node->c, ctx, smt);
+    hir_subject_t* src = HIR_generate_elem(node->unary_node.operand, ctx, smt);
     if (!data) {
         /* Generate the basic information 
            about a new one dereferenced value. */

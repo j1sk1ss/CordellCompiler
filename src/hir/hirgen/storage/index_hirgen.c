@@ -45,7 +45,7 @@ Params:
 Returns a subject which represents a pointer to a head of the data 
 (In correct reference level and type). */
 static hir_subject_t* _get_final_head(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt, hir_subject_type_t* indexed_type) {
-    ast_node_t *base_node = node->c, *offt_node = node->c->siblings.n;
+    ast_node_t *base_node = node->indexation_node.target, *offt_node = node->indexation_node.index;
     hir_subject_t *base = HIR_generate_elem(base_node, ctx, smt),
                   *offt = HIR_generate_elem(offt_node, ctx, smt),
                   *head = HIR_reference_subject(base, smt, 0);
@@ -102,8 +102,8 @@ hir_subject_t* HIR_generate_load_indexation(ast_node_t* node, hir_ctx_t* ctx, sy
        dereference operation */
     type_info_t p_ti, c_ti;
     if (
-        TPTB_get_info_id(node->c->sinfo.t_id, &p_ti, &smt->t) && p_ti.t == TYPE_ARRAY &&
-        TPTB_get_info_id(TPTB_get_first_child(node->c->sinfo.t_id, &smt->t), &c_ti, &smt->t) &&
+        TPTB_get_info_id(node->indexation_node.target->sinfo.t_id, &p_ti, &smt->t) && p_ti.t == TYPE_ARRAY &&
+        TPTB_get_info_id(TPTB_get_first_child(node->indexation_node.target->sinfo.t_id, &smt->t), &c_ti, &smt->t) &&
         (c_ti.t == TYPE_ARRAY || c_ti.t == TYPE_CUSTOM) && !c_ti.ptr
     ) return final_head;
 

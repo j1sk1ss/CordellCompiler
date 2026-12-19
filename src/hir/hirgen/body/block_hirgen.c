@@ -128,7 +128,7 @@ status_code_t HIR_generate_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* 
     for (ast_node_t* t = node; t; t = t->siblings.n) {
         if (TKN_is_block(t->t) && (!t->t || t->t->t_type != START_TOKEN)) {
             _insert_scope(t, ctx, HIR_MKSCOPE);
-            HIR_generate_block(t->c, ctx, smt);
+            HIR_generate_block(t->scope_node.body, ctx, smt);
             _insert_scope(t, ctx, HIR_ENDSCOPE);
         }
 

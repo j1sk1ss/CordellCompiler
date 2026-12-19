@@ -9,18 +9,18 @@ Params:
 
 Returns 1 if succeeds. */
 static int _str_declaration(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) {
-    ast_node_t* name  = node->c;
-    ast_node_t* size  = name->siblings.n;
-    ast_node_t* type  = size->siblings.n;
-    ast_node_t* value = type->siblings.n;
-    HIR_BLOCK2(ctx, HIR_STRDECL, HIR_SUBJ_ASTVAR(name), HIR_SUBJ_STRING(value->c));
+    ast_node_t* name  = node->array_decl_node.name;
+    ast_node_t* size  = node->array_decl_node.length;
+    ast_node_t* value = node->array_decl_node.init;
+    ast_node_t* string = value->decl_value_node.values;
+    HIR_BLOCK2(ctx, HIR_STRDECL, HIR_SUBJ_ASTVAR(name), HIR_SUBJ_STRING(string));
 
     long size_cap    = size->t->body->to_llong(size->t->body);
     int use_size_cap = size_cap != 0;
 
     variable_info_t vi;
     if (VRTB_get_info_id(name->sinfo.v_id, &vi, &smt->v) && vi.vfs.glob) {
-        char* head = value->c->t->body->body;
+        char* head = string->t->body->body;
         while (
             head && *head && 
             (!use_size_cap || size_cap-- > 0)
@@ -44,14 +44,14 @@ Params:
 Returns a HIR subject list with local initializer elements. */
 static hir_subject_t* _generate_init_args(variable_info_t* vi, ast_node_t* elems, hir_ctx_t* ctx, sym_table_t* smt, int static_init, hir_subject_t* init_elems) {
     if (!elems) return init_elems;
-    for (ast_node_t* ast_el = elems->c; ast_el; ast_el = ast_el->siblings.n) {
+    for (ast_node_t* ast_el = elems->decl_value_node.values; ast_el; ast_el = ast_el->siblings.n) {
         if (
             static_init                                      &&
             ast_el->t->t_type == REF_TYPE_TOKEN              &&
-            ast_el->c && ast_el->c->t                        &&
-            ast_el->c->t->t_type == STRING_VALUE_TOKEN
+            ast_el->unary_node.operand && ast_el->unary_node.operand->t &&
+            ast_el->unary_node.operand->t->t_type == STRING_VALUE_TOKEN
         ) {
-            ARTB_add_elems(vi->v_id, (array_elem_info_t){ .s.s_id = ast_el->c->sinfo.v_id, .t = ARRAY_ELEM_STRING_TYPE }, &smt->a);
+            ARTB_add_elems(vi->v_id, (array_elem_info_t){ .s.s_id = ast_el->unary_node.operand->sinfo.v_id, .t = ARRAY_ELEM_STRING_TYPE }, &smt->a);
             continue;
         }
 
@@ -87,14 +87,14 @@ Params:
 
 Returns 1 if succeeds. */
 static int _arr_declaration(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) {
-    ast_node_t* name  = node->c;
-    ast_node_t* size  = name->siblings.n;
-    ast_node_t* type  = size->siblings.n;
-    ast_node_t* elems = type->siblings.n;
+    ast_node_t* name  = node->array_decl_node.name;
+    ast_node_t* size  = node->array_decl_node.length;
+    ast_node_t* type  = node->array_decl_node.type;
+    ast_node_t* elems = node->array_decl_node.init;
 
     if (
-        elems && elems->c                         && 
-        elems->c->t->t_type == STRING_VALUE_TOKEN &&
+        elems && elems->decl_value_node.values &&
+        elems->decl_value_node.values->t->t_type == STRING_VALUE_TOKEN &&
         type->t->t_type == I8_TYPE_TOKEN          &&
         !type->t->flags.ptr
     ) return _str_declaration(node, ctx, smt);
@@ -131,8 +131,8 @@ Params:
 
 Returns 1 if succeeds, otherwise 0. */
 static int _cnt_declaration(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) {
-    ast_node_t* name  = node->c;
-    ast_node_t* elems = name->siblings.n;
+    ast_node_t* name  = node->var_decl_node.name;
+    ast_node_t* elems = node->var_decl_node.init;
     type_info_t ti;
     if (!TPTB_get_info_id(TPTB_resolve_parent(node->sinfo.t_id, &smt->t), &ti, &smt->t)) return 0;
     variable_info_t vi;
@@ -148,7 +148,7 @@ static int _cnt_declaration(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) 
     }
 
     _generate_init_args(&vi, elems, ctx, smt, vi.vfs.glob || !TKN_in_stack(name->t), init_elems);
-    HIR_BLOCK3(ctx, HIR_ARRDECL, HIR_SUBJ_ASTVAR(node->c), HIR_SUBJ_CONST(TPTB_get_memory_size_id(ti.id, &smt->t)), init_elems);
+    HIR_BLOCK3(ctx, HIR_ARRDECL, HIR_SUBJ_ASTVAR(name), HIR_SUBJ_CONST(TPTB_get_memory_size_id(ti.id, &smt->t)), init_elems);
     return 1;
 }
 
@@ -169,7 +169,8 @@ static inline int _starr_declaration(ast_node_t* node, hir_ctx_t* ctx, sym_table
 
 int HIR_generate_declaration_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) {
     HIR_SET_CURRENT_POS(ctx, node);
-    ast_node_t* name = node->c;
+    ast_node_t* name = node->t->t_type == ARRAY_TYPE_TOKEN ? node->array_decl_node.name : node->var_decl_node.name;
+    ast_node_t* init = node->t->t_type == ARRAY_TYPE_TOKEN ? node->array_decl_node.init : node->var_decl_node.init;
     if (!TKN_is_one_slot(name->t)) {
         return _starr_declaration(node, ctx, smt);
     }
@@ -180,8 +181,12 @@ int HIR_generate_declaration_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t
         variable_info_t vi;
         if (
             VRTB_get_info_id(name->sinfo.v_id, &vi, &smt->v) && 
-            vi.vfs.glob && name->siblings.n
-        ) VRTB_update_definition(vi.v_id, name->siblings.n->c->t->body->to_llong(name->siblings.n->c->t->body), NO_SYMBOL_ID, &smt->v, 0);
+            vi.vfs.glob && init
+        ) VRTB_update_definition(
+            vi.v_id,
+            init->decl_value_node.values->t->body->to_llong(init->decl_value_node.values->t->body),
+            NO_SYMBOL_ID, &smt->v, 0
+        );
         return 1;
     }
     
@@ -214,8 +219,8 @@ int HIR_generate_declaration_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t
         return 1;
     });
 
-    if (!name->siblings.n) return 1;
-    hir_subject_t* src = HIR_generate_elem(name->siblings.n->c, ctx, smt);
+    if (!init) return 1;
+    hir_subject_t* src = HIR_generate_elem(init->decl_value_node.values, ctx, smt);
     if (!src) {
         HIRGEN_ERROR(ctx, "Assign: The right part generation error!");
         return 0;

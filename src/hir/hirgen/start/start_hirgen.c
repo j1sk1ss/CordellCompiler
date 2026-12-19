@@ -7,13 +7,13 @@ int HIR_generate_start_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt)
 
     int argnum = 0;
     ast_node_t* t;
-    for (t = node->c; t && t->t && t->t->t_type != SCOPE_TOKEN; t = t->siblings.n) {
+    for (t = node->start_node.args; t && t->t && t->t->t_type != SCOPE_TOKEN; t = t->siblings.n) {
         if (t->t->t_type == VAR_ARGUMENTS_TOKEN) continue;
-        HIR_BLOCK1(ctx, HIR_VARDECL, HIR_SUBJ_ASTVAR(t->c));
-        HIR_BLOCK2(ctx, HIR_STARGLD, HIR_SUBJ_ASTVAR(t->c), HIR_SUBJ_CONST(argnum++));
+        HIR_BLOCK1(ctx, HIR_VARDECL, HIR_SUBJ_ASTVAR(t->var_decl_node.name));
+        HIR_BLOCK2(ctx, HIR_STARGLD, HIR_SUBJ_ASTVAR(t->var_decl_node.name), HIR_SUBJ_CONST(argnum++));
     }
 
-    SET_AND_DUMP_POPARG(NULL, NULL, { HIR_generate_block(t, ctx, smt); });
+    SET_AND_DUMP_POPARG(NULL, NULL, { HIR_generate_block(node->start_node.body, ctx, smt); });
     
     if (list_size(&ctx->cold.blocks)) {
         HIR_BLOCK1(ctx, HIR_EXITOP, HIR_SUBJ_CONST(0));

@@ -153,24 +153,24 @@ hir_subject_t* HIR_generate_funccall(ast_node_t* node, hir_ctx_t* ctx, sym_table
     HIR_SET_CURRENT_POS(ctx, node);
     hir_subject_t* call_subj = NULL;
     hir_operation_t st_op    = HIR_STORE_UFCLL, op = HIR_UFCLL;
-    if (!node || !node->c || !node->c->siblings.n) {
+    if (!node || !node->call_node.callee || !node->call_node.args) {
         HIRGEN_ERROR(ctx, "Malformed AST node (AST -> HIR)!");
         return NULL;
     }
 
-    ast_node_t* args_node = node->c->siblings.n->c;
+    ast_node_t* args_node = node->call_node.args->call_args_node.args;
     func_info_t fi = { .id = NO_SYMBOL_ID, 0 };
     if ( /* Get function from the expression */
-        node->c->t->t_type != FUNC_NAME_TOKEN || 
-        !FNTB_get_info_id(node->c->sinfo.v_id, &fi, &smt->f)
-    ) call_subj = HIR_generate_elem(node->c, ctx, smt);
+        node->call_node.callee->t->t_type != FUNC_NAME_TOKEN || 
+        !FNTB_get_info_id(node->call_node.callee->sinfo.v_id, &fi, &smt->f)
+    ) call_subj = HIR_generate_elem(node->call_node.callee, ctx, smt);
     else {
         type_info_t self_ti;
         int vtable_index;
         if ( /* Get function from the virtual table */
             node->self                                                                                     && /* it has self node  */
             TPTB_get_info_id(TPTB_resolve_parent(node->self->sinfo.t_id, &smt->t), &self_ti, &smt->t)      && /* self has a type   */
-            ((vtable_index = TPTB_get_vtable_index(self_ti.id, node->c->sinfo.v_id, &smt->t)) != SMT_NULL)    /* call is a method  */
+            ((vtable_index = TPTB_get_vtable_index(self_ti.id, node->call_node.callee->sinfo.v_id, &smt->t)) != SMT_NULL)    /* call is a method  */
         ) {
             hir_subject_t *self = HIR_generate_elem(node->self, ctx, smt), *ref_self = !self->ptr ? HIR_reference_subject(self, smt, 1) : self;
             if (self != ref_self) HIR_BLOCK2(ctx, HIR_REF, ref_self, self);
@@ -183,8 +183,8 @@ hir_subject_t* HIR_generate_funccall(ast_node_t* node, hir_ctx_t* ctx, sym_table
         else {
             op        = fi.flags.external ? HIR_ECLL       : HIR_FCLL;
             st_op     = fi.flags.external ? HIR_STORE_ECLL : HIR_STORE_FCLL;
-            call_subj = HIR_SUBJ_FUNCNAME(node->c);
-            if (node->c->sinfo.s_id != NO_SYMBOL_ID) fi.s_id = node->c->sinfo.s_id;
+            call_subj = HIR_SUBJ_FUNCNAME(node->call_node.callee);
+            if (node->call_node.callee->sinfo.s_id != NO_SYMBOL_ID) fi.s_id = node->call_node.callee->sinfo.s_id;
         }
     }
     
@@ -216,8 +216,8 @@ hir_subject_t* HIR_generate_funccall(ast_node_t* node, hir_ctx_t* ctx, sym_table
     if (FNTB_get_info_id(ret_info.f_id, &resolved, &smt->f)) {
         int arg_offset = 0, arg_count = list_size(&args->storage.list.h);
         fn_iterate_args (&resolved) {
-            if (arg_offset++ < arg_count || !arg->c || !arg->c->siblings.n) continue;
-            hir_subject_t* el = HIR_generate_elem(arg->c->siblings.n->c, ctx, smt);
+            if (arg_offset++ < arg_count || !arg->var_decl_node.init) continue;
+            hir_subject_t* el = HIR_generate_elem(arg->var_decl_node.init->decl_value_node.values, ctx, smt);
             if (!HIR_is_defined_type(el->t)) {
                 HIR_BLOCK1(ctx, HIR_VRUSE, el);
                 el = HIR_copy_subject(el);

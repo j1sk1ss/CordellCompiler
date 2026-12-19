@@ -135,8 +135,8 @@ int HIR_generate_switch_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt
     int no_fall = 0;
     HAS_ANNOTATION(NOFALL_ANNOTATION, node, { no_fall  = 1; });
 
-    ast_node_t* cond  = node->c;
-    ast_node_t* cases = cond->siblings.n;
+    ast_node_t* cond  = node->switch_node.cond;
+    ast_node_t* cases = node->switch_node.cases;
 
     int cases_count = 0;
     case_info_t cases_info[128];
@@ -146,7 +146,7 @@ int HIR_generate_switch_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt
     HIR_BLOCK1(ctx, HIR_JMP, cguards);
 
     hir_subject_t* end_lb = HIR_SUBJ_LABEL();
-    for (ast_node_t* curr_case = cases->c; curr_case; curr_case = curr_case->siblings.n) {        
+    for (ast_node_t* curr_case = cases->scope_node.body; curr_case; curr_case = curr_case->siblings.n) {        
         hir_subject_t* backup = ctx->carry.brk;
         ctx->carry.brk = end_lb;
 
@@ -161,12 +161,12 @@ int HIR_generate_switch_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt
         hir_subject_t* clb = HIR_SUBJ_LABEL();
         HIR_BLOCK1(ctx, HIR_MKLB, clb);
         if (curr_case->t->t_type == DEFAULT_TOKEN && !def) {
-            HIR_generate_block(curr_case->c, ctx, smt);
+            HIR_generate_block(curr_case->case_node.body, ctx, smt);
             def = clb;
         }
         else {
-            HIR_generate_block(curr_case->c->siblings.n, ctx, smt);
-            cases_info[cases_count].v = curr_case->c->t->body->to_llong(curr_case->c->t->body);
+            HIR_generate_block(curr_case->case_node.body, ctx, smt);
+            cases_info[cases_count].v = curr_case->case_node.value->t->body->to_llong(curr_case->case_node.value->t->body);
             cases_info[cases_count].l = clb;
             cases_count++;
         }

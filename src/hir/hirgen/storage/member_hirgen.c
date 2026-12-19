@@ -1,12 +1,11 @@
 #include <hir/hirgens/hirgens.h>
 
 static inline ast_node_t* _member_owner_node(ast_node_t* node) {
-    return node ? node->c : NULL;
+    return node ? node->member_access_node.owner : NULL;
 }
 
 static inline ast_node_t* _member_name_node(ast_node_t* node) {
-    ast_node_t* owner = _member_owner_node(node);
-    return owner ? owner->siblings.n : NULL;
+    return node ? node->member_access_node.member : NULL;
 }
 
 static inline symbol_id_t _member_owner_id(ast_node_t* node) {
@@ -41,25 +40,26 @@ int HIR_find_member_variable(type_info_t* field_info, symbol_id_t owner_id, stri
 }
 
 hir_subject_t* HIR_point_to_field(ast_node_t* root, hir_ctx_t* ctx, type_info_t* field_info, sym_table_t* smt) {
+    ast_node_t* owner = root->member_access_node.owner;
     hir_subject_t* base = NULL;
     if (
-        !root->c || !root->c->t || 
-        root->c->t->t_type != MEMBER_ACCESS_TOKEN
+        !owner || !owner->t || 
+        owner->t->t_type != MEMBER_ACCESS_TOKEN
     ) {
         type_info_t ti;
-        if (root->c) {
-            if (root->c->t && root->c->t->t_type != INDEXATION_TOKEN)               base = HIR_generate_elem(root->c, ctx, smt);
-            else if (TPTB_get_info_id(root->c->sinfo.t_id, &ti, &smt->t) && ti.ptr) base = HIR_generate_load_indexation(root->c, ctx, smt);
-            else                                                                    base = HIR_generate_ref_indexation(root->c, ctx, smt);
+        if (owner) {
+            if (owner->t && owner->t->t_type != INDEXATION_TOKEN)                 base = HIR_generate_elem(owner, ctx, smt);
+            else if (TPTB_get_info_id(owner->sinfo.t_id, &ti, &smt->t) && ti.ptr) base = HIR_generate_load_indexation(owner, ctx, smt);
+            else                                                                  base = HIR_generate_ref_indexation(owner, ctx, smt);
         }
     }
     else {
         type_info_t parent_field;
-        base = HIR_point_to_field(root->c, ctx, &parent_field, smt);
+        base = HIR_point_to_field(owner, ctx, &parent_field, smt);
         variable_info_t parent_var;
         if (
             parent_field.t != TYPE_ARRAY &&
-            HIR_find_member_variable(&parent_field, _member_owner_id(root->c), _member_name(root->c), &parent_var, smt) &&
+            HIR_find_member_variable(&parent_field, _member_owner_id(owner), _member_name(owner), &parent_var, smt) &&
             parent_var.vfs.ptr
         ) {
             token_t tmp = { .t_type = parent_var.type, .flags.ptr = parent_var.vfs.ptr };
@@ -85,7 +85,7 @@ hir_subject_t* HIR_point_to_field(ast_node_t* root, hir_ctx_t* ctx, type_info_t*
     }
 
     long offset = TPTB_get_child_offset_name(_member_owner_id(root), _member_name(root), &smt->t);
-    if (offset == SMT_NULL) offset = TPTB_get_child_offset(root->c->sinfo.t_id, root->sinfo.t_id, &smt->t);
+    if (offset == SMT_NULL) offset = TPTB_get_child_offset(owner->sinfo.t_id, root->sinfo.t_id, &smt->t);
     TPTB_get_info_id(root->sinfo.t_id, field_info, &smt->t);
     return HIR_add_to_subject(base, smt, offset, ctx);
 }
