@@ -1,13 +1,16 @@
 #include <csa/ast/visitors/checkers.h>
 
+static int _is_self_init(ast_node_t* root, symbol_id_t self, ast_node_t** self_node);
+
+static int _is_self_init_child(ast_node_t* child, symbol_id_t self, ast_node_t** self_node) {
+    _is_self_init(child, self, self_node);
+    return *self_node == NULL;
+}
+
 static int _is_self_init(ast_node_t* root, symbol_id_t self, ast_node_t** self_node) {
     if (!root || *self_node) return 0;
     if (
-        _is_self_init(root->siblings.n, self, self_node)||
-        _is_self_init(root->c, self, self_node)
-    ) return 1;
-
-    if (
+        root->t &&
         TKN_is_variable(root->t) &&
         root->sinfo.v_id == self
     ) {
@@ -15,14 +18,15 @@ static int _is_self_init(ast_node_t* root, symbol_id_t self, ast_node_t** self_n
         return 1;
     }
 
-    return 0;
+    AST_visit_node(root, _is_self_init_child, self, self_node);
+    return *self_node != NULL;
 }
 
 static int _check(AST_VISITOR_ARGS) {
     AST_VISITOR_ARGS_USE;
-    ast_node_t *self = nd->c, *self_node = NULL;
+    ast_node_t *self = nd->var_decl_node.name, *self_node = NULL;
     if (!self) return 1;
-    if (_is_self_init(self->siblings.n, self->sinfo.v_id, &self_node) || self_node) {
+    if (_is_self_init(nd->var_decl_node.init, self->sinfo.v_id, &self_node) || self_node) {
         trace_t trace;
         TRACE_init_trace(&trace, TO_TRACE_CONF(ctx->config));
         trace_id_t trace_id = TRACE_create_root(

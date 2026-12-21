@@ -2,7 +2,7 @@
 
 static int _check(AST_VISITOR_ARGS) {
     AST_VISITOR_ARGS_USE;
-    ast_node_t* fname = nd->c;
+    ast_node_t* fname = nd->function_node.name;
     if (!fname) return 1;
 
     func_info_t fi;
@@ -17,7 +17,7 @@ static int _check(AST_VISITOR_ARGS) {
         return 1;
     }
 
-    return ASTVIS_HELPERS_check_return_statement(fi.name->body, nd->c, fi.rtype->t, ctx);
+    return ASTVIS_HELPERS_check_return_statement(fi.name->body, nd->function_node.body, fi.rtype->t, ctx);
 }
 
 static ast_visitor_t _visitor = {

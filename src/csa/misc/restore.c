@@ -59,18 +59,16 @@ static inline int _rst_digits(int v) {
        - `mx` - Current largest line.
    
    Returns 1 if succeeds */
+static int _rst_max_line(ast_node_t* nd, int* mx);
+
+static int _rst_max_child(ast_node_t* child, int* mx) {
+    return _rst_max_line(child, mx);
+}
+
 static int _rst_max_line(ast_node_t* nd, int* mx) {
-    for (ast_node_t* p = nd; p; p = p->siblings.n) {
-        if (p->t) {
-            int l = p->t->finfo.line;
-            if (l > *mx) *mx = l;
-        }
-
-        if (p->c) {
-            _rst_max_line(p->c, mx);
-        }
-    }
-
+    if (!nd) return 0;
+    if (nd->t && nd->t->finfo.line > *mx) *mx = nd->t->finfo.line;
+    AST_visit_node(nd, _rst_max_child, mx);
     return 1;
 }
 
@@ -362,7 +360,7 @@ static int _restore_inline_scope_lines(rst_ln_ctx_t* x, ast_node_t* nd, set_t* u
 
     int line = _rst_line(nd);
     _rst_ln_puts(x, line, "{\n");
-    for (ast_node_t* c = nd->c; c; c = c->siblings.n) {
+    foreach (ast_node_t* c, &nd->scope_node.body) {
         int cl = _rst_line(c);
         _rst_ln_indent(x, cl, indent + 1);
         if (_restore_code_lines(x, c, u, indent + 1) < 0) _rst_ln_puts(x, cl, ";\n");
@@ -370,6 +368,26 @@ static int _restore_inline_scope_lines(rst_ln_ctx_t* x, ast_node_t* nd, set_t* u
 
     _rst_ln_indent(x, line, indent);
     _rst_ln_puts(x, line, "}");
+    return 1;
+}
+
+static int _restore_list(rst_ln_ctx_t* x, list_t* items, set_t* u, int indent) {
+    int i = 0;
+    int count = list_size(items);
+    foreach (ast_node_t* item, items) {
+        _restore_code_lines(x, item, u, indent);
+        if (++i < count) _rst_ln_puts(x, _rst_line(item), ", ");
+    }
+
+    return 1;
+}
+
+static int _restore_initializer(rst_ln_ctx_t* x, ast_node_t* init, set_t* u, int indent, int line, int braces) {
+    if (!init) return 0;
+    if (braces) _rst_ln_puts(x, line, " = { ");
+    else        _rst_ln_puts(x, line, " = ");
+    _restore_list(x, &init->decl_value_node.values, u, indent);
+    if (braces) _rst_ln_puts(x, line, " }");
     return 1;
 }
 
@@ -388,45 +406,46 @@ static int _restore_code_lines(rst_ln_ctx_t* x, ast_node_t* nd, set_t* u, int in
         nd->t->t_type == VAR_ARGUMENTS_TOKEN
     ) {
         if (nd->t->t_type != ARRAY_TYPE_TOKEN) {
+            ast_node_t* name = nd->var_decl_node.name;
             _rst_ln_printf(
                 x, line, "%s%s%s%s%s",
                 nd->t->flags.glob ? "glob " : "",
                 nd->t->flags.ro ? "ro " : "",
                 RST_restore_type(nd->t),
-                nd->c ? " " : "",
-                nd->c ? nd->c->t->body->body : ""
+                name ? " " : "",
+                name && name->t ? name->t->body->body : ""
             );
 
-            if (nd->c && nd->c->siblings.n) {
-                _rst_ln_puts(x, line, " = ");
-                _restore_code_lines(x, nd->c->siblings.n, u, indent);
+            if (nd->var_decl_node.init) {
+                _restore_initializer(
+                    x, nd->var_decl_node.init, u, indent, line,
+                    list_size(&nd->var_decl_node.init->decl_value_node.values) != 1
+                );
             }
         }
         else {
+            ast_node_t* name   = nd->array_decl_node.name;
+            ast_node_t* length = nd->array_decl_node.length;
+            ast_node_t* type   = nd->array_decl_node.type;
             _rst_ln_printf(
                 x, line, "%s%sarr %s[%s, %s]",
                 nd->t->flags.glob ? "glob " : "",
                 nd->t->flags.ro ? "ro " : "",
-                nd->c->t->body->body,
-                nd->c->siblings.n->t->body->body,
-                nd->c->siblings.n->siblings.n->t->body->body
+                name && name->t ? name->t->body->body : "",
+                length && length->t ? length->t->body->body : "",
+                type && type->t ? type->t->body->body : ""
             );
 
-            if (nd->c->siblings.n->siblings.n->siblings.n) {
-                _rst_ln_puts(x, line, " = { ");
-                for (ast_node_t* arg = nd->c->siblings.n->siblings.n->siblings.n; arg; arg = arg->siblings.n) {
-                    _restore_code_lines(x, arg, u, indent);
-                    if (arg->siblings.n) _rst_ln_puts(x, line, ", ");
-                }
-                _rst_ln_puts(x, line, " }");
+            if (nd->array_decl_node.init) {
+                _restore_initializer(x, nd->array_decl_node.init, u, indent, line, 1);
             }
         }
     }
     else if (TKN_is_operand(nd->t)) {
-        if (nd->c) _restore_code_lines(x, nd->c, u, indent);
-        if (nd->c && nd->c->siblings.n) {
+        if (nd->binary_node.left) _restore_code_lines(x, nd->binary_node.left, u, indent);
+        if (nd->binary_node.right) {
             _rst_ln_printf(x, line, " %s ", nd->t->body->body);
-            _restore_code_lines(x, nd->c->siblings.n, u, indent);
+            _restore_code_lines(x, nd->binary_node.right, u, indent);
         }
     }
     else if (
@@ -453,161 +472,127 @@ static int _restore_code_lines(rst_ln_ctx_t* x, ast_node_t* nd, set_t* u, int in
         _rst_ln_puts_escaped(x, line, nd->t->body->body);
         _rst_ln_puts(x, line, "'");
     }
-    
-    switch (nd->t->t_type) {
-        case CALL_ADDR_TOKEN: {
-            if (!nd->c) break;
 
+    switch (nd->t->t_type) {
+        case CALL_ADDR_TOKEN:
+        case FUNC_NAME_TOKEN: {
+            if (!list_size(&nd->func_name_node.generics)) break;
             _rst_ln_puts(x, line, "<");
-            for (ast_node_t* type = nd->c; type; type = type->siblings.n) {
-                _rst_ln_puts(x, line, RST_restore_type(type->t));
-                if (type->siblings.n) _rst_ln_puts(x, line, ", ");
-            }
+            _restore_list(x, &nd->func_name_node.generics, u, indent);
             _rst_ln_puts(x, line, ">");
             break;
         }
         case CALLING_TOKEN: {
-            if (!nd->c) break;
+            ast_node_t* callee = nd->call_node.callee;
+            if (!callee) break;
 
             int simple_callee = (
-                TKN_is_variable(nd->c->t) ||
-                nd->c->t->t_type == CUSTOM_VARIABLE_TOKEN  ||
-                nd->c->t->t_type == GENERIC_VARIABLE_TOKEN ||
-                nd->c->t->t_type == ADDR_CALL_TOKEN        ||
-                nd->c->t->t_type == FUNC_NAME_TOKEN        ||
-                nd->c->t->t_type == CALL_ADDR_TOKEN
+                TKN_is_variable(callee->t) ||
+                callee->t->t_type == CUSTOM_VARIABLE_TOKEN  ||
+                callee->t->t_type == GENERIC_VARIABLE_TOKEN ||
+                callee->t->t_type == ADDR_CALL_TOKEN        ||
+                callee->t->t_type == FUNC_NAME_TOKEN        ||
+                callee->t->t_type == CALL_ADDR_TOKEN
             );
             if (!simple_callee) _rst_ln_puts(x, line, "(");
-            _restore_code_lines(x, nd->c, u, indent);
+            _restore_code_lines(x, callee, u, indent);
             if (!simple_callee) _rst_ln_puts(x, line, ")");
 
             _rst_ln_puts(x, line, "(");
-            ast_node_t* args = nd->c->siblings.n ? nd->c->siblings.n->c : NULL;
-            for (ast_node_t* arg = args; arg; arg = arg->siblings.n) {
-                _restore_code_lines(x, arg, u, indent);
-                if (arg->siblings.n) _rst_ln_puts(x, line, ", ");
-            }
+            ast_node_t* args = nd->call_node.args;
+            if (args) _restore_list(x, &args->call_args_node.args, u, indent);
             _rst_ln_puts(x, line, ")");
             break;
         }
         case SIZEOF_TOKEN: {
             _rst_ln_puts(x, line, SIZEOF_COMMAND "(");
-            _restore_code_lines(x, nd->c, u, indent);
+            _restore_code_lines(x, nd->sizeof_node.operand, u, indent);
             _rst_ln_puts(x, line, ")");
             break;
         }
         case LAMBDA_FUNCTION_TOKEN: {
-            ast_node_t* args = nd->c;
-            ast_node_t* p = args ? args->c : NULL;
-
+            ast_node_t* args = nd->lambda_node.args;
             _rst_ln_puts(x, line, "(");
-            for (; p && p->t && p->t->t_type != SCOPE_TOKEN; p = p->siblings.n) {
-                _restore_code_lines(x, p, u, indent);
-                if (p->siblings.n && p->siblings.n->t && p->siblings.n->t->t_type != SCOPE_TOKEN) {
-                    _rst_ln_puts(x, line, ", ");
-                }
-            }
-
+            if (args) _restore_list(x, &args->scope_node.body, u, indent);
             _rst_ln_puts(x, line, ") " LAMBDA_COMMAND " ");
-            _restore_inline_scope_lines(x, p, u, indent);
+            _restore_inline_scope_lines(x, nd->lambda_node.body, u, indent);
             break;
         }
         case MEMBER_ACCESS_TOKEN: {
-            _restore_code_lines(x, nd->c, u, indent);
+            _restore_code_lines(x, nd->member_access_node.owner, u, indent);
             _rst_ln_puts(x, line, ".");
-            _restore_code_lines(x, nd->c ? nd->c->siblings.n : NULL, u, indent);
+            _restore_code_lines(x, nd->member_access_node.member, u, indent);
             break;
         }
         case CONTAINER_TOKEN: {
-            ast_node_t* name = nd->c;
-            ast_node_t* body = name ? name->siblings.n : NULL;
+            ast_node_t* name = nd->container_node.name;
             _rst_ln_printf(x, line, "%s %s\n", CONTAINER_COMMAND, name && name->t ? name->t->body->body : "");
-            _restore_body_lines(x, body, u, indent);
+            _restore_body_lines(x, nd->container_node.body, u, indent);
             complex = 1;
             break;
         }
         case INDEXATION_TOKEN: {
-            _restore_code_lines(x, nd->c, u, indent);
+            _restore_code_lines(x, nd->indexation_node.target, u, indent);
             _rst_ln_puts(x, line, "[");
-            _restore_code_lines(x, nd->c->siblings.n, u, indent);
+            _restore_code_lines(x, nd->indexation_node.index, u, indent);
             _rst_ln_puts(x, line, "]");
             break;
         }
         case START_TOKEN: {
             _rst_ln_puts(x, line, START_COMMAND " (");
-            ast_node_t* p = nd->c;
-            for (; p && p->t && p->t->t_type != SCOPE_TOKEN; p = p->siblings.n) {
-                _restore_code_lines(x, p, u, indent);
-                if (p->siblings.n && p->siblings.n->t && p->siblings.n->t->t_type != SCOPE_TOKEN) _rst_ln_puts(x, line, ", ");
-            }
-
+            _restore_list(x, &nd->start_node.args, u, indent);
             _rst_ln_puts(x, line, ")\n");
-            _restore_body_lines(x, p, u, indent);
-
+            _restore_body_lines(x, nd->start_node.body, u, indent);
             complex = 1;
             break;
         }
-        case FUNC_PROT_TOKEN: {
-            _rst_ln_printf(
-                x, line, "%s%s %s(",
-                nd->t->flags.glob ? GLOB_COMMAND " " : "",
-                FUNCTION_COMMAND,
-                nd->c->t->body->body
-            );
-
-            ast_node_t* p = nd->c->siblings.n ? nd->c->siblings.n->c : NULL;
-            for (; p && p->t && p->t->t_type != SCOPE_TOKEN; p = p->siblings.n) {
-                _restore_code_lines(x, p, u, indent);
-                if (p->siblings.n && p->siblings.n->t && p->siblings.n->t->t_type != SCOPE_TOKEN) _rst_ln_puts(x, line, ", ");
-            }
-
-            _rst_ln_puts(x, line, ")");
-            if (nd->c->c) _rst_ln_printf(x, line, " -> %s", RST_restore_type(nd->c->c->t));
-            break;
-        }
+        case FUNC_PROT_TOKEN:
         case FUNC_TOKEN: {
+            ast_node_t* name = nd->function_node.name;
+            ast_node_t* args = nd->function_node.args;
             _rst_ln_printf(
                 x, line, "%s%s %s(",
                 nd->t->flags.glob ? GLOB_COMMAND " " : "",
                 FUNCTION_COMMAND,
-                nd->c->t->body->body
+                name && name->t ? name->t->body->body : ""
             );
 
-            ast_node_t* p = nd->c->siblings.n ? nd->c->siblings.n->c : NULL;
-            for (; p && p->t && p->t->t_type != SCOPE_TOKEN; p = p->siblings.n) {
-                _restore_code_lines(x, p, u, indent);
-                if (p->siblings.n && p->siblings.n->t && p->siblings.n->t->t_type != SCOPE_TOKEN) _rst_ln_puts(x, line, ", ");
+            if (args) _restore_list(x, &args->scope_node.body, u, indent);
+            _rst_ln_puts(x, line, ")");
+            if (nd->t->t_type == FUNC_PROT_TOKEN) {
+                ast_node_t* rtype = nd->function_node.ret_type;
+                if (rtype && rtype->t) _rst_ln_printf(x, line, " -> %s", RST_restore_type(rtype->t));
+                break;
             }
 
-            _rst_ln_puts(x, line, ") ");
-            if (nd->c->c) _rst_ln_printf(x, line, "-> %s ", RST_restore_type(nd->c->c->t));
+            ast_node_t* rtype = nd->function_node.ret_type;
+            if (rtype && rtype->t) _rst_ln_printf(x, line, " -> %s ", RST_restore_type(rtype->t));
             _rst_ln_puts(x, line, "\n");
-
-            _restore_body_lines(x, p, u, indent);
-
+            _restore_body_lines(x, nd->function_node.body, u, indent);
             complex = 1;
             break;
         }
         case ASM_TOKEN: {
+            ast_node_t* args = nd->asm_node.args;
+            ast_node_t* body = nd->asm_node.body;
             _rst_ln_puts(x, line, ASM_COMMAND "(");
-            ast_node_t *args = nd->c, *body = args ? args->siblings.n : NULL;
-            for (ast_node_t* arg = args ? args->c : NULL; arg; arg = arg->siblings.n) {
-                _restore_code_lines(x, arg, u, indent);
-                if (arg->siblings.n) _rst_ln_puts(x, line, ", ");
-            }
-
+            if (args) _restore_list(x, &args->call_args_node.args, u, indent);
             _rst_ln_puts(x, line, ")\n");
 
             int body_line = _rst_line(body);
             _rst_ln_indent(x, body_line, indent);
             _rst_ln_puts(x, body_line, "{\n");
-            for (ast_node_t* stmt = body ? body->c : NULL; stmt; stmt = stmt->siblings.n) {
-                int stmt_line = _rst_line(stmt);
-                _rst_ln_indent(x, stmt_line, indent + 1);
-                _restore_code_lines(x, stmt, u, indent + 1);
-                _rst_ln_puts(x, stmt_line, stmt->siblings.n ? ",\n" : "\n");
+            if (body) {
+                int i = 0;
+                int count = list_size(&body->scope_node.body);
+                foreach (ast_node_t* stmt, &body->scope_node.body) {
+                    int stmt_line = _rst_line(stmt);
+                    _rst_ln_indent(x, stmt_line, indent + 1);
+                    _restore_code_lines(x, stmt, u, indent + 1);
+                    _rst_ln_puts(x, stmt_line, ++i < count ? ",\n" : "\n");
+                }
             }
-            
+
             _rst_ln_indent(x, body_line, indent);
             _rst_ln_puts(x, body_line, "}\n");
             complex = 1;
@@ -615,67 +600,82 @@ static int _restore_code_lines(rst_ln_ctx_t* x, ast_node_t* nd, set_t* u, int in
         }
         case SYSCALL_TOKEN: {
             _rst_ln_puts(x, line, SYSCALL_COMMAND "(");
-            for (ast_node_t* p = nd->c; p; p = p->siblings.n) {
-                _restore_code_lines(x, p, u, indent);
-                if (p->siblings.n) _rst_ln_puts(x, line, ", ");
-            }
-
+            _restore_list(x, &nd->syscall_node.args, u, indent);
             _rst_ln_puts(x, line, ")");
             break;
         }
-        case EXTERN_TOKEN:     _simple_restore_lines(x, nd->c, u, indent, EXTERN_COMMAND " ");      break;
-        case REF_TYPE_TOKEN:   _simple_restore_lines(x, nd->c, u, indent, REF_COMMAND " ");         break;
-        case DREF_TYPE_TOKEN:  _simple_restore_lines(x, nd->c, u, indent, DREF_COMMAND " ");        break;
-        case NOT_TOKEN:        _simple_restore_lines(x, nd->c, u, indent, NOT_COMMAND " ");         break;
-        case NEGATIVE_TOKEN:   _simple_restore_lines(x, nd->c, u, indent, NEGATIVE_COMMAND " ");    break;
+        case INITIALIZER_TOKEN: {
+            _restore_list(x, &nd->decl_value_node.values, u, indent);
+            break;
+        }
+        case EXTERN_TOKEN:     _simple_restore_lines(x, nd->extern_node.decl, u, indent, EXTERN_COMMAND " "); break;
+        case REF_TYPE_TOKEN:   _simple_restore_lines(x, nd->unary_node.operand, u, indent, REF_COMMAND " ");   break;
+        case DREF_TYPE_TOKEN:  _simple_restore_lines(x, nd->unary_node.operand, u, indent, DREF_COMMAND " ");  break;
+        case NOT_TOKEN:        _simple_restore_lines(x, nd->unary_node.operand, u, indent, NOT_COMMAND " ");   break;
+        case NEGATIVE_TOKEN:   _simple_restore_lines(x, nd->unary_node.operand, u, indent, NEGATIVE_COMMAND " "); break;
         case LOOP_TOKEN: {
             _rst_ln_puts(x, line, LOOP_COMMAND "\n");
-            _restore_body_lines(x, nd->c, u, indent);
+            _restore_body_lines(x, nd->loop_node.body, u, indent);
             complex = 1;
             break;
         }
-        case EXIT_TOKEN:       _simple_restore_lines(x, nd->c, u, indent, EXIT_COMMAND " ");        break;
-        case RETURN_TOKEN:     _simple_restore_lines(x, nd->c, u, indent, RETURN_COMMAND " ");      break;
-        case BREAK_TOKEN:      _simple_restore_lines(x, NULL, u, indent, BREAK_COMMAND " ");        break;
-        case BREAKPOINT_TOKEN: _simple_restore_lines(x, nd->c, u, indent, BREAKPOINT_COMMAND " ");  break;
+        case EXIT_TOKEN:       _simple_restore_lines(x, nd->return_node.value, u, indent, EXIT_COMMAND " ");    break;
+        case RETURN_TOKEN:     _simple_restore_lines(x, nd->return_node.value, u, indent, RETURN_COMMAND " ");  break;
+        case BREAK_TOKEN:      _simple_restore_lines(x, NULL, u, indent, BREAK_COMMAND " ");                   break;
+        case BREAKPOINT_TOKEN: _simple_restore_lines(x, nd->breakpoint_node.message, u, indent, BREAKPOINT_COMMAND " "); break;
         case CONVERT_TOKEN: {
-            if (nd->c && nd->c->siblings.n) _restore_code_lines(x, nd->c->siblings.n, u, indent);
-            _rst_ln_printf(x, line, " %s %s", CONVERT_COMMAND, nd->c ? RST_restore_type(nd->c->t) : "");
+            if (nd->conv_node.value) _restore_code_lines(x, nd->conv_node.value, u, indent);
+            ast_node_t* type = nd->conv_node.type;
+            _rst_ln_printf(x, line, " %s %s", CONVERT_COMMAND, type && type->t ? RST_restore_type(type->t) : "");
             break;
         }
         case CASE_TOKEN:
         case DEFAULT_TOKEN:
-        case SWITCH_TOKEN:
         case WHILE_TOKEN: {
             if (nd->t->t_type == DEFAULT_TOKEN) {
                 _rst_ln_puts(x, line, DEFAULT_COMMAND "\n");
             }
             else {
                 switch (nd->t->t_type) {
-                    case WHILE_TOKEN:  _rst_ln_puts(x, line, WHILE_COMAND " ");   break;
-                    case SWITCH_TOKEN: _rst_ln_puts(x, line, SWITCH_COMMAND " "); break;
-                    default:           _rst_ln_puts(x, line, CASE_COMMAND " ");   break;
+                    case WHILE_TOKEN: _rst_ln_puts(x, line, WHILE_COMAND " ");   break;
+                    case CASE_TOKEN:  _rst_ln_puts(x, line, CASE_COMMAND " ");   break;
+                    default:          break;
                 }
 
-                if (nd->c) _restore_code_lines(x, nd->c, u, indent);
+                ast_node_t* cond = nd->t->t_type == WHILE_TOKEN ? nd->while_node.cond : nd->case_node.value;
+                if (cond) _restore_code_lines(x, cond, u, indent);
                 _rst_ln_puts(x, line, ";\n");
             }
 
-            ast_node_t* body = nd->c ? nd->c->siblings.n : NULL;
-            if (nd->t->t_type == DEFAULT_TOKEN) body = nd->c;
+            ast_node_t* body = nd->t->t_type == WHILE_TOKEN ? nd->while_node.body : nd->case_node.body;
             _restore_body_lines(x, body, u, indent);
+            complex = 1;
+            break;
+        }
+        case SWITCH_TOKEN: {
+            _rst_ln_puts(x, line, SWITCH_COMMAND " ");
+            if (nd->switch_node.cond) _restore_code_lines(x, nd->switch_node.cond, u, indent);
+            _rst_ln_puts(x, line, ";\n");
+            _rst_ln_indent(x, line, indent);
+            _rst_ln_puts(x, line, "{\n");
+            foreach (ast_node_t* ccase, &nd->switch_node.cases) {
+                int cl = _rst_line(ccase);
+                _rst_ln_indent(x, cl, indent + 1);
+                if (_restore_code_lines(x, ccase, u, indent + 1) < 0) _rst_ln_puts(x, cl, ";\n");
+            }
 
+            _rst_ln_indent(x, line, indent);
+            _rst_ln_puts(x, line, "}\n");
             complex = 1;
             break;
         }
         case IF_TOKEN: {
             _rst_ln_puts(x, line, IF_COMMAND " ");
-            if (nd->c) _restore_code_lines(x, nd->c, u, indent);
+            if (nd->if_node.cond) _restore_code_lines(x, nd->if_node.cond, u, indent);
             _rst_ln_puts(x, line, ";\n");
 
-            ast_node_t* tbranch = (nd->c ? nd->c->siblings.n : NULL);
-            ast_node_t* fbranch = (tbranch ? tbranch->siblings.n : NULL);
-
+            ast_node_t* tbranch = nd->if_node.then_branch;
+            ast_node_t* fbranch = nd->if_node.else_branch;
             _restore_body_lines(x, tbranch, u, indent);
 
             if (fbranch) {
@@ -691,7 +691,7 @@ static int _restore_code_lines(rst_ln_ctx_t* x, ast_node_t* nd, set_t* u, int in
         }
         case SCOPE_TOKEN: {
             _rst_ln_puts(x, line, "{\n");
-            for (ast_node_t* c = nd->c; c; c = c->siblings.n) {
+            foreach (ast_node_t* c, &nd->scope_node.body) {
                 int cl = _rst_line(c);
                 _rst_ln_indent(x, cl, indent + 1);
                 if (_restore_code_lines(x, c, u, indent + 1) < 0) _rst_ln_puts(x, cl, ";\n");

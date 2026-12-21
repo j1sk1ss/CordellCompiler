@@ -24,11 +24,17 @@ static int _check(AST_VISITOR_ARGS) {
     }
     if (!fi.args) return 1;
 
-    ast_node_t* provided_arg = ASTVIS_HELPERS_call_args(nd);
-    ast_node_t* expected_arg = fi.args->c;
-    for (
-        ; provided_arg && expected_arg && expected_arg->t && expected_arg->t->t_type != SCOPE_TOKEN; 
-        provided_arg = provided_arg->siblings.n, expected_arg = expected_arg->siblings.n
+    list_t* provided_args = ASTVIS_HELPERS_call_args(nd);
+    list_t* expected_args = &fi.args->scope_node.body;
+    if (!provided_args) return 1;
+
+    list_iter_t pit, eit;
+    list_iter_hinit(provided_args, &pit);
+    list_iter_hinit(expected_args, &eit);
+    ast_node_t *provided_arg = NULL, *expected_arg = NULL;
+    while (
+        list_iter_next(&pit, (void**)&provided_arg) &&
+        list_iter_next(&eit, (void**)&expected_arg)
     ) {
         if (!ASTVIS_HELPERS_check_assign_types("Illegal argument", expected_arg, provided_arg, ctx)) {
             REBUILD_CODE_1TRG(nd, provided_arg);

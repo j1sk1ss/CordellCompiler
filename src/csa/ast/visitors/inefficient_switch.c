@@ -2,12 +2,7 @@
 
 static int _check(AST_VISITOR_ARGS) {
     AST_VISITOR_ARGS_USE;
-    int case_count = 0;
-    for (
-        ast_node_t* ccase = nd->c->siblings.n->c; 
-        ccase; 
-        ccase = ccase->siblings.n
-    ) case_count++;
+    int case_count = list_size(&nd->switch_node.cases);
     
     int straight = 0, binary = 0, jtable = 0;
     foreach (annotation_t* annot, &nd->annots) {

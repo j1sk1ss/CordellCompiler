@@ -4,7 +4,7 @@ static int _check(AST_VISITOR_ARGS) {
     AST_VISITOR_ARGS_USE;
     if (nd->t->t_type != CALLING_TOKEN) return 1;
 
-    ast_node_t* callee = nd->c;
+    ast_node_t* callee = nd->call_node.callee;
     if (!callee || !callee->t || callee->t->t_type != UNKNOWN_STRING_TOKEN) return 1;
     if (!callee->t->body) return 1;
 

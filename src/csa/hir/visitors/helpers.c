@@ -203,7 +203,8 @@ int HIRVIS_HELPERS_find_formal_argument_index(cfg_func_t* function, hir_subject_
 
 symbol_id_t HIRVIS_HELPERS_formal_argument_variable_id(ast_node_t* arg) {
     if (!arg) return NO_SYMBOL_ID;
-    if (arg->c && arg->c->sinfo.v_id != NO_SYMBOL_ID) return arg->c->sinfo.v_id;
+    ast_node_t* name = arg->var_decl_node.name;
+    if (name && name->sinfo.v_id != NO_SYMBOL_ID) return name->sinfo.v_id;
     return arg->sinfo.v_id;
 }
 

@@ -5,7 +5,7 @@ static int _check(AST_VISITOR_ARGS) {
 
     long f_id = 0;
     if (nd->t->t_type == START_TOKEN) f_id = nd->sinfo.v_id;
-    else f_id = nd->c->sinfo.v_id;
+    else if (nd->function_node.name)  f_id = nd->function_node.name->sinfo.v_id;
 
     func_info_t fi;
     if (
@@ -14,7 +14,8 @@ static int _check(AST_VISITOR_ARGS) {
     ) return 1;
 
     int f = 0, t = 0;
-    ASTVIS_HELPERS_search_term_node(nd->c, &f, &t);
+    ast_node_t* body = nd->t->t_type == START_TOKEN ? nd->start_node.body : nd->function_node.body;
+    ASTVIS_HELPERS_search_term_node(body, &f, &t);
     if (f && t == 2) {
         ASTVIS_INFO(
             ctx, &nd->t->finfo,

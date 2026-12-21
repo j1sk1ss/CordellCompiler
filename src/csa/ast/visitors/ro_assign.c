@@ -2,9 +2,9 @@
 
 static int _check(AST_VISITOR_ARGS) {
     AST_VISITOR_ARGS_USE;
-    ast_node_t* larg = nd->c;
+    ast_node_t* larg = nd->binary_node.left;
     if (!larg) return 1;
-    ast_node_t* rarg = larg->siblings.n;
+    ast_node_t* rarg = nd->binary_node.right;
     if (!rarg) return 1;
 
     if (larg->t->flags.ro) {

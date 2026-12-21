@@ -165,6 +165,13 @@ static int _dispatch_node(ast_node_t* nd, ast_walker_t* ctx) {
     return 1;
 }
 
+static int _walk_node(ast_node_t* nd, ast_walker_t* ctx);
+
+static int _walk_child(ast_node_t* child, ast_node_t* parent, ast_walker_t* ctx) {
+    child->p = parent;
+    return _walk_node(child, ctx) != -1;
+}
+
 /* Perform a walk thru the AST. This is a DFS approach, that allows us
    to use a analytic symtables for the complex static analysis.
    Params:
@@ -177,12 +184,10 @@ static int _walk_node(ast_node_t* nd, ast_walker_t* ctx) {
 
     /* Parent flags setup */
     _update_flags(nd, &ctx->flags, 1);
-    if (_walk_node(nd->c, ctx) == -1) return 0;
+    if (!AST_visit_node(nd, _walk_child, nd, ctx)) return 0;
 
     /* Parent flags update */
     _update_flags(nd, &ctx->flags, -1);
-    if (_walk_node(nd->siblings.n, ctx) == -1) return 0;
-
     return _dispatch_node(nd, ctx);
 }
 

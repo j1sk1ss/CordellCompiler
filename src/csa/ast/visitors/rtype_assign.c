@@ -3,13 +3,21 @@
 static int _check(AST_VISITOR_ARGS) {
     AST_VISITOR_ARGS_USE;
     
-    ast_node_t* larg = nd->c;
-    if (!larg) return 1;
-    ast_node_t* rarg = larg->siblings.n;
-    if (!rarg || rarg->t->t_type != CALLING_TOKEN) return 1;
+    ast_node_t *larg = NULL, *rarg = NULL;
+    if (TKN_is_operand(nd->t)) {
+        larg = nd->binary_node.left;
+        rarg = nd->binary_node.right;
+    }
+    else {
+        larg = nd->var_decl_node.name;
+        rarg = nd->var_decl_node.init;
+    }
+
+    if (!larg || !rarg || !rarg->t || rarg->t->t_type != CALLING_TOKEN) return 1;
 
     func_info_t fi;
-    if (!rarg->c || !FNTB_get_info_id(rarg->c->sinfo.v_id, &fi, &ctx->smt->f)) return 1;
+    ast_node_t* callee = rarg->call_node.callee;
+    if (!callee || !FNTB_get_info_id(callee->sinfo.v_id, &fi, &ctx->smt->f)) return 1;
     if (!fi.rtype) return 1;
 
     int ptr = 0;
