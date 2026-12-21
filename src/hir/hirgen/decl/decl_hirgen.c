@@ -12,7 +12,7 @@ static int _str_declaration(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) 
     ast_node_t* name  = node->array_decl_node.name;
     ast_node_t* size  = node->array_decl_node.length;
     ast_node_t* value = node->array_decl_node.init;
-    ast_node_t* string = value->decl_value_node.values;
+    ast_node_t* string = list_get_head(&value->decl_value_node.values);
     HIR_BLOCK2(ctx, HIR_STRDECL, HIR_SUBJ_ASTVAR(name), HIR_SUBJ_STRING(string));
 
     long size_cap    = size->t->body->to_llong(size->t->body);
@@ -44,10 +44,9 @@ Params:
 Returns a HIR subject list with local initializer elements. */
 static hir_subject_t* _generate_init_args(variable_info_t* vi, ast_node_t* elems, hir_ctx_t* ctx, sym_table_t* smt, int static_init, hir_subject_t* init_elems) {
     if (!elems) return init_elems;
-    for (ast_node_t* ast_el = elems->decl_value_node.values; ast_el; ast_el = ast_el->siblings.n) {
+    foreach (ast_node_t* ast_el, &elems->decl_value_node.values) {
         if (
-            static_init                                      &&
-            ast_el->t->t_type == REF_TYPE_TOKEN              &&
+            static_init && ast_el->t->t_type == REF_TYPE_TOKEN &&
             ast_el->unary_node.operand && ast_el->unary_node.operand->t &&
             ast_el->unary_node.operand->t->t_type == STRING_VALUE_TOKEN
         ) {
@@ -91,10 +90,10 @@ static int _arr_declaration(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) 
     ast_node_t* size  = node->array_decl_node.length;
     ast_node_t* type  = node->array_decl_node.type;
     ast_node_t* elems = node->array_decl_node.init;
+    ast_node_t* first = elems ? list_get_head(&elems->decl_value_node.values) : NULL;
 
     if (
-        elems && elems->decl_value_node.values &&
-        elems->decl_value_node.values->t->t_type == STRING_VALUE_TOKEN &&
+        first && first->t->t_type == STRING_VALUE_TOKEN &&
         type->t->t_type == I8_TYPE_TOKEN          &&
         !type->t->flags.ptr
     ) return _str_declaration(node, ctx, smt);
@@ -171,6 +170,7 @@ int HIR_generate_declaration_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t
     HIR_SET_CURRENT_POS(ctx, node);
     ast_node_t* name = node->t->t_type == ARRAY_TYPE_TOKEN ? node->array_decl_node.name : node->var_decl_node.name;
     ast_node_t* init = node->t->t_type == ARRAY_TYPE_TOKEN ? node->array_decl_node.init : node->var_decl_node.init;
+    ast_node_t* init_val = init ? list_get_head(&init->decl_value_node.values) : NULL;
     if (!TKN_is_one_slot(name->t)) {
         return _starr_declaration(node, ctx, smt);
     }
@@ -181,10 +181,10 @@ int HIR_generate_declaration_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t
         variable_info_t vi;
         if (
             VRTB_get_info_id(name->sinfo.v_id, &vi, &smt->v) && 
-            vi.vfs.glob && init
+            vi.vfs.glob && init_val
         ) VRTB_update_definition(
             vi.v_id,
-            init->decl_value_node.values->t->body->to_llong(init->decl_value_node.values->t->body),
+            init_val->t->body->to_llong(init_val->t->body),
             NO_SYMBOL_ID, &smt->v, 0
         );
         return 1;
@@ -219,8 +219,8 @@ int HIR_generate_declaration_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t
         return 1;
     });
 
-    if (!init) return 1;
-    hir_subject_t* src = HIR_generate_elem(init->decl_value_node.values, ctx, smt);
+    if (!init_val) return 1;
+    hir_subject_t* src = HIR_generate_elem(init_val, ctx, smt);
     if (!src) {
         HIRGEN_ERROR(ctx, "Assign: The right part generation error!");
         return 0;

@@ -49,7 +49,7 @@ hir_subject_t* HIR_generate_ref(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* s
     HIR_SET_CURRENT_POS(ctx, node);
     ast_node_t* operand = node->unary_node.operand;
     if (
-        operand && operand->t && 
+        operand && operand->t &&
         operand->t->t_type == MEMBER_ACCESS_TOKEN
     ) {
         type_info_t ti = { 0 };

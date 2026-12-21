@@ -91,14 +91,15 @@ int HIR_FUNC_perform_tre(cfg_ctx_t* cctx, sym_table_t* smt) {
                 goto lbX;
                 }
                 ``` */
-            ast_node_t* ast_arg = fi.args->c;
+            list_iter_t arg_it;
+            list_iter_hinit(&fi.args->scope_node.body, &arg_it);
             foreach (hir_subject_t* arg, &exit->targ->storage.list.h) {
-                if (!ast_arg) break;
-                hir_block_t* argload = HIR_create_block(HIR_STORE, HIR_SUBJ_ASTVAR(ast_arg->c), arg, NULL);
+                ast_node_t* ast_arg = NULL;
+                if (!list_iter_next(&arg_it, (void**)&ast_arg) || !ast_arg) break;
+                hir_block_t* argload = HIR_create_block(HIR_STORE, HIR_SUBJ_ASTVAR(ast_arg->var_decl_node.name), arg, NULL);
                 if (!argload) continue;
 
                 HIR_insert_block_before(argload, jmp);
-                ast_arg = ast_arg->siblings.n;
             }
 
             exit->unused = 1;
