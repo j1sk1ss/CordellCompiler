@@ -70,7 +70,7 @@ static int _determine_string_style(char* s) {
 
 static int _check(AST_VISITOR_ARGS) {
     AST_VISITOR_ARGS_USE;
-    ast_node_t* fname = nd->c;
+    ast_node_t* fname = nd->function_node.name;
     if (!fname) return 1;
 
     func_info_t fi;

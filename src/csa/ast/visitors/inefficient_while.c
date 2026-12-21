@@ -2,7 +2,7 @@
 
 static int _check(AST_VISITOR_ARGS) {
     AST_VISITOR_ARGS_USE;
-    ast_node_t* cond = nd->c;
+    ast_node_t* cond = nd->while_node.cond;
     if (!cond || !TKN_is_unknown_numeric(cond->t->t_type)) return 0;
     if (cond->t->body->to_llong(cond->t->body)) {
         ASTVIS_INFO(

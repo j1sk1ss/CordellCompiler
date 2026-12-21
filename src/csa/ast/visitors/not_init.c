@@ -5,7 +5,7 @@ static int _check(AST_VISITOR_ARGS) {
     if (nd->t->t_type == ARRAY_TYPE_TOKEN) return 1;
     if (ASTVIS_HELPERS_has_parent_token(nd, CONTAINER_TOKEN)) return 1;
 
-    ast_node_t* larg = nd->c;
+    ast_node_t* larg = nd->var_decl_node.name;
     if (!larg) return 1;
     if (nd->t->t_type == CUSTOM_TYPE_TOKEN) return 1;
     if (
@@ -35,7 +35,7 @@ static int _check(AST_VISITOR_ARGS) {
         vi.vmi.reg != NO_SYMBOL_ID
     ) return 1;
 
-    ast_node_t* rarg = larg->siblings.n;
+    ast_node_t* rarg = nd->var_decl_node.init;
     if (!rarg) {
         ASTVIS_WARNING(
             ctx, &larg->t->finfo,

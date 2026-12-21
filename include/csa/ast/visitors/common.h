@@ -62,7 +62,7 @@
 char* ASTVIS_HELPERS_fmt_tkn_op(token_type_t t);
 char* ASTVIS_HELPERS_fmt_type_size(type_size_t s);
 token_t* ASTVIS_HELPERS_get_base_type_token(ast_node_t* nd, int* ptr);
-ast_node_t* ASTVIS_HELPERS_call_args(ast_node_t* nd);
+list_t* ASTVIS_HELPERS_call_args(ast_node_t* nd);
 ast_node_t* ASTVIS_HELPERS_call_callee(ast_node_t* nd);
 int ASTVIS_HELPERS_has_parent_token(ast_node_t* nd, token_type_t t);
 type_size_t ASTVIS_HELPERS_get_token_bitness(token_t* tkn);

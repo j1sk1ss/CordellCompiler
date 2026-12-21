@@ -61,26 +61,29 @@ token_t* ASTVIS_HELPERS_get_base_type_token(ast_node_t* nd, int* ptr) {
                              __attribute__((fallthrough));
         case NOT_TOKEN:
         case NEGATIVE_TOKEN:
-        case DREF_TYPE_TOKEN:
-        case CONVERT_TOKEN:  return nd->c->t;
+        case DREF_TYPE_TOKEN: {
+            ast_node_t* operand = nd->unary_node.operand;
+            return operand && operand->t ? operand->t : nd->t;
+        }
+        case CONVERT_TOKEN: {
+            ast_node_t* type = nd->conv_node.type;
+            return type && type->t ? type->t : nd->t;
+        }
         default: break;
     }
-    
+
     return nd->t;
 }
 
-ast_node_t* ASTVIS_HELPERS_call_args(ast_node_t* nd) {
-    if (!nd || !nd->c) return NULL;
-    if (nd->t && nd->t->t_type == CALLING_TOKEN) {
-        return nd->c->siblings.n ? nd->c->siblings.n->c : NULL;
-    }
-
-    return nd->c->c;
+list_t* ASTVIS_HELPERS_call_args(ast_node_t* nd) {
+    if (!nd || !nd->t || nd->t->t_type != CALLING_TOKEN) return NULL;
+    ast_node_t* args = nd->call_node.args;
+    return args ? &args->call_args_node.args : NULL;
 }
 
 ast_node_t* ASTVIS_HELPERS_call_callee(ast_node_t* nd) {
     if (!nd) return NULL;
-    return nd->t && nd->t->t_type == CALLING_TOKEN ? nd->c : nd;
+    return nd->t && nd->t->t_type == CALLING_TOKEN ? nd->call_node.callee : nd;
 }
 
 int ASTVIS_HELPERS_has_parent_token(ast_node_t* nd, token_type_t t) {
@@ -128,10 +131,11 @@ token_t* ASTVIS_HELPERS_get_token_from_type_id(symbol_id_t t_id, typetab_ctx_t* 
 token_t* ASTVIS_HELPERS_get_token_from_ast(ast_node_t* n, int* ptr, sym_table_t* smt) {
     if (!n || !n->t) return NULL;
     if (n->t->t_type == CALLING_TOKEN) {
+        ast_node_t* callee = n->call_node.callee;
         func_info_t fi;
         if (
-            n->c                                             &&
-            FNTB_get_info_id(n->c->sinfo.v_id, &fi, &smt->f) &&
+            callee &&
+            FNTB_get_info_id(callee->sinfo.v_id, &fi, &smt->f) &&
             fi.rtype
         ) return fi.rtype->t;
 
@@ -148,8 +152,8 @@ token_t* ASTVIS_HELPERS_get_token_from_ast(ast_node_t* n, int* ptr, sym_table_t*
 
     if (TKN_is_operand(n->t)) {
         int lptr = 0, rptr = 0;
-        token_t* l = ASTVIS_HELPERS_get_token_from_ast(n->c, &lptr, smt);
-        token_t* r = ASTVIS_HELPERS_get_token_from_ast(n->c->siblings.n, &rptr, smt);
+        token_t* l = ASTVIS_HELPERS_get_token_from_ast(n->binary_node.left, &lptr, smt);
+        token_t* r = ASTVIS_HELPERS_get_token_from_ast(n->binary_node.right, &rptr, smt);
 
         if (!l && !r) return NULL;
         else if (!l) return r;
@@ -198,75 +202,76 @@ int ASTVIS_HELPERS_check_assign_types(char* msg, ast_node_t* l, ast_node_t* r, a
     return 1;
 }
 
-int ASTVIS_HELPERS_search_term_node(ast_node_t* nd, int* found, int* type) {
-    if (!nd) return 0;
-    if (!nd->t) {
-        ASTVIS_HELPERS_search_term_node(nd->c, found, type);
-        return 1;
-    }
+static int _search_term_stmt(ast_node_t* nd, int cont, int* type);
 
+static int _search_term_child(ast_node_t* child, int* type) {
+    return _search_term_stmt(child, 0, type);
+}
+
+static int _search_term_stmt(ast_node_t* nd, int cont, int* type) {
+    if (!nd || !nd->t) return cont;
     switch (nd->t->t_type) {
-        case IF_TOKEN:
-        case LOOP_TOKEN:
+        case EXIT_TOKEN:   if (type) *type = 1; return 1;
+        case RETURN_TOKEN: if (type) *type = 2; return 1;
+        case IF_TOKEN: {
+            int lret = _search_term_stmt(nd->if_node.then_branch, 0, type);
+            int rret = nd->if_node.else_branch ? _search_term_stmt(nd->if_node.else_branch, 0, type) : cont;
+            int result = cont;
+            if (lret && rret) result = 1;
+            return result;
+        }
+        case LOOP_TOKEN: {
+            _search_term_stmt(nd->loop_node.body, 0, type);
+            return cont;
+        }
         case WHILE_TOKEN: {
-            ast_node_t* cnd     = nd->c;
-            ast_node_t* lbranch = nd->t->t_type != LOOP_TOKEN ? cnd->siblings.n : nd->c;
-            ast_node_t* rbranch = lbranch->siblings.n;
-
-            int nret = 0, lret = 0, rret = 0;
-            ASTVIS_HELPERS_search_term_node(lbranch->c, &lret, type);
-            if (rbranch) ASTVIS_HELPERS_search_term_node(rbranch->c, &rret, type);
-            ASTVIS_HELPERS_search_term_node(nd->siblings.n, &nret, type);
-
-            if (!rbranch)      rret = nret;
-            if (rret && lret)  nret = 1;
-            if (found && nret) *found = 1;
-            return 1;
+            _search_term_stmt(nd->while_node.body, 0, type);
+            return cont;
         }
         case SWITCH_TOKEN: {
-            int nret = 0, caseret = 1;
-            ast_node_t* cnd   = nd->c;
-            ast_node_t* cases = cnd->siblings.n->c;
-            for (; cases; cases = cases->siblings.n) {
-                int curret = 0;
-                ASTVIS_HELPERS_search_term_node(cases->c, &curret, type);
-                caseret = caseret && curret;
+            int caseret = 1;
+            foreach (ast_node_t* ccase, &nd->switch_node.cases) {
+                caseret = caseret && _search_term_stmt(ccase, 0, type);
             }
 
-            ASTVIS_HELPERS_search_term_node(nd->siblings.n, &nret, type);
-            if (nret || caseret) *found = 1;
-            break;
+            return (cont || caseret) ? 1 : 0;
         }
-        case EXIT_TOKEN:   if (type) *type = 1; goto _set_found_flag;
-        case RETURN_TOKEN: if (type) *type = 2;
-        {
-_set_found_flag: {}
-            if (found) *found = 1;
-            return 1;
+        case CASE_TOKEN:
+        case DEFAULT_TOKEN: return _search_term_stmt(nd->case_node.body, cont, type);
+        case SCOPE_TOKEN: {
+            int result = cont;
+            list_iter_t it;
+            list_iter_tinit(&nd->scope_node.body, &it);
+            ast_node_t* stmt;
+            while ((stmt = (ast_node_t*)list_iter_prev(&it))) result = _search_term_stmt(stmt, result, type);
+            return result;
         }
         default: {
-            ASTVIS_HELPERS_search_term_node(nd->c, found, type);
-            if (found && *found) break;
-            ASTVIS_HELPERS_search_term_node(nd->siblings.n, found, type);
-            break;
+            AST_visit_node(nd, _search_term_child, type);
+            return cont;
         }
     }
+}
 
+int ASTVIS_HELPERS_search_term_node(ast_node_t* nd, int* found, int* type) {
+    if (!nd) return 0;
+    int result = _search_term_stmt(nd, 0, type);
+    if (found) *found = result;
     return 1;
 }
 
-int ASTVIS_HELPERS_check_return_statement(char* fname, ast_node_t* nd, token_t* rtype, ast_walker_t* ctx) {
-    if (!nd) return 0;
-    if (!nd->t) {
-        ASTVIS_HELPERS_check_return_statement(fname, nd->c, rtype, ctx);
-        return 0;
-    }
+static int _check_ret_child(ast_node_t* child, char* fname, token_t* rtype, ast_walker_t* ctx) {
+    return ASTVIS_HELPERS_check_return_statement(fname, child, rtype, ctx);
+}
 
+int ASTVIS_HELPERS_check_return_statement(char* fname, ast_node_t* nd, token_t* rtype, ast_walker_t* ctx) {
+    if (!nd || !nd->t) return 0;
     switch (nd->t->t_type) {
         case EXIT_TOKEN:
         case RETURN_TOKEN: {
+            ast_node_t* value = nd->return_node.value;
             int ptr = 0;
-            token_t* rval = ASTVIS_HELPERS_get_token_from_ast(nd->c, &ptr, ctx->smt);
+            token_t* rval = ASTVIS_HELPERS_get_token_from_ast(value, &ptr, ctx->smt);
             if (!rval && rtype->t_type == I0_TYPE_TOKEN && !rtype->flags.ptr) return 1;
             if (rval && rtype->t_type == I0_TYPE_TOKEN && !rtype->flags.ptr) {
                 ASTVIS_WARNING(
@@ -274,7 +279,7 @@ int ASTVIS_HELPERS_check_return_statement(char* fname, ast_node_t* nd, token_t* 
                     "Function '%s' is declared as returning no value, but it returns one.",
                     fname
                 );
-                REBUILD_CODE_1TRG(nd, nd->c);
+                REBUILD_CODE_1TRG(nd, value);
                 return 0;
             }
 
@@ -285,15 +290,14 @@ int ASTVIS_HELPERS_check_return_statement(char* fname, ast_node_t* nd, token_t* 
                     "Function '%s' returns a value that is not compatible with the declared type '%s'.",
                     fname, RST_restore_type(rtype)
                 );
-                REBUILD_CODE_1TRG(nd, nd->c);
+                REBUILD_CODE_1TRG(nd, value);
                 return 0;
             }
 
             break;
         }
         default: {
-            ASTVIS_HELPERS_check_return_statement(fname, nd->c, rtype, ctx);
-            ASTVIS_HELPERS_check_return_statement(fname, nd->siblings.n, rtype, ctx);
+            AST_visit_node(nd, _check_ret_child, fname, rtype, ctx);
             break;
         }
     }

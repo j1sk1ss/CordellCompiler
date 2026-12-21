@@ -2,14 +2,15 @@
 
 static int _check(AST_VISITOR_ARGS) {
     AST_VISITOR_ARGS_USE;
+    ast_node_t* value = nd->return_node.value;
     if (
         nd->t->t_type != EXIT_TOKEN ||
-        !nd->c || !nd->c->t
+        !value || !value->t
     ) return 1;
 
-    if (!TKN_is_numeric(nd->c->t) && nd->c->t->body->to_ullong(nd->c->t->body, 10)) {
+    if (!TKN_is_numeric(value->t) && value->t->body->to_ullong(value->t->body, 10)) {
         ASTVIS_WARNING(ctx, &nd->t->finfo, "Non-idiomatic exit. Use 'exit' without an exit code.");
-        REBUILD_CODE_1TRG(nd, nd->c);
+        REBUILD_CODE_1TRG(nd, value);
         return 0;
     }
 

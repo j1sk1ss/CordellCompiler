@@ -2,9 +2,9 @@
 
 static int _check(AST_VISITOR_ARGS) {
     AST_VISITOR_ARGS_USE;
-    ast_node_t* lbranch = nd->c->siblings.n;
+    ast_node_t* lbranch = nd->if_node.then_branch;
     if (!lbranch) return 1;
-    ast_node_t* rbranch = lbranch->siblings.n;
+    ast_node_t* rbranch = nd->if_node.else_branch;
     if (!rbranch) return 1;
     
     if (AST_hash_node(lbranch) == AST_hash_node(rbranch)) {
