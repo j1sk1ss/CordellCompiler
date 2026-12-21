@@ -11,8 +11,8 @@ DEFINE_PARSER(cpl_parse_line_scope, {
         { if (carry) stack_pop(&ctx->scopes.stack, NULL); }
     );
     
-    base->scope_node.body = body;
-    base->block_node.body = body;
+    list_init(&base->scope_node.body);
+    list_add(&base->scope_node.body, body);
 
     stack_top(&ctx->scopes.stack, (void**)&base->sinfo.s_id);
     if (carry) stack_pop(&ctx->scopes.stack, NULL);
@@ -35,10 +35,5 @@ DEFINE_PARSER(cpl_parse_scope, {
     ast_node_t* body = cpl_parse_block(it, ctx, smt, CLOSE_BLOCK_TOKEN);
     PARSER_ASSERT_DO(!body, "Error during parse of a scope block!", { if (carry) stack_pop(&ctx->scopes.stack, NULL); });
     if (carry) stack_pop(&ctx->scopes.stack, NULL);
-    if (body) {
-        body->block_node.body = body->c;
-        body->scope_node.body = body->c;
-    }
-
     return body;
 })

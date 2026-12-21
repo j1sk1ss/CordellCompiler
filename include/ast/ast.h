@@ -41,7 +41,7 @@ typedef struct {
 
 /* block_pars.c */
 typedef struct {
-    struct ast_node*             body;
+    list_t                       body;
 } ast_block_node_t;
 
 /* breakpoint_pars.c */
@@ -91,7 +91,7 @@ typedef struct {
 
 /* funccall_pars.c */
 typedef struct {
-    struct ast_node*             args;
+    list_t                       args;
 } ast_call_args_node_t;
 
 /* funccall_pars.c */
@@ -103,6 +103,7 @@ typedef struct {
 /* funcdef_pars.c */
 typedef struct {
     struct ast_node*             ret_type;
+    list_t                       generics;
 } ast_func_name_node_t;
 
 /* funcdef_pars.c */
@@ -122,7 +123,7 @@ typedef struct {
 
 /* init_pars.c */
 typedef struct {
-    struct ast_node*             values;
+    list_t                       values;
 } ast_decl_value_node_t;
 
 /* lambda_pars.c */
@@ -149,7 +150,7 @@ typedef struct {
 
 /* scope_pars.c */
 typedef struct {
-    struct ast_node*             body;
+    list_t                       body;
 } ast_scope_node_t;
 
 /* sizeof_pars.c */
@@ -159,7 +160,7 @@ typedef struct {
 
 /* start_pars.c */
 typedef struct {
-    struct ast_node*             args;
+    list_t                       args;
     struct ast_node*             body;
 } ast_start_node_t;
 
@@ -172,12 +173,12 @@ typedef struct {
 /* switch_parse.c */
 typedef struct {
     struct ast_node*             cond;
-    struct ast_node*             cases;
+    list_t                       cases;
 } ast_switch_node_t;
 
 /* syscl_pars.c */
 typedef struct {
-    struct ast_node*             args;
+    list_t                       args;
 } ast_syscall_node_t;
 
 /* unary_pars.c */
@@ -317,6 +318,83 @@ int AST_insert_node(ast_node_t* parent, ast_node_t* child);
    Returns 1 if the child was removed.
    Return -1 if something goes wrong. */
 int AST_remove_node(ast_node_t* parent, ast_node_t* child);
+
+#define _AST_VISIT_LIST(list, logic, ...) ({                                   \
+    int __ast_visit_ok = 1;                                                     \
+    for (list_node_t* __ast_ln = (list)->h; __ast_ln; __ast_ln = __ast_ln->n) { \
+        if (!logic((ast_node_t*)__ast_ln->data, ##__VA_ARGS__)) {               \
+            __ast_visit_ok = 0;                                                 \
+            break;                                                              \
+        }                                                                       \
+    }                                                                           \
+    __ast_visit_ok;                                                             \
+})
+
+/* Visit each immediate child of an AST node.
+   Params:
+       - `node` - AST node.
+       - `logic` - Callback called as `logic(child, ...)`; return 0 to stop.
+       - `...` - Additional callback arguments.
+
+   Returns 0 if the callback stopped traversal, otherwise 1. */
+#define AST_visit_node(node, logic, ...) ({                                    \
+    ast_node_t* __ast_node = (node);                                            \
+    int __ast_type = __ast_node ?                                               \
+        (__ast_node->bt ? (int)__ast_node->bt->t_type :                         \
+         (__ast_node->t ? (int)__ast_node->t->t_type : -1)) : -1;               \
+    int __ast_ok = 1;                                                           \
+    if (__ast_node) switch (__ast_type) {                                       \
+        case START_TOKEN: {                                                     \
+            __ast_ok = _AST_VISIT_LIST(&__ast_node->start_node.args, logic, ##__VA_ARGS__); \
+            if (__ast_ok && __ast_node->start_node.body)                        \
+                __ast_ok = logic(__ast_node->start_node.body, ##__VA_ARGS__);   \
+            break;                                                              \
+        }                                                                       \
+        case SWITCH_TOKEN: {                                                    \
+            if (__ast_node->switch_node.cond)                                   \
+                __ast_ok = logic(__ast_node->switch_node.cond, ##__VA_ARGS__);  \
+            if (__ast_ok)                                                       \
+                __ast_ok = _AST_VISIT_LIST(&__ast_node->switch_node.cases, logic, ##__VA_ARGS__); \
+            break;                                                              \
+        }                                                                       \
+        case SCOPE_TOKEN:     __ast_ok = _AST_VISIT_LIST(&__ast_node->scope_node.body, logic, ##__VA_ARGS__);  break; \
+        case SYSCALL_TOKEN:   __ast_ok = _AST_VISIT_LIST(&__ast_node->syscall_node.args, logic, ##__VA_ARGS__); break; \
+        case INITIALIZER_TOKEN: __ast_ok = _AST_VISIT_LIST(&__ast_node->decl_value_node.values, logic, ##__VA_ARGS__); break; \
+        case FUNC_NAME_TOKEN:                                                       \
+        case CALL_ADDR_TOKEN: {                                                     \
+            if (__ast_node->func_name_node.ret_type)                            \
+                __ast_ok = logic(__ast_node->func_name_node.ret_type, ##__VA_ARGS__); \
+            if (__ast_ok)                                                       \
+                __ast_ok = _AST_VISIT_LIST(&__ast_node->func_name_node.generics, logic, ##__VA_ARGS__); \
+            break;                                                              \
+        }                                                                       \
+        case FUNC_TOKEN:                                                            \
+        case FUNC_PROT_TOKEN: {                                                     \
+            if (__ast_node->function_node.name)                                 \
+                __ast_ok = logic(__ast_node->function_node.name, ##__VA_ARGS__); \
+            if (__ast_ok && __ast_node->function_node.args)                     \
+                __ast_ok = logic(__ast_node->function_node.args, ##__VA_ARGS__); \
+            if (__ast_ok && __ast_node->function_node.body)                     \
+                __ast_ok = logic(__ast_node->function_node.body, ##__VA_ARGS__); \
+            break;                                                              \
+        }                                                                       \
+        case LAMBDA_FUNCTION_TOKEN: {                                           \
+            if (__ast_node->lambda_node.args)                                   \
+                __ast_ok = logic(__ast_node->lambda_node.args, ##__VA_ARGS__);  \
+            if (__ast_ok && __ast_node->lambda_node.body)                       \
+                __ast_ok = logic(__ast_node->lambda_node.body, ##__VA_ARGS__);  \
+            break;                                                              \
+        }                                                                       \
+        default: {                                                              \
+            ast_node_t** __fields = (ast_node_t**)&__ast_node->array_decl_node; \
+            for (int i = 0; __ast_ok && i < (int)(sizeof(ast_array_decl_node_t) / sizeof(ast_node_t*)); i++) { \
+                if (__fields[i]) __ast_ok = logic(__fields[i], ##__VA_ARGS__);  \
+            }                                                                   \
+            break;                                                              \
+        }                                                                       \
+    }                                                                           \
+    __ast_ok;                                                                   \
+})
 
 /* Unload syntax tree with all children and siblings.
    Params:

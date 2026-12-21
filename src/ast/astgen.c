@@ -11,11 +11,9 @@ int AST_init_ctx(ast_ctx_t* ctx) {
 
 static int _append_root_children(ast_node_t* dst, ast_node_t* src) {
     if (!dst || !src) return 0;
-    while (src->c) {
-        ast_node_t* child = src->c;
-        src->c = child->siblings.n;
-        child->siblings.n = child->siblings.t = NULL;
-        AST_add_node(dst, child);
+    while (list_size(&src->block_node.body)) {
+        ast_node_t* child = list_pop_front(&src->block_node.body);
+        list_add(&dst->block_node.body, child);
     }
     
     AST_unload(src);
@@ -56,10 +54,10 @@ int AST_finalize_parse(ast_ctx_t* ctx, sym_table_t* smt) {
     
     method_t* method;
     while (queue_pop(&methods, (void**)&method)) {
-        AST_insert_node(ctx->r, method->func);
+        list_push_front(&ctx->r->scope_node.body, method->func);
 
         func_info_t fi;
-        if (FNTB_get_info_id(method->func->c->sinfo.v_id, &fi, &smt->f)) {
+        if (FNTB_get_info_id(method->func->function_node.name->sinfo.v_id, &fi, &smt->f)) {
             string_t* name = fi.name->copy(fi.name);
             name->rcat(name, "__");
             name->cat(name, method->prefix);
@@ -84,7 +82,7 @@ int AST_finalize_parse(ast_ctx_t* ctx, sym_table_t* smt) {
         ast_node_t* devirt;
         while (AST_DVRT_pop_implementation(smt, &dctx, (ast_node_t**)&devirt)) {
             if (devirt) {
-                AST_add_node(ctx->r, devirt);
+                list_add(&ctx->r->scope_node.body, devirt);
                 generated = 1;
             }
         }

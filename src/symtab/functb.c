@@ -49,10 +49,20 @@ static func_info_t* _create_func_info(string_t* name, func_info_flags_t flags, a
     list_init(&fn->template.registered_types);
     map_init(&fn->template.generic, MAP_CMP);
     if (name)  fn->name  = name->copy(name);
-    if (args)  fn->args  = AST_copy_node(args, 0, 0, 1, args->siblings.t);
+    if (args)  fn->args  = AST_copy_node(args, 0, 0, 1, NULL);
     if (rtype) fn->rtype = AST_copy_node(rtype, 0, 0, 1, NULL);
     fn->flags = flags;
     return fn;
+}
+
+static hash_t _args_hash(ast_node_t* args) {
+    if (!args) return 0;
+    hash_t hash = 0;
+    foreach (ast_node_t* arg, &args->scope_node.body) {
+        hash ^= AST_hash_node(arg) + 0xDEAD;
+    }
+
+    return hash;
 }
 
 static int _is_function_presented(
@@ -60,9 +70,9 @@ static int _is_function_presented(
 ) {
     map_foreach (func_info_t* fi, &ctx->functb) {
         if (
-            (s_id == FIELD_NO_CHANGE || fi->s_id == s_id)                                                  &&
-            fi->name->equals(fi->name, name)                                                               &&
-            AST_hash_node_stop(args->c, 1, SCOPE_TOKEN) == AST_hash_node_stop(fi->args->c, 1, SCOPE_TOKEN) &&
+            (s_id == FIELD_NO_CHANGE || fi->s_id == s_id) &&
+            fi->name->equals(fi->name, name)               &&
+            _args_hash(args) == _args_hash(fi->args)       &&
             (!gen || map_equals(&fi->template.generic, gen))
         ) {
             if (out) str_memcpy(out, fi, sizeof(func_info_t));
@@ -86,7 +96,8 @@ symbol_id_t FNTB_add_info(
 ) {
     print_log(
         "FNTB_add_info(name=%s, global=%i, entry=%i, naked=%i, args=%lu)", 
-        name ? name->body : "(null)", flags.global, flags.entry, flags.naked, args ? AST_hash_node_stop(args->c, 1, SCOPE_TOKEN) : 0
+        name ? name->body : "(null)", flags.global, flags.entry, flags.naked,
+        _args_hash(args)
     );
     
     func_info_t out;
@@ -169,7 +180,7 @@ int FNTB_update_func(symbol_id_t id, string_t* name, func_info_flags_t flags, as
         
         if (args) {
             AST_unload(fi->args);
-            fi->args = AST_copy_node(args, 0, 0, 1, args->siblings.t);
+            fi->args = AST_copy_node(args, 0, 0, 1, NULL);
         }
 
         if (rtype) {
@@ -216,41 +227,48 @@ int FNTB_register_generic_type(symbol_id_t f_id, symbol_id_t t_id, functab_ctx_t
     return 0;
 }
 
+static int _resolve_types(ast_node_t* node, symbol_id_t t_id, token_type_t t, functab_ctx_t* ctx);
+
+static int _resolve_types_child(ast_node_t* child, symbol_id_t t_id, token_type_t t, functab_ctx_t* ctx) {
+    _resolve_types(child, t_id, t, ctx);
+    return 1;
+}
+
 static int _resolve_types(ast_node_t* node, symbol_id_t t_id, token_type_t t, functab_ctx_t* ctx) {
     if (!node) return 0;
-    _resolve_types(node->siblings.n, t_id, t, ctx);
-    _resolve_types(node->c, t_id, t, ctx);
+    AST_visit_node(node, _resolve_types_child, t_id, t, ctx);
     if (!node->t) return 0;
-    if (
-        node->t->t_type == GENERIC_TYPE_TOKEN &&
-        node->sinfo.t_id == t_id
-    ) {
-        node->t->t_type = t;
-        if (
-        node->c && node->c->t &&
-        node->c->t->t_type == GENERIC_VARIABLE_TOKEN
-        ) node->c->t->t_type = TKN_get_var_from_type(t);
-    }
-    else if (
-        (node->t->t_type == CALLING_TOKEN && node->c->c) ||
-        (node->t->t_type == CALL_ADDR_TOKEN && node->c)
-    ) {
-        list_t types;
-        list_init(&types);
-        ast_node_t* name = node->t->t_type == CALLING_TOKEN ? node->c : node;
-        ast_node_t* type_node = name->c;
-        while (type_node) {
-            if (type_node->t->t_type == GENERIC_TYPE_TOKEN) {
-                list_free(&types);
-                return 0;
+    switch (node->t->t_type) {
+        case GENERIC_TYPE_TOKEN: {
+            if (node->sinfo.t_id != t_id) break;
+            node->t->t_type = t;
+            ast_node_t* name = node->var_decl_node.name;
+            if (name && name->t && name->t->t_type == GENERIC_VARIABLE_TOKEN) {
+                name->t->t_type = TKN_get_var_from_type(t);
             }
 
-            list_add(&types, (void*)type_node->t->t_type);
-            type_node = type_node->siblings.n;
+            break;
         }
+        case CALLING_TOKEN:
+        case CALL_ADDR_TOKEN: {
+            ast_node_t* name = node->t->t_type == CALLING_TOKEN ? node->call_node.callee : node;
+            if (!name || !name->t || !list_size(&name->func_name_node.generics)) break;
+            list_t types;
+            list_init(&types);
+            foreach (ast_node_t* type_node, &name->func_name_node.generics) {
+                if (!type_node || !type_node->t || type_node->t->t_type == GENERIC_TYPE_TOKEN) {
+                    list_free(&types);
+                    return 0;
+                }
 
-        name->sinfo.v_id = FNTB_create_resolved_copy(name->sinfo.v_id, &types, ctx);
-        list_free(&types);
+                list_add(&types, (void*)type_node->t->t_type);
+            }
+
+            name->sinfo.v_id = FNTB_create_resolved_copy(name->sinfo.v_id, &types, ctx);
+            list_free(&types);
+            break;
+        }
+        default: break;
     }
 
     return 1;

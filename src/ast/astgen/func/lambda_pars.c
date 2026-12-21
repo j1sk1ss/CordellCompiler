@@ -6,6 +6,7 @@ DEFINE_PARSER(cpl_parse_lambda, {
 
     ast_node_t* args = AST_create_node_bt(CREATE_SCOPE_TOKEN);
     PARSER_ASSERT(!args, base, "Can't create a base for the lambdas's arguments!");
+    list_init(&args->scope_node.body);
     base->lambda_node.args = args;
 
     stack_top(&ctx->scopes.stack, (void**)&base->sinfo.s_id);
@@ -16,7 +17,7 @@ DEFINE_PARSER(cpl_parse_lambda, {
     stack_push(&ctx->types, (void*)NO_SYMBOL_ID);
 
     PARSER_ASSERT_DO(
-        !cpl_parse_funcdef_args(it, ctx, smt, (long)args), "Can't parse lambdas's arguments!", 
+        !cpl_parse_funcdef_args(it, ctx, smt, (long)&args->scope_node.body), "Can't parse lambdas's arguments!",
         { AST_unload(base); stack_pop(&ctx->types, NULL); stack_pop(&ctx->scopes.stack, NULL); }
     );
 
@@ -40,9 +41,7 @@ DEFINE_PARSER(cpl_parse_lambda, {
         !body, "Error during the lambdas's body parsing!", 
         { AST_unload(base); stack_pop(&ctx->types, NULL); stack_pop(&ctx->scopes.stack, NULL); }
     );
-    AST_add_node(args, body);
     base->lambda_node.body = body;
-    args->scope_node.body = args->c;
 
     stack_pop(&ctx->scopes.stack, NULL);
     stack_pop(&ctx->types, NULL);

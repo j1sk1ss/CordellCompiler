@@ -39,10 +39,21 @@ int AST_DVRT_register_implementation(symbol_id_t f_id, symbol_id_t src_id, devir
 static int _recursive_walk(
     ast_node_t* node, symbol_id_t v_id, symbol_id_t nv_id, token_type_t t, sym_table_t* smt,
     void (*process)(ast_node_t*, symbol_id_t, symbol_id_t, token_type_t, sym_table_t*)
+);
+
+static int _recursive_walk_child(
+    ast_node_t* child, symbol_id_t v_id, symbol_id_t nv_id, token_type_t t, sym_table_t* smt,
+    void (*process)(ast_node_t*, symbol_id_t, symbol_id_t, token_type_t, sym_table_t*)
 ) {
-    if (!node)    return 0;
-    _recursive_walk(node->siblings.n, v_id, nv_id, t, smt, process);
-    _recursive_walk(node->c, v_id, nv_id, t, smt, process);
+    return _recursive_walk(child, v_id, nv_id, t, smt, process);
+}
+
+static int _recursive_walk(
+    ast_node_t* node, symbol_id_t v_id, symbol_id_t nv_id, token_type_t t, sym_table_t* smt,
+    void (*process)(ast_node_t*, symbol_id_t, symbol_id_t, token_type_t, sym_table_t*)
+) {
+    if (!node) return 0;
+    AST_visit_node(node, _recursive_walk_child, v_id, nv_id, t, smt, process);
     if (!node->t) return 0;
     process(node, v_id, nv_id, t, smt);
     return 1;
@@ -66,6 +77,12 @@ static void _update_variable_id(ast_node_t* node, symbol_id_t v_id, symbol_id_t 
     }
 }
 
+static int _find_type_usage_and_replace(ast_node_t* node, ast_node_t* root, map_t* types, sym_table_t* smt);
+
+static int _find_usage_child(ast_node_t* child, ast_node_t* root, map_t* types, sym_table_t* smt) {
+    return _find_type_usage_and_replace(child, root, types, smt);
+}
+
 /* Find any occurance of a generic type and replace it with implementation map.
    Params:
        - `node` - Root node.
@@ -76,30 +93,30 @@ static void _update_variable_id(ast_node_t* node, symbol_id_t v_id, symbol_id_t 
    Returns 1 if succeeds */
 static int _find_type_usage_and_replace(ast_node_t* node, ast_node_t* root, map_t* types, sym_table_t* smt) {
     if (!node) return 0;
-    _find_type_usage_and_replace(node->siblings.n, root, types, smt);
-    _find_type_usage_and_replace(node->c, root, types, smt);
+    AST_visit_node(node, _find_usage_child, root, types, smt);
     if (!node->t) return 0;
     if (TKN_is_builtin_type(node->t) || node->t->t_type == GENERIC_TYPE_TOKEN) {
         long t = GENERIC_TYPE_TOKEN;
         if (
-            node->t->t_type == GENERIC_TYPE_TOKEN && 
+            node->t->t_type == GENERIC_TYPE_TOKEN &&
             map_get(types, node->sinfo.t_id, (void**)&t)
         ) {
             node->t->t_type  = t; /* replace just a type node */
             node->sinfo.t_id = TPTB_add_info_from_token(node->sinfo.s_id, node->t, NO_SYMBOL_ID, &smt->t);
         }
 
-        if (node->c) { /* update the declared variable and its id */
+        ast_node_t* decl_name = node->var_decl_node.name;
+        if (decl_name) { /* update the declared variable and its id */
             variable_info_t vi;
-            if (!VRTB_get_info_id(node->c->sinfo.v_id, &vi, &smt->v)) return 0;
-            if (node->c->t->t_type == GENERIC_VARIABLE_TOKEN) {
-                node->c->t->t_type  = TKN_get_var_from_type(t);
-                node->c->sinfo.t_id = TPTB_add_info_from_token(node->c->sinfo.s_id, node->c->t, NO_SYMBOL_ID, &smt->t);
+            if (!VRTB_get_info_id(decl_name->sinfo.v_id, &vi, &smt->v)) return 0;
+            if (decl_name->t->t_type == GENERIC_VARIABLE_TOKEN) {
+                decl_name->t->t_type  = TKN_get_var_from_type(t);
+                decl_name->sinfo.t_id = TPTB_add_info_from_token(decl_name->sinfo.s_id, decl_name->t, NO_SYMBOL_ID, &smt->t);
             }
 
-            node->c->sinfo.v_id = VRTB_add_copy(&vi, &smt->v);
-            VRTB_update_type(node->c->sinfo.v_id, t, node->c->sinfo.t_id, &smt->v);
-            _recursive_walk(root, vi.v_id, node->c->sinfo.v_id, TKN_get_var_from_type(t), smt, _update_variable_id);
+            decl_name->sinfo.v_id = VRTB_add_copy(&vi, &smt->v);
+            VRTB_update_type(decl_name->sinfo.v_id, t, decl_name->sinfo.t_id, &smt->v);
+            _recursive_walk(root, vi.v_id, decl_name->sinfo.v_id, TKN_get_var_from_type(t), smt, _update_variable_id);
         }
     }
 
@@ -123,6 +140,12 @@ static void _update_function_id(
     ) node->sinfo.v_id = nv_id;
 }
 
+static int _find_function_declaration_and_replace(ast_node_t* node, ast_node_t* root, sym_table_t* smt, devirt_ctx_t* ctx);
+
+static int _find_func_child(ast_node_t* child, ast_node_t* root, sym_table_t* smt, devirt_ctx_t* ctx) {
+    return _find_function_declaration_and_replace(child, root, smt, ctx);
+}
+
 /* Find any local function declaration (lambda as well) and replace it with a copy.
    Params:
        - `node` - Root node.
@@ -133,20 +156,19 @@ static void _update_function_id(
    Returns 1 if succeeds */
 static int _find_function_declaration_and_replace(ast_node_t* node, ast_node_t* root, sym_table_t* smt, devirt_ctx_t* ctx) {
     if (!node) return 0;
-    _find_function_declaration_and_replace(node->siblings.n, root, smt, ctx);
-    _find_function_declaration_and_replace(node->c, root, smt, ctx);
+    AST_visit_node(node, _find_func_child, root, smt, ctx);
     if (!node->t) return 0;
     ast_node_t *name = NULL, *args = NULL, *rtype = NULL;
     switch (node->t->t_type) {
         case FUNC_TOKEN: {
-            name  = node->c;
-            rtype = name->c;
-            args  = name->siblings.n;
+            name  = node->function_node.name;
+            args  = node->function_node.args;
+            rtype = node->function_node.ret_type;
             break;
         }
         case LAMBDA_FUNCTION_TOKEN: {
-            name  = node;
-            args  = name->c;
+            name = node;
+            args = node->lambda_node.args;
             break;
         }
         default: break;
@@ -183,11 +205,28 @@ ast_node_t* _implement_template(ast_node_t* root, symbol_id_t f_id, sym_table_t*
     ast_node_t* copy = AST_copy_node(root, 0, 0, 1, NULL);
     _find_type_usage_and_replace(copy, copy, &fi.template.generic, smt);
 
-    FNTB_update_func(f_id, NULL, FNTB_SET_GENERIC(!fi.flags.generic), copy->c->siblings.n, copy->c->c, &smt->f); // update current function
-    _find_function_declaration_and_replace(copy->c, copy, smt, ctx); // update nested functions
+    switch (copy->t ? (int)copy->t->t_type : -1) {
+        case FUNC_TOKEN: {
+            ast_node_t* name = copy->function_node.name;
+            FNTB_update_func(f_id, NULL, FNTB_SET_GENERIC(!fi.flags.generic), copy->function_node.args, copy->function_node.ret_type, &smt->f);
+            _find_function_declaration_and_replace(name, copy, smt, ctx);
+            _find_function_declaration_and_replace(copy->function_node.args, copy, smt, ctx);
+            _find_function_declaration_and_replace(copy->function_node.body, copy, smt, ctx);
+            AST_DVRT_resolve_calls(copy, smt, ctx);
+            if (name) name->sinfo.v_id = f_id;
+            break;
+        }
+        case LAMBDA_FUNCTION_TOKEN: {
+            FNTB_update_func(f_id, NULL, FNTB_SET_GENERIC(!fi.flags.generic), copy->lambda_node.args, NULL, &smt->f);
+            _find_function_declaration_and_replace(copy->lambda_node.args, copy, smt, ctx);
+            _find_function_declaration_and_replace(copy->lambda_node.body, copy, smt, ctx);
+            AST_DVRT_resolve_calls(copy, smt, ctx);
+            copy->sinfo.v_id = f_id;
+            break;
+        }
+        default: AST_DVRT_resolve_calls(copy, smt, ctx); break;
+    }
 
-    AST_DVRT_resolve_calls(copy, smt, ctx);
-    copy->c->sinfo.v_id = f_id;
     return copy;
 }
 

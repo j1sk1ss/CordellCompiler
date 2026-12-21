@@ -15,6 +15,7 @@ DEFINE_PARSER(cpl_parse_asm, {
 
     ast_node_t* body = AST_create_node_bt(CREATE_SCOPE_TOKEN);
     PARSER_ASSERT(!body, base, "Can't create a body for the 'asm' structure!");
+    list_init(&body->scope_node.body);
     base->asm_node.body = body;
 
     PARSER_ASSERT(
@@ -35,10 +36,9 @@ DEFINE_PARSER(cpl_parse_asm, {
             "Can't create a body for the 'asm'-string!"
         );
 
-        AST_add_node(body, arg);
+        list_add(&body->scope_node.body, arg);
         consume_token(it, COMMA_TOKEN);
     } while (CURRENT_TOKEN && CURRENT_TOKEN->t_type != CLOSE_BLOCK_TOKEN);
-    body->scope_node.body = body->c;
     forward_token(it, 1);
     return base;
 })

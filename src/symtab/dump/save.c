@@ -92,21 +92,24 @@ static int _format_func_args(ast_node_t* args, char* output, size_t output_size)
     int first = 1;
 
     dst = _dump_appendf(dst, end, "(");
-    for (ast_node_t* arg = args ? args->c : NULL; arg && arg->t && arg->t->t_type != SCOPE_TOKEN; arg = arg->siblings.n) {
-        if (!first) dst = _dump_appendf(dst, end, ", ");
+    if (args) {
+        foreach (ast_node_t* arg, &args->scope_node.body) {
+            if (!arg || !arg->t || arg->t->t_type == SCOPE_TOKEN) continue;
+            if (!first) dst = _dump_appendf(dst, end, ", ");
 
-        if (arg->t->t_type == VAR_ARGUMENTS_TOKEN) {
-            dst = _dump_appendf(dst, end, "...");
-        }
-        else {
-            dst = _format_token(dst, end, arg->t);
-            if (arg->c && arg->c->t) {
-                dst = _dump_appendf(dst, end, " ");
-                dst = _format_token(dst, end, arg->c->t);
+            if (arg->t->t_type == VAR_ARGUMENTS_TOKEN) {
+                dst = _dump_appendf(dst, end, "...");
             }
-        }
+            else {
+                dst = _format_token(dst, end, arg->t);
+                if (arg->var_decl_node.name && arg->var_decl_node.name->t) {
+                    dst = _dump_appendf(dst, end, " ");
+                    dst = _format_token(dst, end, arg->var_decl_node.name->t);
+                }
+            }
 
-        first = 0;
+            first = 0;
+        }
     }
     _dump_appendf(dst, end, ")");
     return 1;
