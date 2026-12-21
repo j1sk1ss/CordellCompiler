@@ -49,8 +49,8 @@ static func_info_t* _create_func_info(string_t* name, func_info_flags_t flags, a
     list_init(&fn->template.registered_types);
     map_init(&fn->template.generic, MAP_CMP);
     if (name)  fn->name  = name->copy(name);
-    if (args)  fn->args  = AST_copy_node(args, 0, 0, 1, NULL);
-    if (rtype) fn->rtype = AST_copy_node(rtype, 0, 0, 1, NULL);
+    if (args)  fn->args  = AST_copy_node(args, 0, 0, 1);
+    if (rtype) fn->rtype = AST_copy_node(rtype, 0, 0, 1);
     fn->flags = flags;
     return fn;
 }
@@ -180,12 +180,12 @@ int FNTB_update_func(symbol_id_t id, string_t* name, func_info_flags_t flags, as
         
         if (args) {
             AST_unload(fi->args);
-            fi->args = AST_copy_node(args, 0, 0, 1, NULL);
+            fi->args = AST_copy_node(args, 0, 0, 1);
         }
 
         if (rtype) {
             AST_unload(fi->rtype);
-            fi->rtype = AST_copy_node(rtype, 0, 0, 1, NULL);
+            fi->rtype = AST_copy_node(rtype, 0, 0, 1);
         }
 
         return 1;
@@ -279,7 +279,7 @@ symbol_id_t FNTB_create_resolved_copy(symbol_id_t id, list_t* types, functab_ctx
     func_info_t* fi;
     if (map_get(&ctx->functb, id, (void**)&fi)) {
         func_info_t existed;
-        ast_node_t *args = AST_copy_node(fi->args, 0, 0, 1, NULL), *rtype = AST_copy_node(fi->rtype, 0, 0, 1, NULL);
+        ast_node_t *args = AST_copy_node(fi->args, 0, 0, 1), *rtype = AST_copy_node(fi->rtype, 0, 0, 1);
 
         map_t reg_types;
         map_init(&reg_types, MAP_CMP);

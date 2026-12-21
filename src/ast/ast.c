@@ -17,25 +17,25 @@ ast_node_t* AST_create_node_bt(token_t* tkn) {
     return node;
 }
 
-static ast_node_t* _copy_node(ast_node_t* n, int sp, int sib, int chld, ast_node_t* stp, map_t* copied);
+static ast_node_t* _copy_node(ast_node_t* n, int sp, int sib, int chld, map_t* copied);
 
-static ast_node_t* _copy_child(ast_node_t* child, ast_node_t* stp, map_t* copied) {
-    if (!child || (child->t && child == stp)) return NULL;
+static ast_node_t* _copy_child(ast_node_t* child, map_t* copied) {
+    if (!child) return NULL;
 
     ast_node_t* existing = NULL;
     if (map_get(copied, (long)child, (void**)&existing)) return existing;
-    return _copy_node(child, 0, 0, 1, stp, copied);
+    return _copy_node(child, 0, 0, 1, copied);
 }
 
-static void _copy_list(list_t* src, list_t* dst, ast_node_t* stp, map_t* copied) {
+static void _copy_list(list_t* src, list_t* dst, map_t* copied) {
     list_init(dst);
     foreach (ast_node_t* child, src) {
-        ast_node_t* copy = _copy_child(child, stp, copied);
+        ast_node_t* copy = _copy_child(child, copied);
         if (copy) list_add(dst, copy);
     }
 }
 
-static ast_node_t* _copy_node(ast_node_t* n, int sp, int sib, int chld, ast_node_t* stp, map_t* copied) {
+static ast_node_t* _copy_node(ast_node_t* n, int sp, int sib, int chld, map_t* copied) {
     if (!n) return NULL;
 
     ast_node_t* existing = NULL;
@@ -49,54 +49,50 @@ static ast_node_t* _copy_node(ast_node_t* n, int sp, int sib, int chld, ast_node
     str_memcpy(&dst->sinfo, &n->sinfo, sizeof(syntax_info_t));
 
     if (chld && n->c) {
-        if (!(n->c->t && n->c == stp)) {
-            dst->c = _copy_node(n->c, 0, 1, 1, stp, copied);
-            ast_node_t* cn = dst->c;
-            while (cn) {
-                cn->p = dst;
-                cn = cn->siblings.n;
-            }
+        dst->c = _copy_node(n->c, 0, 1, 1, copied);
+        ast_node_t* cn = dst->c;
+        while (cn) {
+            cn->p = dst;
+            cn = cn->siblings.n;
         }
     }
 
     if (sib && n->siblings.n) {
-        if (!(n->siblings.n->t && n->siblings.n == stp)) {
-            dst->siblings.n = _copy_node(n->siblings.n, 0, 1, 1, stp, copied);
+        dst->siblings.n = _copy_node(n->siblings.n, 0, 1, 1, copied);
 
-            ast_node_t* tail = dst->siblings.n;
-            while (tail && tail->siblings.n) {
-                tail = tail->siblings.n;
-            }
-
-            dst->siblings.t = tail;
+        ast_node_t* tail = dst->siblings.n;
+        while (tail && tail->siblings.n) {
+            tail = tail->siblings.n;
         }
+
+        dst->siblings.t = tail;
     }
 
     switch (n->bt ? (int)n->bt->t_type : (n->t ? (int)n->t->t_type : -1)) {
         case START_TOKEN: {
-            _copy_list(&n->start_node.args, &dst->start_node.args, stp, copied);
-            dst->start_node.body = _copy_child(n->start_node.body, stp, copied);
+            _copy_list(&n->start_node.args, &dst->start_node.args, copied);
+            dst->start_node.body = _copy_child(n->start_node.body, copied);
             break;
         }
         case SWITCH_TOKEN: {
-            dst->switch_node.cond = _copy_child(n->switch_node.cond, stp, copied);
-            _copy_list(&n->switch_node.cases, &dst->switch_node.cases, stp, copied);
+            dst->switch_node.cond = _copy_child(n->switch_node.cond, copied);
+            _copy_list(&n->switch_node.cases, &dst->switch_node.cases, copied);
             break;
         }
-        case SCOPE_TOKEN:       _copy_list(&n->scope_node.body, &dst->scope_node.body, stp, copied);               break;
-        case SYSCALL_TOKEN:     _copy_list(&n->syscall_node.args, &dst->syscall_node.args, stp, copied);           break;
-        case INITIALIZER_TOKEN: _copy_list(&n->decl_value_node.values, &dst->decl_value_node.values, stp, copied); break;
+        case SCOPE_TOKEN:       _copy_list(&n->scope_node.body, &dst->scope_node.body, copied);               break;
+        case SYSCALL_TOKEN:     _copy_list(&n->syscall_node.args, &dst->syscall_node.args, copied);           break;
+        case INITIALIZER_TOKEN: _copy_list(&n->decl_value_node.values, &dst->decl_value_node.values, copied); break;
         case FUNC_NAME_TOKEN:
         case CALL_ADDR_TOKEN: {
-            dst->func_name_node.ret_type = _copy_child(n->func_name_node.ret_type, stp, copied);
-            _copy_list(&n->func_name_node.generics, &dst->func_name_node.generics, stp, copied);
+            dst->func_name_node.ret_type = _copy_child(n->func_name_node.ret_type, copied);
+            _copy_list(&n->func_name_node.generics, &dst->func_name_node.generics, copied);
             break;
         }
         default: {
             ast_node_t** src_ext = (ast_node_t**)&n->array_decl_node;
             ast_node_t** dst_ext = (ast_node_t**)&dst->array_decl_node;
             for (int i = 0; i < (int)(sizeof(ast_array_decl_node_t) / sizeof(ast_node_t*)); i++) {
-                dst_ext[i] = _copy_child(src_ext[i], stp, copied);
+                dst_ext[i] = _copy_child(src_ext[i], copied);
             }
 
             break;
@@ -107,11 +103,11 @@ static ast_node_t* _copy_node(ast_node_t* n, int sp, int sib, int chld, ast_node
     return dst;
 }
 
-ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld, ast_node_t* stp) {
+ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld) {
     if (!n) return NULL;
     map_t copied;
     if (!map_init(&copied, MAP_NO_CMP)) return NULL;
-    ast_node_t* dst = _copy_node(n, sp, sib, chld, stp, &copied);
+    ast_node_t* dst = _copy_node(n, sp, sib, chld, &copied);
     map_free(&copied);
     return dst;
 }

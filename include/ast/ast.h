@@ -287,10 +287,9 @@ ast_node_t* AST_create_node_bt(token_t* tkn);
        - `sp` - Save parent link
        - `sib` - Copy siblings
        - `chld` - Copied children.
-       - `stp` - -1 or a type where we should stop.
    
    Return pointer to new deep copied node. */
-ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld, ast_node_t* stp);
+ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld);
 
 /* Add clild tree node to parent.
    Params:
