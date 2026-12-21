@@ -1,7 +1,9 @@
 #include <ast/astgen/astgen.h>
 
 DEFINE_PARSER(cpl_parse_switch, {
-    ast_node_t* base = AST_create_node(CURRENT_TOKEN);
+    token_t* tkn = TKN_copy_token(CURRENT_TOKEN);
+    PARSER_ASSERT(!tkn, NULL, "Can't copy the 'switch' statement token!");
+    ast_node_t* base = AST_create_node_bt(tkn);
     PARSER_ASSERT(!base, NULL, "Can't create a base for a 'switch' structure!");
  
     stack_top(&ctx->scopes.stack, (void**)&base->sinfo.s_id);
@@ -11,10 +13,7 @@ DEFINE_PARSER(cpl_parse_switch, {
     ast_node_t* stmt = cpl_parse_expression(it, ctx, smt, 1);
     PARSER_ASSERT(!stmt, base, "Error during the parsing of the 'switch' statement!");
     base->switch_node.cond = stmt;
-
-    ast_node_t* cases_scope = AST_create_node_bt(CREATE_SCOPE_TOKEN);
-    PARSER_ASSERT(!cases_scope, base, "Can't create a base for a case scope!");
-    base->switch_node.cases = cases_scope;
+    list_init(&base->switch_node.cases);
 
     PARSER_ASSERT(
         !consume_token(it, OPEN_BLOCK_TOKEN), base, 
@@ -35,7 +34,7 @@ DEFINE_PARSER(cpl_parse_switch, {
 
         ast_node_t* case_node = AST_create_node(CURRENT_TOKEN);
         PARSER_ASSERT(!case_node, base, "Can't create a base for the case in the 'switch' statement!");
-        AST_add_node(cases_scope, case_node);
+        list_add(&base->switch_node.cases, case_node);
 
         DUMP_ANNOTATION_TO_NODE(ctx, case_node);
 
@@ -53,8 +52,6 @@ DEFINE_PARSER(cpl_parse_switch, {
         case_node->case_node.body = case_body;
     }
 
-    cases_scope->scope_node.body = cases_scope->c;
-    cases_scope->block_node.body = cases_scope->c;
     forward_token(it, 1);
     return base;
 })

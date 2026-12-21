@@ -50,12 +50,19 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                 if (left->t->t_type != CALL_ADDR_TOKEN) goto _default_operator;
                 symbol_id_t type = type_lookup(look_next_token(it), ctx, smt);
                 if (type == NO_SYMBOL_ID && !TKN_is_builtin_type(look_next_token(it))) goto _default_operator;
+                if (!left->bt) {
+                    token_t* copy = TKN_copy_token(left->t);
+                    PARSER_ASSERT(!copy, left, "Can't copy the generic function token!");
+                    left->t = left->bt = copy;
+                }
+
+                list_init(&left->func_name_node.generics);
                 forward_token(it, 1);
                 do {
                     ast_node_t* type_node = AST_create_node(CURRENT_TOKEN);
                     type = type_lookup(type_node->t, ctx, smt);
                     PARSER_ASSERT(!type_node, left, "Error during a generic type operation parsing!");
-                    AST_add_node(left, type_node);
+                    list_add(&left->func_name_node.generics, type_node);
                     if (type != NO_SYMBOL_ID) {
                         type_node->sinfo.t_id = type;
                         type_node->t->t_type  = EXTRACT_TYPE_TYPE(type, smt);
@@ -164,11 +171,7 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                                     !self_is_field                               /* And this isn't a field in a container            */
                                 )
                             ) WRAP_REFERENCE_NODE(left->self);
-                            AST_insert_node(data, left->self);
-                            if (data) {
-                                data->call_args_node.args = data->c;
-                                data->scope_node.body = data->c;
-                            }
+                            if (data) list_push_front(&data->call_args_node.args, left->self);
                             left->self = NULL;
                         }
 #undef WRAP_REFERENCE_NODE

@@ -182,6 +182,7 @@ typedef enum {
     // Values
     STRING_VALUE_TOKEN,    // "something"
     CHAR_VALUE_TOKEN,      // 's'
+    INITIALIZER_TOKEN,     // = initializer list
 
     // Debug statements
     BREAKPOINT_TOKEN,      // lis

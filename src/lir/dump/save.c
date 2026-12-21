@@ -197,16 +197,15 @@ static char* _fmt_lir_subject(char* dst, lir_subject_t* s, sym_table_t* smt, int
             else {
                 dst += sprintf(dst, "%s(", fi.virt->body);
                 if (fi.args) {
-                    for (ast_node_t* t = fi.args->c; t && t->t->t_type != SCOPE_TOKEN; t = t->siblings.n) {
-                        ast_node_t* type = t;
-                        if (type->t->t_type == VAR_ARGUMENTS_TOKEN) dst += sprintf(dst, "...");
+                    int first = 1;
+                    foreach (ast_node_t* t, &fi.args->scope_node.body) {
+                        if (!t || !t->t) continue;
+                        if (!first) dst += sprintf(dst, ", ");
+                        first = 0;
+                        if (t->t->t_type == VAR_ARGUMENTS_TOKEN) dst += sprintf(dst, "...");
                         else {
-                            ast_node_t* name = t->c;
-                            dst += sprintf(dst, "%s %s", DUMP_format_token(type->t), name->t->body->body);
-                        }
-
-                        if (t->siblings.n && t->siblings.n->t->t_type != SCOPE_TOKEN) {
-                            dst += sprintf(dst, ", ");
+                            ast_node_t* name = t->var_decl_node.name;
+                            dst += sprintf(dst, "%s %s", DUMP_format_token(t->t), name->t->body->body);
                         }
                     }
                 }

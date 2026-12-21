@@ -80,6 +80,7 @@ static const char* _name_tkn_type(token_type_t t) {
         case BITORASSIGN_TOKEN:           return "BITORASSIGN_TOKEN";
         case BITXORASSIGN_TOKEN:          return "BITXORASSIGN_TOKEN";
         case ASSIGN_TOKEN:                return "ASSIGN_TOKEN";
+        case INITIALIZER_TOKEN:           return "INITIALIZER_TOKEN";
         case COMPARE_TOKEN:               return "COMPARE_TOKEN";
         case NCOMPARE_TOKEN:              return "NCOMPARE_TOKEN";
         case LOWER_TOKEN:                 return "LOWER_TOKEN";
@@ -158,6 +159,12 @@ const char* DUMP_format_token(token_t* t) {
     return buf;
 }
 
+static int _print_ast_node(FILE* output, ast_node_t* nd, int depth);
+
+static int _print_ast_child(ast_node_t* child, FILE* output, int depth) {
+    return _print_ast_node(output, child, depth);
+}
+
 static int _print_ast_node(FILE* output, ast_node_t* nd, int depth) {
     if (!nd) return 0;
     for (int i = 0; i < depth; i++) fprintf(output, "   ");
@@ -184,12 +191,7 @@ static int _print_ast_node(FILE* output, ast_node_t* nd, int depth) {
         }
     }
     
-    ast_node_t* child = nd->c;
-    while (child) {
-        _print_ast_node(output, child, depth + 1);
-        child = child->siblings.n;
-    }
-    
+    AST_visit_node(nd, _print_ast_child, output, depth + 1);
     return 1;
 }
 

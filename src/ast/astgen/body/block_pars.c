@@ -130,6 +130,7 @@ DEFINE_PARSER(cpl_parse_block, {
     PARSER_ASSERT(!base, NULL, "Can't create a basic block for the scope block!");
 
     stack_top(&ctx->scopes.stack, (void**)&base->sinfo.s_id);
+    list_init(&base->block_node.body);
     while (CURRENT_TOKEN && CURRENT_TOKEN->t_type != carry) {
         ast_node_t* block = cpl_parse_element(it, ctx, smt, carry);
         PARSER_ASSERT_DO(
@@ -137,12 +138,10 @@ DEFINE_PARSER(cpl_parse_block, {
             { AST_unload(block); AST_unload(base); }
         );
         
-        if (block) AST_add_node(base, block);  /* If parsing succeeds, add the parsed node to the body */
-        else if (!forward_token(it, 1)) break; /* If there is an error, advance to the next token      */
+        if (block) list_add(&base->block_node.body, block);  /* If parsing succeeds, add the parsed node to the body */
+        else if (!forward_token(it, 1)) break;               /* If there is an error, advance to the next token      */
     }
 
     forward_token(it, 1); /* Move past the block terminator */
-    base->block_node.body = base->c;
-    base->scope_node.body = base->c;
     return base;
 })

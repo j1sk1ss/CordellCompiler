@@ -6,8 +6,12 @@ DEFINE_PARSER(cpl_parse_declaration_value, {
     ast_node_t* base = NULL;
 
     if (consume_token(it, ASSIGN_TOKEN)) {
-        base = AST_create_node(CURRENT_TOKEN);
+        token_t* tkn = TKN_copy_token(CURRENT_TOKEN);
+        PARSER_ASSERT(!tkn, NULL, "Can't copy the declaration value token!");
+        tkn->t_type = INITIALIZER_TOKEN;
+        base = AST_create_node_bt(tkn);
         PARSER_ASSERT(!base, NULL, "Can't create a base for a declaration value!");
+        list_init(&base->decl_value_node.values);
 
         forward_token(it, 1);
         switch (CURRENT_TOKEN->t_type) {
@@ -22,7 +26,7 @@ DEFINE_PARSER(cpl_parse_declaration_value, {
 
                     ast_node_t* elem = cpl_parse_expression(it, ctx, smt, 1);
                     PARSER_ASSERT(!elem, base, "Error during parsing of the array's initial element!");
-                    AST_add_node(base, elem);
+                    list_add(&base->decl_value_node.values, elem);
                     const_length = MAX(const_length, act_size++);
                 }
 
@@ -32,19 +36,18 @@ DEFINE_PARSER(cpl_parse_declaration_value, {
             case STRING_VALUE_TOKEN: {
                 ast_node_t* elem = AST_create_node(CURRENT_TOKEN);
                 PARSER_ASSERT(!elem, base, "Error during parsing of the array's initial element!");
-                AST_add_node(base, elem);
+                var_lookup(elem, ctx, smt);
+                list_add(&base->decl_value_node.values, elem);
                 const_length = MAX(const_length, CURRENT_TOKEN->body->len(CURRENT_TOKEN->body) + 1);
                 break;
             }
             default: {
                 ast_node_t* value_node = cpl_parse_expression(it, ctx, smt, 1);
                 PARSER_ASSERT(!value_node, base, "Error during parsing of a declaration statement!");
-                AST_add_node(base, value_node);
+                list_add(&base->decl_value_node.values, value_node);
                 break;
             }
         }
-
-        base->decl_value_node.values = base->c;
     }
 
     if (carry) *((long long*)carry) = const_length;

@@ -20,7 +20,10 @@ DEFINE_PARSER(cpl_parse_extern, {
     else if (CURRENT_TOKEN->t_type == FUNC_TOKEN) {
         arg = cpl_parse_function(it, ctx, smt, carry);
         PARSER_ASSERT_DO(
-            !FNTB_update_func(arg->function_node.name->sinfo.v_id, FNTB_ONLY_FLAGS(FNTB_SET_EXTERNAL(FNTB_EXPLICIT_EXTERN)), &smt->f), "Function update error!",
+            !FNTB_update_func(
+                arg->function_node.name->sinfo.v_id,
+                FNTB_ONLY_FLAGS(FNTB_SET_EXTERNAL(FNTB_EXPLICIT_EXTERN)), &smt->f
+            ), "Function update error!",
             { AST_unload(arg); AST_unload(base); }
         );
     }

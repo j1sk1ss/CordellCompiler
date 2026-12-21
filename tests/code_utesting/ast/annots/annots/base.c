@@ -31,6 +31,11 @@ static const char* _fmt_annot_type(annotation_type_t t) {
     }
 }
 
+static int _queue_ast_child(ast_node_t* child, queue_t* work) {
+    queue_push(work, child);
+    return 1;
+}
+
 int main(int argc, char* argv[]) {
     if (argc != 3) {
         fprintf(stderr, "Not enough arguments! Expected 3, got %i!\n", argc);
@@ -96,9 +101,7 @@ int main(int argc, char* argv[]) {
             printf("base_token=%s\n", nd->t->body ? nd->t->body->body : "<unknown>");
         }
 
-        for (ast_node_t* child = nd->c; child; child = child->siblings.n) {
-            queue_push(&work, child);
-        }
+        AST_visit_node(nd, _queue_ast_child, &work);
     }
 
     queue_free(&work);

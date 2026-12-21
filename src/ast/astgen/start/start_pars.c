@@ -1,7 +1,9 @@
 #include <ast/astgen/astgen.h>
 
 DEFINE_PARSER(cpl_parse_start, {
-    ast_node_t* base = AST_create_node(CURRENT_TOKEN);
+    token_t* tkn = TKN_copy_token(CURRENT_TOKEN);
+    PARSER_ASSERT(!tkn, NULL, "Can't copy the 'start' statement token!");
+    ast_node_t* base = AST_create_node_bt(tkn);
     PARSER_ASSERT(!base, NULL, "Can't create a base for the 'start' statement!");
     PARSER_ASSERT(!consume_token(it, OPEN_BRACKET_TOKEN), base, "Expected the '(' token during a parse of the 'start' statement!");
 
@@ -9,11 +11,11 @@ DEFINE_PARSER(cpl_parse_start, {
     ANNOT_read_annotations(&ctx->annots, &annots); 
 
     forward_token(it, 1);
+    list_init(&base->start_node.args);
     PARSER_ASSERT_DO(
-        !cpl_parse_funcdef_args(it, ctx, smt, (long)base), "Can't parse start's arguments!", 
+        !cpl_parse_funcdef_args(it, ctx, smt, (long)&base->start_node.args), "Can't parse start's arguments!",
         { AST_unload(base); ANNOT_destroy_summary(&annots); }
     );
-    base->start_node.args = base->c;
 
     PARSER_ASSERT_DO(
         !consume_token(it, OPEN_BLOCK_TOKEN), "Expected the '{' in a body of the 'start' statement! start( ... ) { ... }!",

@@ -4,7 +4,7 @@ int cpl_parse_funcdef_args(PARSER_ARGS) {
     PARSER_ARGS_USE;
     SAVE_TOKEN_POINT;
     
-    ast_node_t* trg = (ast_node_t*)carry;
+    list_t* trg = (list_t*)carry;
     while (CURRENT_TOKEN && CURRENT_TOKEN->t_type != CLOSE_BRACKET_TOKEN) {
         ast_node_t* arg = NULL;
         symbol_id_t arg_type = type_lookup(CURRENT_TOKEN, ctx, smt);
@@ -31,7 +31,7 @@ int cpl_parse_funcdef_args(PARSER_ARGS) {
             return 0;
         }
 
-        if (arg) AST_add_node(trg, arg);
+        if (arg) list_add(trg, arg);
         else {
             PARSE_ERROR("Error during the argument parsing! (<type> <name>)!");
             RESTORE_TOKEN_POINT;
@@ -98,9 +98,9 @@ DEFINE_PARSER(cpl_parse_function, {
         !args, "Can't create a base for the function's arguments!", 
         { AST_unload(base); list_free(&generic_types); stack_pop(&ctx->scopes.stack, NULL); }
     );
-
     base->function_node.args = args;
     args->sinfo.s_id = args_scope;
+    list_init(&args->scope_node.body);
 
     annotations_summary_t annots = { .section = NULL, .salign = SMT_NULL, .is_entry = 0, .is_naked = 0 };
     ANNOT_read_annotations(&ctx->annots, &annots);
@@ -111,7 +111,7 @@ DEFINE_PARSER(cpl_parse_function, {
 
     forward_token(it, 1);
     PARSER_ASSERT_DO(
-        !cpl_parse_funcdef_args(it, ctx, smt, (long)args), "Can't parse function's arguments!",
+        !cpl_parse_funcdef_args(it, ctx, smt, (long)&args->scope_node.body), "Can't parse function's arguments!",
         { AST_unload(base); list_free(&generic_types); ANNOT_destroy_summary(&annots); stack_pop(&ctx->scopes.stack, NULL); }
     );
 
@@ -138,8 +138,8 @@ DEFINE_PARSER(cpl_parse_function, {
 
     int vargs = 0;
     int local = ctx->carry.pfunc != NO_SYMBOL_ID ? 1 : 0;
-    for (ast_node_t* t = args->c; t && t->t && t->t->t_type != SCOPE_TOKEN; t = t->siblings.n) {
-        if (t->t->t_type == VAR_ARGUMENTS_TOKEN) {
+    foreach (ast_node_t* t, &args->scope_node.body) {
+        if (t && t->t && t->t->t_type == VAR_ARGUMENTS_TOKEN) {
             vargs = 1;
             break;
         }
@@ -233,7 +233,6 @@ DEFINE_PARSER(cpl_parse_function, {
         }
         
         base->t->t_type = FUNC_PROT_TOKEN;
-        args->scope_node.body = args->c;
         stack_pop(&ctx->scopes.stack, NULL);
         stack_pop(&ctx->types, NULL);
         list_free(&generic_types);
@@ -259,9 +258,7 @@ DEFINE_PARSER(cpl_parse_function, {
         !body, "Error during the function's body parsing!", 
         { AST_unload(base); list_free(&generic_types); stack_pop(&ctx->scopes.stack, NULL); stack_pop(&ctx->types, NULL); }
     );
-    AST_add_node(args, body);
     base->function_node.body = body;
-    args->scope_node.body = args->c;
     
     list_free(&generic_types);
     stack_pop(&ctx->scopes.stack, NULL);

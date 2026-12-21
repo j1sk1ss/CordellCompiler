@@ -25,10 +25,15 @@ symbol_id_t type_lookup(token_t* t, ast_ctx_t* ctx, sym_table_t* smt) {
     return NO_SYMBOL_ID;
 }
 
+static int _var_lookup_child(ast_node_t* child, ast_ctx_t* ctx, sym_table_t* smt, int* found) {
+    *found |= var_lookup(child, ctx, smt);
+    return 1;
+}
+
 int var_lookup(ast_node_t* node, ast_ctx_t* ctx, sym_table_t* smt) {
     if (!node) return 0;
-    int found = var_lookup(node->siblings.n, ctx, smt);
-    found |= var_lookup(node->c, ctx, smt);
+    int found = 0;
+    AST_visit_node(node, _var_lookup_child, ctx, smt, &found);
     if (!node->t) return 0;
 
     if (node->t->t_type == UNKNOWN_STRING_TOKEN) {

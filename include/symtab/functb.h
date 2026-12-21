@@ -225,6 +225,6 @@ Returns 1 if succeeds.
 int FNTB_unload(functab_ctx_t* ctx);
 
 #define fn_iterate_args(fn) \
-    for (ast_node_t* arg = (fn)->args->c; arg && arg->t->t_type != SCOPE_TOKEN; arg = arg->siblings.n)
+    foreach(ast_node_t* arg, &(fn)->args->scope_node.body)
 
 #endif
