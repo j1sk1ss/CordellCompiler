@@ -434,6 +434,7 @@ _predefine_64size: {}
     long             (*precolor)(lir_registers_t);
     switch (CONF_get_system_type()) {
 #ifndef CPL_DISABLE_X86_64_MACHO_NASM
+        default:
         case MACHO64: {
             inst_sel.select_instructions = x86_64_macho_nasm_instruction_selection;
             reg_save.save_registers      = x86_64_macho_nasm_caller_saving;
@@ -445,6 +446,7 @@ _predefine_64size: {}
             break;
         }
 #else
+        default: return EXIT_FAILURE;
 #endif
 #ifndef CPL_DISABLE_X86_64_GNU_NASM
         case LINUX64: {
@@ -470,7 +472,6 @@ _predefine_64size: {}
             break;
         }
 #endif
-        default: return EXIT_FAILURE;
     }
 
     LIR_select_instructions(&cfgctx, &smt, &inst_sel);
