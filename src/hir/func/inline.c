@@ -310,10 +310,8 @@ Params:
 Returns parameter count, or 0 if function metadata is unavailable. */
 static inline int _count_params(cfg_func_t* f, sym_table_t* smt) {
     func_info_t fi;
-    if (!FNTB_get_info_id(f->f_id, &fi, &smt->f)) return 0;
-    int count = 0;
-    for (ast_node_t* arg = fi.args->c; arg; arg = arg->siblings.n) count++;
-    return count;
+    if (!FNTB_get_info_id(f->f_id, &fi, &smt->f) || !fi.args) return 0;
+    return list_size(&fi.args->scope_node.body);
 }
 
 /* Count how many declarations in a function
@@ -332,11 +330,18 @@ static int _count_local_variables(cfg_func_t* fb) {
     return count;
 }
 
+static int _count_ast_node_count(ast_node_t* nd);
+
+static int _count_ast_child(ast_node_t* child, int* result) {
+    *result += _count_ast_node_count(child);
+    return 1;
+}
+
 static int _count_ast_node_count(ast_node_t* nd) {
-    int result = 0;
-    if (!nd) return result;
-    result = 1;
-    return _count_ast_node_count(nd->c) + _count_ast_node_count(nd->siblings.n);
+    if (!nd) return 0;
+    int result = 1;
+    AST_visit_node(nd, _count_ast_child, &result);
+    return result;
 }
 
 /* Collect essential information for inline candidate decisiion.

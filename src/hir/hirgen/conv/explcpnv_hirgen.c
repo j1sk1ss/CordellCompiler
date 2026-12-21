@@ -3,7 +3,7 @@
 hir_subject_t* HIR_generate_explconv(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) {
     HIR_SET_CURRENT_POS(ctx, node);
     hir_subject_t* cnv = HIR_SUBJ_TMPVAR(
-        HIR_get_tmptype_tkn(node->conv_node.type->t, 0), 
+        HIR_get_tmptype_tkn(node->conv_node.type->t, 0),
         VRTB_add_info(NULL, node->conv_node.type->t->t_type, NO_SYMBOL_ID, EMPTY_BASIC_FLAGS, &smt->v)
     );
 

@@ -89,12 +89,12 @@ int HIR_generate_position(file_position_t* pos, hir_ctx_t* ctx);
 
 /* Generate HIR loads for function arguments and declare them in the current scope.
    Params:
-       - `args` - Function argument list AST node.
+       - `args` - Function argument scope AST node.
        - `ctx` - HIR ctx.
        - `fi` - Function metadata.
    
-   Returns the first AST node after the argument list, usually the function body. */
-ast_node_t* HIR_generate_argument_load(ast_node_t* args, hir_ctx_t* ctx, func_info_t* fi);
+   Returns 1 on success, otherwise 0. */
+int HIR_generate_argument_load(ast_node_t* args, hir_ctx_t* ctx, func_info_t* fi);
 
 /* Generate implict convertion from the one type to another. 
    Note: If the types are similar, it doesn't perform the convertation proccess.
@@ -230,7 +230,7 @@ int HIR_generate_asmblock(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt);
    Returns 1 on success, otherwise 0. */
 int HIR_generate_assignment_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt);
 
-/* Convert block AST (from SCOPE to SCOPE) node into HIR element. 
+/* Convert block AST node into HIR elements.
    Params:
        - `node` - AST node.
        - `ctx` - HIR ctx.

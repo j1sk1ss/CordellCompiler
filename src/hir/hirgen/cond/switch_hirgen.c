@@ -136,7 +136,6 @@ int HIR_generate_switch_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt
     HAS_ANNOTATION(NOFALL_ANNOTATION, node, { no_fall  = 1; });
 
     ast_node_t* cond  = node->switch_node.cond;
-    ast_node_t* cases = node->switch_node.cases;
 
     int cases_count = 0;
     case_info_t cases_info[128];
@@ -146,7 +145,7 @@ int HIR_generate_switch_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt
     HIR_BLOCK1(ctx, HIR_JMP, cguards);
 
     hir_subject_t* end_lb = HIR_SUBJ_LABEL();
-    for (ast_node_t* curr_case = cases->scope_node.body; curr_case; curr_case = curr_case->siblings.n) {        
+    foreach (ast_node_t* curr_case, &node->switch_node.cases) {
         hir_subject_t* backup = ctx->carry.brk;
         ctx->carry.brk = end_lb;
 

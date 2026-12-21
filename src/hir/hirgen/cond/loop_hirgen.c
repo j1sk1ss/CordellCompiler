@@ -57,7 +57,7 @@ static int _generate_counted_loop_block(ast_node_t* node, hir_ctx_t* ctx, annota
     hir_subject_t *counter = NULL, *step = NULL;
     int counter_owned_by_blocks = 0;
     _read_counter_data(counter_data, ctx, smt, &counter, &step, &counter_owned_by_blocks);
-    ast_node_t* lbranch = node->loop_node.body;    
+    ast_node_t* lbranch = node->loop_node.body;
     if (lbranch) {
         hir_subject_t* entry_lb = HIR_SUBJ_LABEL();
         hir_subject_t* body_lb  = HIR_SUBJ_LABEL();
@@ -67,14 +67,12 @@ static int _generate_counted_loop_block(ast_node_t* node, hir_ctx_t* ctx, annota
         HIR_BLOCK1(ctx, HIR_JMP, body_lb);
 
         HIR_BLOCK1(ctx, HIR_MKLB, body_lb);
-        HIR_BLOCK0(ctx, HIR_MKSCOPE);
         
         hir_subject_t* backup = ctx->carry.brk;
         ctx->carry.brk = end_lb;
-        HIR_generate_block(lbranch->scope_node.body, ctx, smt);
+        HIR_generate_block(lbranch, ctx, smt);
         ctx->carry.brk = backup;
 
-        HIR_BLOCK0(ctx, HIR_ENDSCOPE);
         if (!counter) HIR_BLOCK1(ctx, HIR_JMP, entry_lb);
         else {
             if (!step) step = HIR_SUBJ_CONST(1);

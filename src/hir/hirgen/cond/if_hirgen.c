@@ -19,21 +19,19 @@ int HIR_generate_if_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) {
 
     ctx->is_cold = is_true_cold;
     HIR_BLOCK1(ctx, HIR_MKLB, true_lb);
-    HIR_BLOCK0(ctx, HIR_MKSCOPE);
-    HIR_generate_block(lbranch->scope_node.body, ctx, smt);
-    HIR_BLOCK0(ctx, HIR_ENDSCOPE);
+    HIR_generate_block(lbranch, ctx, smt);
     HIR_BLOCK1(ctx, HIR_JMP, end_lb);
 
     if (!rbranch) HIR_unload_subject(false_lb);
     else {
         ctx->is_cold = is_false_cold;
         HIR_BLOCK1(ctx, HIR_MKLB, false_lb);
-        HIR_BLOCK0(ctx, HIR_MKSCOPE);
-        HIR_generate_block(
-            rbranch->t->t_type == IF_TOKEN ? rbranch : rbranch->scope_node.body,
-            ctx, smt
-        );
-        HIR_BLOCK0(ctx, HIR_ENDSCOPE);
+        if (rbranch->t->t_type == IF_TOKEN) {
+            HIR_BLOCK0(ctx, HIR_MKSCOPE);
+            HIR_generate_block(rbranch, ctx, smt);
+            HIR_BLOCK0(ctx, HIR_ENDSCOPE);
+        }
+        else HIR_generate_block(rbranch, ctx, smt);
         HIR_BLOCK1(ctx, HIR_JMP, end_lb);
     }
 

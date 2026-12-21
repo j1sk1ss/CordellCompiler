@@ -43,7 +43,7 @@ hir_subject_t* HIR_point_to_field(ast_node_t* root, hir_ctx_t* ctx, type_info_t*
     ast_node_t* owner = root->member_access_node.owner;
     hir_subject_t* base = NULL;
     if (
-        !owner || !owner->t || 
+        !owner || !owner->t ||
         owner->t->t_type != MEMBER_ACCESS_TOKEN
     ) {
         type_info_t ti;

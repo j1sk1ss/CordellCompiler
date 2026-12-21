@@ -122,19 +122,33 @@ static inline void _insert_scope(ast_node_t* t, hir_ctx_t* ctx, hir_operation_t 
     if (t->t && t->t->t_type == SCOPE_TOKEN) HIR_BLOCK0(ctx, op);
 }
 
-status_code_t HIR_generate_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) {
-    if (!node) return 0;
-    HIR_SET_CURRENT_POS(ctx, node);
-    for (ast_node_t* t = node; t; t = t->siblings.n) {
-        if (TKN_is_block(t->t) && (!t->t || t->t->t_type != START_TOKEN)) {
+static status_code_t _generate_block(list_t* body, hir_ctx_t* ctx, sym_table_t* smt) {
+    if (!body || !body->h) return 0;
+    ast_node_t* first = list_get_head(body);
+    HIR_SET_CURRENT_POS(ctx, first);
+    foreach (ast_node_t* t, body) {
+        if (!t || !t->t) continue;
+        if (TKN_is_block(t->t) && t->t->t_type != START_TOKEN) {
             _insert_scope(t, ctx, HIR_MKSCOPE);
-            HIR_generate_block(t->scope_node.body, ctx, smt);
+            _generate_block(&t->scope_node.body, ctx, smt);
             _insert_scope(t, ctx, HIR_ENDSCOPE);
         }
 
-        if (!node || !node->t) continue;
         _navigation_handler(t, ctx, smt);
     }
 
     return 1;
+}
+
+status_code_t HIR_generate_block(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* smt) {
+    if (!node) return 0;
+    HIR_SET_CURRENT_POS(ctx, node);
+    if (TKN_is_block(node->t) && (!node->t || node->t->t_type != START_TOKEN)) {
+        _insert_scope(node, ctx, HIR_MKSCOPE);
+        _generate_block(&node->scope_node.body, ctx, smt);
+        _insert_scope(node, ctx, HIR_ENDSCOPE);
+    }
+
+    if (!node->t) return 1;
+    return _navigation_handler(node, ctx, smt);
 }

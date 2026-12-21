@@ -173,7 +173,7 @@ int HIR_FUNC_generate_test_function(hir_ctx_t* hctx, cfg_ctx_t* cctx, sym_table_
         if (!fi.flags.testf || test == original || test->hmap.entry->unused) continue;
         if (
             fi.flags.vargs || fi.flags.self || fi.flags.generic ||
-            (fi.args && fi.args->c && (!fi.args->c->t || fi.args->c->t->t_type != SCOPE_TOKEN))
+            (fi.args && list_size(&fi.args->scope_node.body) > 0)
         ) goto _fail;
 
         if (!_append_test_call(&generated, fi.id)) goto _fail;
