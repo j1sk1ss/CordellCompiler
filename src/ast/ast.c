@@ -17,14 +17,14 @@ ast_node_t* AST_create_node_bt(token_t* tkn) {
     return node;
 }
 
-static ast_node_t* _copy_node(ast_node_t* n, int sp, int sib, int chld, map_t* copied);
+static ast_node_t* _copy_node(ast_node_t* n, map_t* copied);
 
 static ast_node_t* _copy_child(ast_node_t* child, map_t* copied) {
     if (!child) return NULL;
 
     ast_node_t* existing = NULL;
     if (map_get(copied, (long)child, (void**)&existing)) return existing;
-    return _copy_node(child, 0, 0, 1, copied);
+    return _copy_node(child, copied);
 }
 
 static void _copy_list(list_t* src, list_t* dst, map_t* copied) {
@@ -35,7 +35,7 @@ static void _copy_list(list_t* src, list_t* dst, map_t* copied) {
     }
 }
 
-static ast_node_t* _copy_node(ast_node_t* n, int sp, int sib, int chld, map_t* copied) {
+static ast_node_t* _copy_node(ast_node_t* n, map_t* copied) {
     if (!n) return NULL;
 
     ast_node_t* existing = NULL;
@@ -79,15 +79,14 @@ static ast_node_t* _copy_node(ast_node_t* n, int sp, int sib, int chld, map_t* c
         }
     }
 
-    if (sp) dst->p = NULL;
     return dst;
 }
 
-ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld) {
+ast_node_t* AST_copy_node(ast_node_t* n) {
     if (!n) return NULL;
     map_t copied;
     if (!map_init(&copied, MAP_NO_CMP)) return NULL;
-    ast_node_t* dst = _copy_node(n, sp, sib, chld, &copied);
+    ast_node_t* dst = _copy_node(n, &copied);
     map_free(&copied);
     return dst;
 }

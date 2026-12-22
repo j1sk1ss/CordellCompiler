@@ -278,13 +278,10 @@ ast_node_t* AST_create_node_bt(token_t* tkn);
 
 /* Copy a node.
    Params:
-       - `n` - Source target node
-       - `sp` - Save parent link
-       - `sib` - Copy siblings
-       - `chld` - Copied children.
+       - `n` - Source target node.
    
    Return pointer to new deep copied node. */
-ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld);
+ast_node_t* AST_copy_node(ast_node_t* n);
 
 #define _AST_VISIT_LIST(list, logic, ...) ({                                   \
     int __ast_visit_ok = 1;                                                     \
