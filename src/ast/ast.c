@@ -112,64 +112,6 @@ ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld) {
     return dst;
 }
 
-int AST_add_node(ast_node_t* parent, ast_node_t* child) {
-    if (!parent || !child) return 0;
-    child->p = parent;
-    if (!parent->c) parent->c = child;
-    else {
-        ast_node_t* sibling = parent->c;
-        if (!sibling->siblings.n) {
-            sibling->siblings.n = child;
-            sibling->siblings.t = child;
-        }
-        else {
-            sibling->siblings.t->siblings.n = child;
-            sibling->siblings.t = child;
-        }
-    }
-
-    return 1;
-}
-
-int AST_insert_node(ast_node_t* parent, ast_node_t* child) {
-    if (!parent || !child) return 0;
-    child->p = parent;
-    if (!parent->c) {
-        parent->c         = child;
-        child->siblings.n = child->siblings.t = NULL;
-    }
-    else {
-        ast_node_t* old_first = parent->c;
-        child->siblings.n     = old_first;
-        child->siblings.t     = old_first->siblings.t ? old_first->siblings.t : old_first;
-        parent->c             = child;
-    }
-
-    return 1;
-}
-
-int AST_remove_node(ast_node_t* parent, ast_node_t* child) {
-    if (!parent || !child) return 0;
-
-    int found = 0;
-    ast_node_t* prev    = NULL;
-    ast_node_t* current = parent->c;
-    while (current) {
-        if (current == child) {
-            if (prev) prev->siblings.n = current->siblings.n;
-            else      parent->c = current->siblings.n;
-            found = 1;
-            break;
-        }
-
-        prev    = current;
-        current = current->siblings.n;
-    }
-
-    if (found) child->siblings.n = child->p = NULL;
-    return found;
-}
-
 static void _unload_node(ast_node_t* node, set_t* visited);
 
 static void _unload_list(list_t* list, set_t* visited) {
