@@ -98,6 +98,7 @@ typedef struct {
 typedef struct {
     struct ast_node*             callee;
     struct ast_node*             args;
+    struct ast_node*             self;
 } ast_call_node_t;
 
 /* funcdef_pars.c */
@@ -205,7 +206,6 @@ typedef struct ast_node {
                                          /* Note: If it isn't the 'NULL' value,        */
                                          /* must be freed manualy!                     */
     struct ast_node*             p;      /* Parent pointer                             */
-    struct ast_node*             self;   /* Hidden linked node for Call nodes only!    */
     list_t                       annots; /* Attached annotations to this node          */
     syntax_info_t                sinfo;  /* Scope information for the current node     */
     union {

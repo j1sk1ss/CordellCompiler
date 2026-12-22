@@ -38,6 +38,7 @@ static ast_node_t* _parse_primary(list_iter_t*, ast_ctx_t*, sym_table_t*, int);
 static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym_table_t* smt, int mp, int na) {
     SAVE_TOKEN_POINT;
     ast_node_t* left = _parse_primary(it, ctx, smt, na);
+    ast_node_t* self = NULL;
     if (!left) {
         RESTORE_TOKEN_POINT;
         return NULL;
@@ -99,7 +100,7 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                     if (
                         FNTB_get_info_id(member->sinfo.v_id, &fi, &smt->f) && 
                         fi.flags.self
-                    ) member->self = left;
+                    ) self = left;
                     else AST_unload(left);
                     
                     left = member;
@@ -148,31 +149,31 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
 
                         target = AST_create_node_bt(CREATE_CALL_TOKEN);
                         data   = cpl_parse_call_arguments(it, ctx, smt, 0);
-                        if (left->self) {
+                        if (self) {
 #define WRAP_REFERENCE_NODE(nd) do {                                                             \
         ast_node_t* __pp = AST_create_node_bt(TKN_create_token(REF_TYPE_TOKEN, "ref", NULL));    \
         if (__pp) __pp->unary_node.operand = nd;                                                 \
         nd = __pp;                                                                               \
     } while (0)
-                            target->self = left->self;
+                            target->call_node.self = self;
                             type_info_t self_ti;
-                            TPTB_get_info_id(left->self->sinfo.t_id, &self_ti, &smt->t);
+                            TPTB_get_info_id(self->sinfo.t_id, &self_ti, &smt->t);
                             variable_info_t self_vi;
-                            int self_is_field = left->self->t && left->self->t->t_type == MEMBER_ACCESS_TOKEN;
+                            int self_is_field = self->t && self->t->t_type == MEMBER_ACCESS_TOKEN;
                             if (
                                 (
                                     VRTB_find_by_type_id(self_ti.id, &self_vi, &smt->v) && !self_vi.vfs.ptr &&
                                     self_is_field
                                 ) ||
                                 (
-                                    left->self->t                             &&
-                                    !left->self->t->flags.ptr                 && /* If self doesn't referenced                       */
-                                    left->self->t->t_type != INDEXATION_TOKEN && /* Any indexation operation already have referenced */
-                                    !self_is_field                               /* And this isn't a field in a container            */
+                                    self->t                             &&
+                                    !self->t->flags.ptr                 && /* If self doesn't referenced                       */
+                                    self->t->t_type != INDEXATION_TOKEN && /* Any indexation operation already have referenced */
+                                    !self_is_field                         /* And this isn't a field in a container            */
                                 )
-                            ) WRAP_REFERENCE_NODE(left->self);
-                            if (data) list_push_front(&data->call_args_node.args, left->self);
-                            left->self = NULL;
+                            ) WRAP_REFERENCE_NODE(self);
+                            if (data) list_push_front(&data->call_args_node.args, self);
+                            self = NULL;
                         }
 #undef WRAP_REFERENCE_NODE
                         break;
