@@ -205,12 +205,7 @@ typedef struct ast_node {
                                          /* Note: If it isn't the 'NULL' value,        */
                                          /* must be freed manualy!                     */
     struct ast_node*             p;      /* Parent pointer                             */
-    struct ast_node*             c;      /* Child pointer                              */
     struct ast_node*             self;   /* Hidden linked node for Call nodes only!    */
-    struct {
-        struct ast_node*         n;      /* Siblings next pointer                      */
-        struct ast_node*         t;      /* Siblings list tail                         */
-    } siblings;
     list_t                       annots; /* Attached annotations to this node          */
     syntax_info_t                sinfo;  /* Scope information for the current node     */
     union {
@@ -368,7 +363,7 @@ ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld);
     __ast_ok;                                                                   \
 })
 
-/* Unload syntax tree with all children and siblings.
+/* Unload syntax tree with all children.
    Params:
        - `node` - Tree head.
    
