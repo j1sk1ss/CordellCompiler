@@ -48,26 +48,6 @@ static ast_node_t* _copy_node(ast_node_t* n, int sp, int sib, int chld, map_t* c
     dst->bt = dst->t;
     str_memcpy(&dst->sinfo, &n->sinfo, sizeof(syntax_info_t));
 
-    if (chld && n->c) {
-        dst->c = _copy_node(n->c, 0, 1, 1, copied);
-        ast_node_t* cn = dst->c;
-        while (cn) {
-            cn->p = dst;
-            cn = cn->siblings.n;
-        }
-    }
-
-    if (sib && n->siblings.n) {
-        dst->siblings.n = _copy_node(n->siblings.n, 0, 1, 1, copied);
-
-        ast_node_t* tail = dst->siblings.n;
-        while (tail && tail->siblings.n) {
-            tail = tail->siblings.n;
-        }
-
-        dst->siblings.t = tail;
-    }
-
     switch (n->bt ? (int)n->bt->t_type : (n->t ? (int)n->t->t_type : -1)) {
         case START_TOKEN: {
             _copy_list(&n->start_node.args, &dst->start_node.args, copied);
@@ -126,9 +106,6 @@ static void _unload_node(ast_node_t* node, set_t* visited) {
     if (!node || set_has(visited, node)) return;
     set_add(visited, node);
 
-    _unload_node(node->c, visited);
-    _unload_node(node->siblings.n, visited);
-
     switch (node->bt ? (int)node->bt->t_type : -1) {
         case START_TOKEN: {
             _unload_list(&node->start_node.args, visited);
@@ -182,14 +159,14 @@ int AST_unload(ast_node_t* node) {
        - `stp` - Stop token type.
    
    Returns a hash based on the provided node. */
-static hash_t _hash_ast_node(ast_node_t* n, int s, int no_name, token_type_t stp);
+static hash_t _hash_ast_node(ast_node_t* n, int no_name, token_type_t stp);
 
 static int _hash_child(ast_node_t* child, hash_t* hash, int no_name, token_type_t stp) {
-    *hash ^= _hash_ast_node(child, 0, no_name, stp) + 0xDEAD;
+    *hash ^= _hash_ast_node(child, no_name, stp) + 0xDEAD;
     return 1;
 }
 
-static hash_t _hash_ast_node(ast_node_t* n, int s, int no_name, token_type_t stp) {
+static hash_t _hash_ast_node(ast_node_t* n, int no_name, token_type_t stp) {
     if (!n || !n->t || n->t->t_type == stp) return 0;
     hash_t hash = 0xF123;
     if (n->t && n->t->t_type == CUSTOM_VARIABLE_TOKEN) {
@@ -203,16 +180,14 @@ static hash_t _hash_ast_node(ast_node_t* n, int s, int no_name, token_type_t stp
     if (n->t) hash ^= TKN_hash_token(n->t, no_name);
     hash += crc64((const unsigned char*)&hash, sizeof(hash_t), 0xDEAD);
     hash *= 0x123321;
-    if (s) hash ^= _hash_ast_node(n->siblings.n, 1, no_name, stp) + 0xDEAD;
-    hash ^= _hash_ast_node(n->c, 1, no_name, stp) + 0xDEAD;
     AST_visit_node(n, _hash_child, &hash, no_name, stp);
     return hash;
 }
 
 hash_t AST_hash_node(ast_node_t* node) {
-    return _hash_ast_node(node, 0, 0, -1);
+    return _hash_ast_node(node, 0, -1);
 }
 
 hash_t AST_hash_node_stop(ast_node_t* node, int no_name, token_type_t stp) {
-    return _hash_ast_node(node, 1, no_name, stp);
+    return _hash_ast_node(node, no_name, stp);
 }
