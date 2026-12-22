@@ -291,33 +291,6 @@ ast_node_t* AST_create_node_bt(token_t* tkn);
    Return pointer to new deep copied node. */
 ast_node_t* AST_copy_node(ast_node_t* n, int sp, int sib, int chld);
 
-/* Add clild tree node to parent.
-   Params:
-       - `parent` - Parent tree node.
-       - `child` - Tree node that will be added as child to parent node.
-   
-   Returns 1 if the child was added.
-   Return -1 if something goes wrong. */
-int AST_add_node(ast_node_t* parent, ast_node_t* child);
-
-/* Insert child tree node at the beginning of the parent's child list.
-   Params:
-       - `parent` - Parent tree node.
-       - `child` - Tree node that will become the first child.
-   
-   Returns 1 if the child was inserted.
-   Returns 0 if something goes wrong. */
-int AST_insert_node(ast_node_t* parent, ast_node_t* child);
-
-/* Remove clild tree node to parent.
-   Params:
-       - `parent` - Parent tree node.
-       - `child` - Tree node that will be removed from children in parent node.
-   
-   Returns 1 if the child was removed.
-   Return -1 if something goes wrong. */
-int AST_remove_node(ast_node_t* parent, ast_node_t* child);
-
 #define _AST_VISIT_LIST(list, logic, ...) ({                                   \
     int __ast_visit_ok = 1;                                                     \
     for (list_node_t* __ast_ln = (list)->h; __ast_ln; __ast_ln = __ast_ln->n) { \
