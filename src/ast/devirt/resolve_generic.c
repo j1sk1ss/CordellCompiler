@@ -17,7 +17,7 @@ static inline template_t* _create_template(symbol_id_t base_id, ast_node_t* root
     template_t* tmpl = (template_t*)mm_malloc(sizeof(template_t));
     if (!tmpl) return NULL;
     tmpl->f_id = base_id;
-    tmpl->root = AST_copy_node(root, 0, 0, 1);
+    tmpl->root = AST_copy_node(root);
     return tmpl;
 }
 
@@ -202,7 +202,7 @@ ast_node_t* _implement_template(ast_node_t* root, symbol_id_t f_id, sym_table_t*
     func_info_t fi;
     if (!FNTB_get_info_id(f_id, &fi, &smt->f)) return root;
 
-    ast_node_t* copy = AST_copy_node(root, 0, 0, 1);
+    ast_node_t* copy = AST_copy_node(root);
     _find_type_usage_and_replace(copy, copy, &fi.template.generic, smt);
 
     switch (copy->t ? (int)copy->t->t_type : -1) {
