@@ -24,7 +24,7 @@ static int _apply_constfold_on_subject(lir_subject_t* s, sym_table_t* smt) {
     return 0;
 }
 
-static void _fast_verify(cfg_ctx_t* cctx, sym_table_t* smt) {
+static void _fast_verify(cfg_ctx_t* cctx) {
     foreach (cfg_func_t* fb, &cctx->funcs) {
         foreach (cfg_block_t* bb, &fb->blocks) {
             iterate_lir_instructions (bb) {
@@ -62,6 +62,6 @@ int LIR_apply_sparse_const_propagation(cfg_ctx_t* cctx, sym_table_t* smt) {
         }
     }
 
-    _fast_verify(cctx, smt);
+    _fast_verify(cctx);
     return 1;
 }
