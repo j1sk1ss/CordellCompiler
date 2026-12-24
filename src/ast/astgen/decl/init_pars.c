@@ -5,7 +5,7 @@ DEFINE_PARSER(cpl_parse_declaration_value, {
     if (carry) const_length = *((long long*)carry);
     ast_node_t* base = NULL;
 
-    if (consume_token(it, ASSIGN_TOKEN)) {
+    if (consume_token_before(it, ASSIGN_TOKEN)) {
         token_t* tkn = TKN_copy_token(CURRENT_TOKEN);
         PARSER_ASSERT(!tkn, NULL, "Can't copy the declaration value token!");
         tkn->t_type = INITIALIZER_TOKEN;

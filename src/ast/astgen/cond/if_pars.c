@@ -13,8 +13,8 @@ DEFINE_PARSER(cpl_parse_if, {
     base->if_node.cond = cond;
 
     ast_node_t* tbranch = NULL;
-    if (!consume_token(it, OPEN_BLOCK_TOKEN)) tbranch = cpl_parse_line_scope(it, ctx, smt, 1);
-    else                                      tbranch = cpl_parse_scope(it, ctx, smt, 1);
+    if (!consume_token_before(it, OPEN_BLOCK_TOKEN)) tbranch = cpl_parse_line_scope(it, ctx, smt, 1);
+    else                                             tbranch = cpl_parse_scope(it, ctx, smt, 1);
     
     PARSER_ASSERT(!tbranch, base, "Error during the 'then' branch parsing in the 'if' statement!");
     base->if_node.then_branch = tbranch;

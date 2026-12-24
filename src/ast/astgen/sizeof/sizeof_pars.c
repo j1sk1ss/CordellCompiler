@@ -3,7 +3,7 @@
 DEFINE_PARSER(cpl_parse_sizeof, {
     ast_node_t* base = AST_create_node(CURRENT_TOKEN);
     PARSER_ASSERT(!base, NULL, "Can't create a base for the sizeof command!");
-    PARSER_ASSERT(!consume_token(it, OPEN_BRACKET_TOKEN), base, "Expected the 'OPEN_BRACKET_TOKEN'!");
+    PARSER_ASSERT(!consume_token_before(it, OPEN_BRACKET_TOKEN), base, "Expected the 'OPEN_BRACKET_TOKEN'!");
     
     forward_token(it, 1);
     ast_node_t* body = cpl_parse_expression(it, ctx, smt, 1);

@@ -22,7 +22,7 @@ DEFINE_PARSER(cpl_parse_lambda, {
     );
 
     PARSER_ASSERT_DO(
-        !consume_token(it, LAMBDA_TOKEN), "Expected the 'LAMBDA_TOKEN'!",
+        !consume_token_before(it, LAMBDA_TOKEN), "Expected the 'LAMBDA_TOKEN'!",
         { AST_unload(base); stack_pop(&ctx->types, NULL); stack_pop(&ctx->scopes.stack, NULL); }
     );
 
@@ -33,8 +33,8 @@ DEFINE_PARSER(cpl_parse_lambda, {
 
     ast_node_t* body = NULL;
     PRESERVE_AST_CARRY_ARG({ 
-        if (!consume_token(it, OPEN_BLOCK_TOKEN)) body = cpl_parse_line_scope(it, ctx, smt, 1);
-        else                                      body = cpl_parse_scope(it, ctx, smt, 1);
+        if (!consume_token_before(it, OPEN_BLOCK_TOKEN)) body = cpl_parse_line_scope(it, ctx, smt, 1);
+        else                                             body = cpl_parse_scope(it, ctx, smt, 1);
      }, base->sinfo.v_id);
 
     PARSER_ASSERT_DO(

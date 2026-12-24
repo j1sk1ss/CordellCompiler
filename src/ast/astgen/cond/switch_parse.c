@@ -16,7 +16,7 @@ DEFINE_PARSER(cpl_parse_switch, {
     list_init(&base->switch_node.cases);
 
     PARSER_ASSERT(
-        !consume_token(it, OPEN_BLOCK_TOKEN), base, 
+        !consume_token_before(it, OPEN_BLOCK_TOKEN), base,
         "Expected the 'OPEN_BLOCK_TOKEN' token during parse of the 'switch' statement!"
     );
 
@@ -44,8 +44,8 @@ DEFINE_PARSER(cpl_parse_switch, {
         }
 
         ast_node_t* case_body = NULL;
-        if (!consume_token(it, OPEN_BLOCK_TOKEN)) case_body = cpl_parse_line_scope(it, ctx, smt, 1);
-        else                                      case_body = cpl_parse_scope(it, ctx, smt, 1);
+        if (!consume_token_before(it, OPEN_BLOCK_TOKEN)) case_body = cpl_parse_line_scope(it, ctx, smt, 1);
+        else                                             case_body = cpl_parse_scope(it, ctx, smt, 1);
 
         PARSER_ASSERT(!case_body, base, "Error during the parsing process for the case!");
         case_node->case_node.body = case_body;

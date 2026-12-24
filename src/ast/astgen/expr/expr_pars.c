@@ -69,7 +69,7 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                         type_node->t->t_type  = EXTRACT_TYPE_TYPE(type, smt);
                     }
 
-                    if (consume_token(it, COMMA_TOKEN)) forward_token(it, 1);
+                    if (consume_token_before(it, COMMA_TOKEN)) forward_token(it, 1);
                 } while (CURRENT_TOKEN->t_type != LARGER_TOKEN);
                 forward_token(it, 1);
                 break;

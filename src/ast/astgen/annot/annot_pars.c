@@ -103,11 +103,11 @@ static annotation_t* _parse_annotation_content(list_iter_t* it, ast_ctx_t* ctx, 
 #undef HANDLE_ANNOTATION
 
 DEFINE_PARSER(cpl_parse_annot, {
-    PARSER_ASSERT(!consume_token(it, OPEN_INDEX_TOKEN), NULL, "'@' should be followed by '['!");
-    PARSER_ASSERT(!consume_token(it, UNKNOWN_STRING_TOKEN), NULL, "Expected a string token after the annotation's start!");
+    PARSER_ASSERT(!consume_token_before(it, OPEN_INDEX_TOKEN), NULL, "'@' should be followed by '['!");
+    PARSER_ASSERT(!consume_token_before(it, UNKNOWN_STRING_TOKEN), NULL, "Expected a string token after the annotation's start!");
     annotation_t* annot = _parse_annotation_content(it, ctx, smt);
     PARSER_ASSERT(!annot, NULL, "Annotation parse error!");
-    PARSER_ASSERT(!consume_token(it, CLOSE_INDEX_TOKEN), NULL, "Expected the ']' token after the annotation!");
+    PARSER_ASSERT(!consume_token_before(it, CLOSE_INDEX_TOKEN), NULL, "Expected the ']' token after the annotation!");
     forward_token(it, 1);
     stack_push(&ctx->annots, annot);
     return NULL;

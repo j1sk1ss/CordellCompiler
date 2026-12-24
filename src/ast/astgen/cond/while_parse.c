@@ -12,8 +12,8 @@ DEFINE_PARSER(cpl_parse_while, {
     base->while_node.cond = stmt;
 
     ast_node_t* body = NULL;
-    if (!consume_token(it, OPEN_BLOCK_TOKEN)) body = cpl_parse_line_scope(it, ctx, smt, 1);
-    else                                      body = cpl_parse_scope(it, ctx, smt, 1);
+    if (!consume_token_before(it, OPEN_BLOCK_TOKEN)) body = cpl_parse_line_scope(it, ctx, smt, 1);
+    else                                             body = cpl_parse_scope(it, ctx, smt, 1);
     
     PARSER_ASSERT(!body, base, "Error during parsing in the 'while' statement body!");
     base->while_node.body = body;

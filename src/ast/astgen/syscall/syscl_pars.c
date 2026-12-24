@@ -6,7 +6,7 @@ DEFINE_PARSER(cpl_parse_syscall, {
     ast_node_t* base = AST_create_node_bt(tkn);
     PARSER_ASSERT(!base, NULL, "Can't create a base for the syscall statement!");
     PARSER_ASSERT(
-        !consume_token(it, OPEN_BRACKET_TOKEN), base, 
+        !consume_token_before(it, OPEN_BRACKET_TOKEN), base,
         "Expected the 'OPEN_BRACKET_TOKEN' token during a parse of the 'syscall' statement!"
     );
 

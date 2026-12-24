@@ -17,7 +17,7 @@ static symbol_id_t _intern_signature_type(list_t* args, symbol_id_t ret, typetab
 
 static symbol_id_t _parse_signature_type(list_iter_t* it, ast_ctx_t* ctx, sym_table_t* smt) {
     if (!CURRENT_TOKEN || CURRENT_TOKEN->t_type != SIGNATURE_TOKEN) return NO_SYMBOL_ID;
-    if (!consume_token(it, OPEN_BRACKET_TOKEN)) {
+    if (!consume_token_before(it, OPEN_BRACKET_TOKEN)) {
         PARSE_ERROR("Signature type parse error! Expected '(' after 'fn'.");
         return NO_SYMBOL_ID;
     }
@@ -37,7 +37,7 @@ static symbol_id_t _parse_signature_type(list_iter_t* it, ast_ctx_t* ctx, sym_ta
         SIGNATURE_PARSE_ASSERT(arg_type == NO_SYMBOL_ID, "Signature type parse error! Unknown argument type.");
 
         list_add(&args, (void*)arg_type);
-        if (consume_token(it, COMMA_TOKEN)) {
+        if (consume_token_before(it, COMMA_TOKEN)) {
             SIGNATURE_PARSE_ASSERT(!forward_token(it, 1), "Signature type parse error! Expected argument type after ','.");
             continue;
         }

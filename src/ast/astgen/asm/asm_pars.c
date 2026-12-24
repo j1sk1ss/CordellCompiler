@@ -4,7 +4,7 @@ DEFINE_PARSER(cpl_parse_asm, {
     ast_node_t* base = AST_create_node(CURRENT_TOKEN);
     PARSER_ASSERT(!base, NULL, "Can't create a base for the 'asm' structure!");
     PARSER_ASSERT(
-        !consume_token(it, OPEN_BRACKET_TOKEN), base, 
+        !consume_token_before(it, OPEN_BRACKET_TOKEN), base,
         "Expected the '(' token while parse of the 'asm' statement!"
     );
 
@@ -25,7 +25,7 @@ DEFINE_PARSER(cpl_parse_asm, {
 
     do {
         PARSER_ASSERT(
-            !consume_token(it, STRING_VALUE_TOKEN), base,
+            !consume_token_before(it, STRING_VALUE_TOKEN), base,
             "Expected a string value in the 'asm's body!"
         );
 
@@ -37,7 +37,7 @@ DEFINE_PARSER(cpl_parse_asm, {
         );
 
         list_add(&body->scope_node.body, arg);
-        consume_token(it, COMMA_TOKEN);
+        consume_token_before(it, COMMA_TOKEN);
     } while (CURRENT_TOKEN && CURRENT_TOKEN->t_type != CLOSE_BLOCK_TOKEN);
     forward_token(it, 1);
     return base;

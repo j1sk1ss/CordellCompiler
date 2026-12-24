@@ -54,15 +54,15 @@ int cpl_parse_funcdef_args(PARSER_ARGS) {
 DEFINE_PARSER(cpl_parse_function, {
     ast_node_t* base = AST_create_node(CURRENT_TOKEN);
     PARSER_ASSERT(!base, NULL, "Can't create a base for the function!");
-    PARSER_ASSERT(!consume_token(it, UNKNOWN_STRING_TOKEN), base, "Expected 'UNKNOWN_STRING_TOKEN' token!");
+    PARSER_ASSERT(!consume_token_before(it, UNKNOWN_STRING_TOKEN), base, "Expected 'UNKNOWN_STRING_TOKEN' token!");
 
     string_t* base_type = NULL;
     ast_node_t* name = AST_create_node(CURRENT_TOKEN);
     PARSER_ASSERT(!name, base, "Can't create a base for the function's name!");
     
     if (
-        consume_token(it, STAT_TOKEN) && 
-        consume_token(it, UNKNOWN_STRING_TOKEN)
+        consume_token_before(it, STAT_TOKEN) &&
+        consume_token_before(it, UNKNOWN_STRING_TOKEN)
     ) {
         base_type = name->t->body->copy(name->t->body);
         AST_unload(name);
@@ -87,7 +87,7 @@ DEFINE_PARSER(cpl_parse_function, {
             do {
                 symbol_id_t t_id = TPTB_add_info(CURRENT_TOKEN->body, args_scope, TYPE_GENERICS, SMT_NULL, 0, 0, 0, &smt->t);
                 if (t_id != NO_SYMBOL_ID) list_add(&generic_types, (void*)t_id);
-                if (consume_token(it, COMMA_TOKEN)) forward_token(it, 1);
+                if (consume_token_before(it, COMMA_TOKEN)) forward_token(it, 1);
             } while (CURRENT_TOKEN->t_type != LARGER_TOKEN);
             forward_token(it, 1);
             break;
@@ -121,7 +121,7 @@ DEFINE_PARSER(cpl_parse_function, {
     );
 
     ast_node_t* ret_type = NULL;
-    if (consume_token(it, RETURN_TYPE_TOKEN)) {
+    if (consume_token_before(it, RETURN_TYPE_TOKEN)) {
         forward_token(it, 1);
         ret_type = AST_create_node(CURRENT_TOKEN);
         ret_type->sinfo.t_id = type_lookup(ret_type->t, ctx, smt);

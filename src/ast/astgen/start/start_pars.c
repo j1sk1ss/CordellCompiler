@@ -5,7 +5,7 @@ DEFINE_PARSER(cpl_parse_start, {
     PARSER_ASSERT(!tkn, NULL, "Can't copy the 'start' statement token!");
     ast_node_t* base = AST_create_node_bt(tkn);
     PARSER_ASSERT(!base, NULL, "Can't create a base for the 'start' statement!");
-    PARSER_ASSERT(!consume_token(it, OPEN_BRACKET_TOKEN), base, "Expected the '(' token during a parse of the 'start' statement!");
+    PARSER_ASSERT(!consume_token_before(it, OPEN_BRACKET_TOKEN), base, "Expected the '(' token during a parse of the 'start' statement!");
 
     annotations_summary_t annots = { .section = NULL, .salign = SMT_NULL };
     ANNOT_read_annotations(&ctx->annots, &annots); 
@@ -18,7 +18,7 @@ DEFINE_PARSER(cpl_parse_start, {
     );
 
     PARSER_ASSERT_DO(
-        !consume_token(it, OPEN_BLOCK_TOKEN), "Expected the '{' in a body of the 'start' statement! start( ... ) { ... }!",
+        !consume_token_before(it, OPEN_BLOCK_TOKEN), "Expected the '{' in a body of the 'start' statement! start( ... ) { ... }!",
         { AST_unload(base); ANNOT_destroy_summary(&annots); }
     );
 

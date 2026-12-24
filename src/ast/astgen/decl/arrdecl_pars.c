@@ -20,7 +20,7 @@ static DEFINE_PARSER(_parse_array_type, {
 
             ast_node_t* arr_type = _parse_array_type(it, ctx, smt, carry);
             PARSER_ASSERT_DO(
-                !consume_token(it, CLOSE_INDEX_TOKEN), "Can't create the size and the type for an array!", 
+                !consume_token_before(it, CLOSE_INDEX_TOKEN), "Can't create the size and the type for an array!",
                 { AST_unload(type); AST_unload(arr_size); AST_unload(arr_type); }
             );
 
@@ -97,7 +97,7 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
     base->array_decl_node.name = name;
 
     PARSER_ASSERT_DO(
-        !consume_token(it, OPEN_INDEX_TOKEN), "Error during array parsing! arr <name>[<size>, <type>]! Expected the '[' token!", 
+        !consume_token_before(it, OPEN_INDEX_TOKEN), "Error during array parsing! arr <name>[<size>, <type>]! Expected the '[' token!",
         { AST_unload(base); ANNOT_destroy_summary(&annots); }
     );
 
@@ -124,7 +124,7 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
     base->array_decl_node.type = type;
 
     PARSER_ASSERT_DO(
-        !consume_token(it, CLOSE_INDEX_TOKEN), "Error during array parsing! arr <name>[<size>, <type>]! Expected the ']' token!", 
+        !consume_token_before(it, CLOSE_INDEX_TOKEN), "Error during array parsing! arr <name>[<size>, <type>]! Expected the ']' token!",
         { AST_unload(base); ANNOT_destroy_summary(&annots); }
     );
 

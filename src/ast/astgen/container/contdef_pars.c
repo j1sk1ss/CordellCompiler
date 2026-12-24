@@ -28,7 +28,7 @@ DEFINE_PARSER(cpl_parse_contdef, {
     );
     name->t->t_type = CUSTOM_TYPE_TOKEN;
 
-    if (consume_token(it, IMPLEMENTS_TOKEN)) {
+    if (consume_token_before(it, IMPLEMENTS_TOKEN)) {
         forward_token(it, 1);
         do {
             symbol_id_t base_tid = type_lookup(CURRENT_TOKEN, ctx, smt);
@@ -53,7 +53,7 @@ DEFINE_PARSER(cpl_parse_contdef, {
                     );
                 }
             }
-        } while (consume_token(it, COMMA_TOKEN));
+        } while (consume_token_before(it, COMMA_TOKEN));
     }
 
     stack_push(&ctx->types, (void*)name->sinfo.t_id);
