@@ -163,6 +163,8 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
         SCTB_move_to_section(annots.section, annots.salign, name->sinfo.v_id, SECTION_ELEMENT_VARIABLE, &smt->c);
     }
 
+    if (CURRENT_TOKEN && CURRENT_TOKEN->t_type == DELIMITER_TOKEN) forward_token(it, 1);
+
     ANNOT_destroy_summary(&annots);
     var_lookup(name, ctx, smt);
     return base;

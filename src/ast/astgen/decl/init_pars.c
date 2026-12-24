@@ -30,7 +30,11 @@ DEFINE_PARSER(cpl_parse_declaration_value, {
                     const_length = MAX(const_length, act_size++);
                 }
 
-                if (CURRENT_TOKEN) forward_token(it, 1);
+                PARSER_ASSERT(
+                    !CURRENT_TOKEN || CURRENT_TOKEN->t_type != CLOSE_BLOCK_TOKEN, base,
+                    "Expected the '}' token after the declaration value!"
+                );
+                forward_token(it, 1);
                 break;
             }
             case STRING_VALUE_TOKEN: {
@@ -39,6 +43,7 @@ DEFINE_PARSER(cpl_parse_declaration_value, {
                 var_lookup(elem, ctx, smt);
                 list_add(&base->decl_value_node.values, elem);
                 const_length = MAX(const_length, CURRENT_TOKEN->body->len(CURRENT_TOKEN->body) + 1);
+                forward_token(it, 1);
                 break;
             }
             default: {

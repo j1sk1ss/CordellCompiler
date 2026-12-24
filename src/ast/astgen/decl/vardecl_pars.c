@@ -154,6 +154,8 @@ DEFINE_PARSER(cpl_parse_variable_declaration, {
         TPTB_add_as_child(pt_id, base->sinfo.t_id, name->t->body, base->t->flags.ptr ? CONF_get_full_bytness() : SMT_NULL, &smt->t);
     }
 
+    if (CURRENT_TOKEN && CURRENT_TOKEN->t_type == DELIMITER_TOKEN) forward_token(it, 1);
+
     ANNOT_destroy_summary(&annots);
     return base;
 })

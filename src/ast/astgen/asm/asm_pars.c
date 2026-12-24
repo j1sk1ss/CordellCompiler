@@ -19,7 +19,7 @@ DEFINE_PARSER(cpl_parse_asm, {
     base->asm_node.body = body;
 
     PARSER_ASSERT(
-        !consume_token(it, OPEN_BLOCK_TOKEN), base, 
+        !CURRENT_TOKEN || CURRENT_TOKEN->t_type != OPEN_BLOCK_TOKEN, base,
         "Expected the '{' token while parse of the 'asm' statement!"
     );
 

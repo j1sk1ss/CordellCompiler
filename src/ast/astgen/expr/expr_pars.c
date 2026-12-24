@@ -138,6 +138,12 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                         forward_token(it, 1);
                         target = AST_create_node_bt(CREATE_INDEX_TOKEN);
                         data   = cpl_parse_expression(it, ctx, smt, 1);
+                        PARSER_ASSERT_DO(
+                            !data || !CURRENT_TOKEN || CURRENT_TOKEN->t_type != CLOSE_INDEX_TOKEN,
+                            "Expected the ']' token in the indexation operation!",
+                            { AST_unload(left); AST_unload(target); AST_unload(data); }
+                        );
+                        forward_token(it, 1);
                         break;
                     }
                     case OPEN_BRACKET_TOKEN: {
@@ -191,7 +197,6 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                 if (
                     tmp && left->t->t_type == INDEXATION_TOKEN
                 ) left->sinfo.t_id = TPTB_get_indexed_type(tmp->sinfo.t_id, &smt->t);
-                if (data) forward_token(it, 1);
 
                 if (left->t->t_type == CONVERT_TOKEN) {
                     left->conv_node.value = tmp;
@@ -263,7 +268,6 @@ static ast_node_t* _parse_primary(list_iter_t* it, ast_ctx_t* ctx, sym_table_t* 
         switch (CURRENT_TOKEN->t_type) {
             case ANNOTATION_TOKEN: {
                 cpl_parse_annot(it, ctx, smt, 0);
-                forward_token(it, 1);
                 continue;
             }
             case OPEN_BRACKET_TOKEN: {
@@ -281,7 +285,14 @@ static ast_node_t* _parse_primary(list_iter_t* it, ast_ctx_t* ctx, sym_table_t* 
                 ) node = cpl_parse_lambda(it, ctx, smt, 0);
                 else {
                     node = _parse_binary_expression(it, ctx, smt, 0, na == 2 ? 1 : na);
-                    forward_token(it, 1);
+                    if (node) {
+                        PARSER_ASSERT_DO(
+                            !CURRENT_TOKEN || CURRENT_TOKEN->t_type != CLOSE_BRACKET_TOKEN,
+                            "Expected the ')' token after the bracket expression!",
+                            { AST_unload(node); }
+                        );
+                        forward_token(it, 1);
+                    }
                 }
                 if (!node) {
                     PARSE_ERROR("Error during a bracket expression parsing!");
@@ -324,5 +335,7 @@ _primary_resolve_complete: {}
 }
 
 DEFINE_PARSER(cpl_parse_expression, {
-    return _parse_binary_expression(it, ctx, smt, 0, carry);
+    ast_node_t* node = _parse_binary_expression(it, ctx, smt, 0, carry);
+    if (node && !carry && CURRENT_TOKEN && CURRENT_TOKEN->t_type == DELIMITER_TOKEN) forward_token(it, 1);
+    return node;
 })

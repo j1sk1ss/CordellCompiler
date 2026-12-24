@@ -10,5 +10,6 @@ DEFINE_PARSER(cpl_parse_defer, {
     base->defer_node.call = buffer;
 
     PARSER_ASSERT(buffer->t->t_type != CALLING_TOKEN, base, "Defer works only with function calls!");
+    if (CURRENT_TOKEN && CURRENT_TOKEN->t_type == DELIMITER_TOKEN) forward_token(it, 1);
     return base;
 })

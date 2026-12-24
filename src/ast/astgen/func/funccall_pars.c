@@ -17,6 +17,8 @@ DEFINE_PARSER(cpl_parse_call_arguments, {
             forward_token(it, 1);
         }
     }
-    
+
+    PARSER_ASSERT(!CURRENT_TOKEN || CURRENT_TOKEN->t_type != CLOSE_BRACKET_TOKEN, base, "Expected the ')' token after the call arguments!");
+    forward_token(it, 1);
     return base;
 })

@@ -28,7 +28,6 @@ DEFINE_PARSER(cpl_parse_switch, {
     ) {
         if (CURRENT_TOKEN->t_type == ANNOTATION_TOKEN) {
             cpl_parse_annot(it, ctx, smt, carry);
-            forward_token(it, 1);
             continue;
         }
 

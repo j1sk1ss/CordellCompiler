@@ -22,7 +22,6 @@ int cpl_parse_funcdef_args(PARSER_ARGS) {
         }
         else if (CURRENT_TOKEN->t_type == ANNOTATION_TOKEN) {
             cpl_parse_annot(it, ctx, smt, carry);
-            forward_token(it, 1);
             continue;
         }
         else {
@@ -41,6 +40,12 @@ int cpl_parse_funcdef_args(PARSER_ARGS) {
         if (CURRENT_TOKEN->t_type == COMMA_TOKEN) {
             forward_token(it, 1);
         }
+    }
+
+    if (!CURRENT_TOKEN || CURRENT_TOKEN->t_type != CLOSE_BRACKET_TOKEN) {
+        PARSE_ERROR("Error during the argument parsing! Expected the ')' token!");
+        RESTORE_TOKEN_POINT;
+        return 0;
     }
 
     return 1;
@@ -225,13 +230,15 @@ DEFINE_PARSER(cpl_parse_function, {
     ANNOT_destroy_summary(&annots);
 
     /* Prototype detected */
-    if (CURRENT_TOKEN->t_type == DELIMITER_TOKEN) {
+    if (CURRENT_TOKEN && CURRENT_TOKEN->t_type == DELIMITER_TOKEN) {
         if (!FNTB_has_generic_types(name->sinfo.v_id, &smt->f)) {
             foreach (symbol_id_t t_id, &generic_types) {
                 FNTB_register_generic_type(name->sinfo.v_id, t_id, &smt->f);
             }
         }
-        
+
+        forward_token(it, 1);
+
         base->t->t_type = FUNC_PROT_TOKEN;
         stack_pop(&ctx->scopes.stack, NULL);
         stack_pop(&ctx->types, NULL);

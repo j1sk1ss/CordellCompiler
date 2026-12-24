@@ -21,7 +21,6 @@ must handle the provided token.
 Note: ! If you're extending the parser, add a new handler here ! */
 static const handler_t handlers[] = {
     HANDLER(cpl_parse_defer,             0, DEFER_TOKEN),
-    HANDLER(cpl_parse_place,             0, PLACE_TOKEN),
     HANDLER(cpl_parse_contdef,           0, CONTAINER_TOKEN, INTERFACE_TOKEN),
     HANDLER(cpl_parse_annot,             0, ANNOTATION_TOKEN),
     HANDLER(cpl_parse_start,             0, START_TOKEN),
@@ -32,7 +31,6 @@ static const handler_t handlers[] = {
     HANDLER(cpl_parse_while,             0, WHILE_TOKEN),
     HANDLER(cpl_parse_loop,              0, LOOP_TOKEN),
     HANDLER(cpl_parse_break,             0, BREAK_TOKEN),
-    HANDLER(cpl_parse_syscall,           0, SYSCALL_TOKEN),
     HANDLER(cpl_parse_breakpoint,        0, BREAKPOINT_TOKEN),
     HANDLER(cpl_parse_extern,            0, EXTERN_TOKEN),
     HANDLER(cpl_parse_function,          0, FUNC_TOKEN),
@@ -50,6 +48,7 @@ static const handler_t handlers[] = {
         VARIABLE_TOKEN,
         NEGATIVE_TOKEN,          NOT_TOKEN,
         REF_TYPE_TOKEN,          DREF_TYPE_TOKEN,
+        PLACE_TOKEN,             SYSCALL_TOKEN,
         ARR_VARIABLE_TOKEN,
         I0_VARIABLE_TOKEN,       I8_VARIABLE_TOKEN,        I16_VARIABLE_TOKEN, I32_VARIABLE_TOKEN, I64_VARIABLE_TOKEN,
         F32_VARIABLE_TOKEN,      F64_VARIABLE_TOKEN,
@@ -132,6 +131,11 @@ DEFINE_PARSER(cpl_parse_block, {
     stack_top(&ctx->scopes.stack, (void**)&base->sinfo.s_id);
     list_init(&base->block_node.body);
     while (CURRENT_TOKEN && CURRENT_TOKEN->t_type != carry) {
+        if (CURRENT_TOKEN->t_type == ANNOTATION_TOKEN) {
+            cpl_parse_annot(it, ctx, smt, carry);
+            continue;
+        }
+
         ast_node_t* block = cpl_parse_element(it, ctx, smt, carry);
         PARSER_ASSERT_DO(
             CONF_is_parser_error(), "There is a critical error during the block parsing!", 
