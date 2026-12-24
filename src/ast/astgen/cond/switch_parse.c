@@ -9,7 +9,7 @@ DEFINE_PARSER(cpl_parse_switch, {
     stack_top(&ctx->scopes.stack, (void**)&base->sinfo.s_id);
     DUMP_ANNOTATION_TO_NODE(ctx, base);
 
-    forward_token(it, 1);
+    consume_token_after(it, SWITCH_TOKEN);
     ast_node_t* stmt = cpl_parse_expression(it, ctx, smt, 1);
     PARSER_ASSERT(!stmt, base, "Error during the parsing of the 'switch' statement!");
     base->switch_node.cond = stmt;
@@ -20,7 +20,7 @@ DEFINE_PARSER(cpl_parse_switch, {
         "Expected the 'OPEN_BLOCK_TOKEN' token during parse of the 'switch' statement!"
     );
 
-    forward_token(it, 1);
+    consume_token_after(it, OPEN_BLOCK_TOKEN);
     while (
         CURRENT_TOKEN->t_type == CASE_TOKEN    || 
         CURRENT_TOKEN->t_type == DEFAULT_TOKEN ||
@@ -37,8 +37,7 @@ DEFINE_PARSER(cpl_parse_switch, {
 
         DUMP_ANNOTATION_TO_NODE(ctx, case_node);
 
-        if (CURRENT_TOKEN->t_type == CASE_TOKEN) {
-            forward_token(it, 1);
+        if (CURRENT_TOKEN && consume_token_after(it, CASE_TOKEN)) {
             ast_node_t* case_stmt = cpl_parse_expression(it, ctx, smt, 1);
             case_node->case_node.value = case_stmt;
         }
@@ -51,6 +50,6 @@ DEFINE_PARSER(cpl_parse_switch, {
         case_node->case_node.body = case_body;
     }
 
-    forward_token(it, 1);
+    consume_token_after(it, CLOSE_BLOCK_TOKEN);
     return base;
 })

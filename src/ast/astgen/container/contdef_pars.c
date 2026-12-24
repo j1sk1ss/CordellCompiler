@@ -29,7 +29,7 @@ DEFINE_PARSER(cpl_parse_contdef, {
     name->t->t_type = CUSTOM_TYPE_TOKEN;
 
     if (consume_token_before(it, IMPLEMENTS_TOKEN)) {
-        forward_token(it, 1);
+        consume_token_after(it, IMPLEMENTS_TOKEN);
         do {
             symbol_id_t base_tid = type_lookup(CURRENT_TOKEN, ctx, smt);
             PARSER_ASSERT_DO(

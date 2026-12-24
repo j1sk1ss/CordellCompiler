@@ -18,7 +18,7 @@ int cpl_parse_funcdef_args(PARSER_ARGS) {
         }
         else if (CURRENT_TOKEN->t_type == VAR_ARGUMENTS_TOKEN) {
             arg = AST_create_node(CURRENT_TOKEN);
-            forward_token(it, 1);
+            consume_token_after(it, VAR_ARGUMENTS_TOKEN);
         }
         else if (CURRENT_TOKEN->t_type == ANNOTATION_TOKEN) {
             cpl_parse_annot(it, ctx, smt, carry);
@@ -37,9 +37,7 @@ int cpl_parse_funcdef_args(PARSER_ARGS) {
             return 0;
         }
 
-        if (CURRENT_TOKEN->t_type == COMMA_TOKEN) {
-            forward_token(it, 1);
-        }
+        if (CURRENT_TOKEN) consume_token_after(it, COMMA_TOKEN);
     }
 
     if (!CURRENT_TOKEN || CURRENT_TOKEN->t_type != CLOSE_BRACKET_TOKEN) {
@@ -67,7 +65,7 @@ DEFINE_PARSER(cpl_parse_function, {
         base_type = name->t->body->copy(name->t->body);
         AST_unload(name);
         name = AST_create_node(CURRENT_TOKEN);
-        forward_token(it, 1);
+        consume_token_after(it, UNKNOWN_STRING_TOKEN);
     }
     
     PARSER_ASSERT(!name, base, "Can't create a base for the function's name!");
@@ -83,13 +81,14 @@ DEFINE_PARSER(cpl_parse_function, {
     switch (CURRENT_TOKEN->t_type) {
         case OPEN_BRACKET_TOKEN: break;
         case LOWER_TOKEN: {
-            forward_token(it, 1);
+            consume_token_after(it, LOWER_TOKEN);
             do {
                 symbol_id_t t_id = TPTB_add_info(CURRENT_TOKEN->body, args_scope, TYPE_GENERICS, SMT_NULL, 0, 0, 0, &smt->t);
                 if (t_id != NO_SYMBOL_ID) list_add(&generic_types, (void*)t_id);
-                if (consume_token_before(it, COMMA_TOKEN)) forward_token(it, 1);
+                forward_token(it, 1);
+                if (CURRENT_TOKEN) consume_token_after(it, COMMA_TOKEN);
             } while (CURRENT_TOKEN->t_type != LARGER_TOKEN);
-            forward_token(it, 1);
+            consume_token_after(it, LARGER_TOKEN);
             break;
         }
         default: PARSER_ASSERT_DO(
@@ -114,7 +113,7 @@ DEFINE_PARSER(cpl_parse_function, {
     stack_top(&ctx->types, (void**)&preserved_tid);
     stack_push(&ctx->types, (void*)NO_SYMBOL_ID);
 
-    forward_token(it, 1);
+    consume_token_after(it, OPEN_BRACKET_TOKEN);
     PARSER_ASSERT_DO(
         !cpl_parse_funcdef_args(it, ctx, smt, (long)&args->scope_node.body), "Can't parse function's arguments!",
         { AST_unload(base); list_free(&generic_types); ANNOT_destroy_summary(&annots); stack_pop(&ctx->scopes.stack, NULL); }
@@ -122,7 +121,7 @@ DEFINE_PARSER(cpl_parse_function, {
 
     ast_node_t* ret_type = NULL;
     if (consume_token_before(it, RETURN_TYPE_TOKEN)) {
-        forward_token(it, 1);
+        consume_token_after(it, RETURN_TYPE_TOKEN);
         ret_type = AST_create_node(CURRENT_TOKEN);
         ret_type->sinfo.t_id = type_lookup(ret_type->t, ctx, smt);
         if (ret_type->sinfo.t_id != NO_SYMBOL_ID) ret_type->t->t_type  = EXTRACT_TYPE_TYPE(ret_type->sinfo.t_id, smt);
@@ -230,14 +229,12 @@ DEFINE_PARSER(cpl_parse_function, {
     ANNOT_destroy_summary(&annots);
 
     /* Prototype detected */
-    if (CURRENT_TOKEN && CURRENT_TOKEN->t_type == DELIMITER_TOKEN) {
+    if (CURRENT_TOKEN && consume_token_after(it, DELIMITER_TOKEN)) {
         if (!FNTB_has_generic_types(name->sinfo.v_id, &smt->f)) {
             foreach (symbol_id_t t_id, &generic_types) {
                 FNTB_register_generic_type(name->sinfo.v_id, t_id, &smt->f);
             }
         }
-
-        forward_token(it, 1);
 
         base->t->t_type = FUNC_PROT_TOKEN;
         stack_pop(&ctx->scopes.stack, NULL);

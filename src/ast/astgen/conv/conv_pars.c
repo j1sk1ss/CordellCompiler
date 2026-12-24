@@ -4,7 +4,7 @@ DEFINE_PARSER(cpl_parse_conv, {
     ast_node_t* base = AST_create_node(CURRENT_TOKEN);
     PARSER_ASSERT(!base, NULL, "Can't create a base for a cast!");
 
-    forward_token(it, 1);
+    consume_token_after(it, CONVERT_TOKEN);
     symbol_id_t type = type_lookup(CURRENT_TOKEN, ctx, smt);
     PARSER_ASSERT(
         CURRENT_TOKEN && (!TKN_is_builtin_type(CURRENT_TOKEN) && type == NO_SYMBOL_ID), base,

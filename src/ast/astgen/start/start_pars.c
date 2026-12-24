@@ -10,7 +10,7 @@ DEFINE_PARSER(cpl_parse_start, {
     annotations_summary_t annots = { .section = NULL, .salign = SMT_NULL };
     ANNOT_read_annotations(&ctx->annots, &annots); 
 
-    forward_token(it, 1);
+    consume_token_after(it, OPEN_BRACKET_TOKEN);
     list_init(&base->start_node.args);
     PARSER_ASSERT_DO(
         !cpl_parse_funcdef_args(it, ctx, smt, (long)&base->start_node.args), "Can't parse start's arguments!",

@@ -69,9 +69,10 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                         type_node->t->t_type  = EXTRACT_TYPE_TYPE(type, smt);
                     }
 
-                    if (consume_token_before(it, COMMA_TOKEN)) forward_token(it, 1);
+                    forward_token(it, 1);
+                    if (CURRENT_TOKEN) consume_token_after(it, COMMA_TOKEN);
                 } while (CURRENT_TOKEN->t_type != LARGER_TOKEN);
-                forward_token(it, 1);
+                consume_token_after(it, LARGER_TOKEN);
                 break;
             }
             /* Member access */
@@ -139,11 +140,10 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                         target = AST_create_node_bt(CREATE_INDEX_TOKEN);
                         data   = cpl_parse_expression(it, ctx, smt, 1);
                         PARSER_ASSERT_DO(
-                            !data || !CURRENT_TOKEN || CURRENT_TOKEN->t_type != CLOSE_INDEX_TOKEN,
+                            !data || !CURRENT_TOKEN || !consume_token_after(it, CLOSE_INDEX_TOKEN),
                             "Expected the ']' token in the indexation operation!",
                             { AST_unload(left); AST_unload(target); AST_unload(data); }
                         );
-                        forward_token(it, 1);
                         break;
                     }
                     case OPEN_BRACKET_TOKEN: {
@@ -287,11 +287,10 @@ static ast_node_t* _parse_primary(list_iter_t* it, ast_ctx_t* ctx, sym_table_t* 
                     node = _parse_binary_expression(it, ctx, smt, 0, na == 2 ? 1 : na);
                     if (node) {
                         PARSER_ASSERT_DO(
-                            !CURRENT_TOKEN || CURRENT_TOKEN->t_type != CLOSE_BRACKET_TOKEN,
+                            !CURRENT_TOKEN || !consume_token_after(it, CLOSE_BRACKET_TOKEN),
                             "Expected the ')' token after the bracket expression!",
                             { AST_unload(node); }
                         );
-                        forward_token(it, 1);
                     }
                 }
                 if (!node) {
@@ -336,6 +335,6 @@ _primary_resolve_complete: {}
 
 DEFINE_PARSER(cpl_parse_expression, {
     ast_node_t* node = _parse_binary_expression(it, ctx, smt, 0, carry);
-    if (node && !carry && CURRENT_TOKEN && CURRENT_TOKEN->t_type == DELIMITER_TOKEN) forward_token(it, 1);
+    if (node && !carry && CURRENT_TOKEN) consume_token_after(it, DELIMITER_TOKEN);
     return node;
 })

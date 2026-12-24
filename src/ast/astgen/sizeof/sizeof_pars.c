@@ -5,7 +5,7 @@ DEFINE_PARSER(cpl_parse_sizeof, {
     PARSER_ASSERT(!base, NULL, "Can't create a base for the sizeof command!");
     PARSER_ASSERT(!consume_token_before(it, OPEN_BRACKET_TOKEN), base, "Expected the 'OPEN_BRACKET_TOKEN'!");
     
-    forward_token(it, 1);
+    consume_token_after(it, OPEN_BRACKET_TOKEN);
     ast_node_t* body = cpl_parse_expression(it, ctx, smt, 1);
     PARSER_ASSERT(!body, base, "Error during the sizeof body parse! sizeof(<exp>)!");
 
@@ -14,6 +14,6 @@ DEFINE_PARSER(cpl_parse_sizeof, {
         body->sinfo.t_id = type_lookup(body->t, ctx, smt);
     }
 
-    forward_token(it, 1);
+    consume_token_after(it, CLOSE_BRACKET_TOKEN);
     return base;
 })

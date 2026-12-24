@@ -8,7 +8,7 @@ DEFINE_PARSER(cpl_parse_asm, {
         "Expected the '(' token while parse of the 'asm' statement!"
     );
 
-    forward_token(it, 1); 
+    consume_token_after(it, OPEN_BRACKET_TOKEN);
     ast_node_t* args = cpl_parse_call_arguments(it, ctx, smt, 0);
     PARSER_ASSERT(!args, base, "Error during the 'asm' argument value parsing! Provide variables or values.");
     base->asm_node.args = args;
@@ -19,13 +19,13 @@ DEFINE_PARSER(cpl_parse_asm, {
     base->asm_node.body = body;
 
     PARSER_ASSERT(
-        !CURRENT_TOKEN || CURRENT_TOKEN->t_type != OPEN_BLOCK_TOKEN, base,
+        !CURRENT_TOKEN || !consume_token_after(it, OPEN_BLOCK_TOKEN), base,
         "Expected the '{' token while parse of the 'asm' statement!"
     );
 
-    do {
+    while (CURRENT_TOKEN && CURRENT_TOKEN->t_type != CLOSE_BLOCK_TOKEN) {
         PARSER_ASSERT(
-            !consume_token_before(it, STRING_VALUE_TOKEN), base,
+            !CURRENT_TOKEN || CURRENT_TOKEN->t_type != STRING_VALUE_TOKEN, base,
             "Expected a string value in the 'asm's body!"
         );
 
@@ -37,8 +37,13 @@ DEFINE_PARSER(cpl_parse_asm, {
         );
 
         list_add(&body->scope_node.body, arg);
-        consume_token_before(it, COMMA_TOKEN);
-    } while (CURRENT_TOKEN && CURRENT_TOKEN->t_type != CLOSE_BLOCK_TOKEN);
-    forward_token(it, 1);
+        consume_token_after(it, STRING_VALUE_TOKEN);
+        if (CURRENT_TOKEN) consume_token_after(it, COMMA_TOKEN);
+    }
+
+    PARSER_ASSERT(
+        !CURRENT_TOKEN || !consume_token_after(it, CLOSE_BLOCK_TOKEN), base,
+        "Expected the '}' token after the 'asm' body!"
+    );
     return base;
 })

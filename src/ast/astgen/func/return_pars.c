@@ -12,6 +12,6 @@ DEFINE_PARSER(cpl_parse_return, {
         base->return_node.value = value;
     }
 
-    if (CURRENT_TOKEN && CURRENT_TOKEN->t_type == DELIMITER_TOKEN) forward_token(it, 1);
+    if (CURRENT_TOKEN) consume_token_after(it, DELIMITER_TOKEN);
     return base;
 })

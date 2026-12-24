@@ -13,9 +13,9 @@ DEFINE_PARSER(cpl_parse_breakpoint, {
         );
 
         node->breakpoint_node.message = info;
-        forward_token(it, 1);
+        consume_token_after(it, STRING_VALUE_TOKEN);
     }
 
-    forward_token(it, 1);
+    consume_token_after(it, DELIMITER_TOKEN);
     return node;
 })

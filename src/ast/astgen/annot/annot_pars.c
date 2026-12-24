@@ -1,20 +1,19 @@
 #include <ast/astgen/astgen.h>
 
 static int _extract_params_from_brackets(list_iter_t* it, token_t** first, token_t** second) {
-    if (!look_next_token(it) || look_next_token(it)->t_type != OPEN_BRACKET_TOKEN) return 1;
-    forward_token(it, 2);
+    if (!consume_token_before(it, OPEN_BRACKET_TOKEN)) return 1;
+    forward_token(it, 1);
     while (CURRENT_TOKEN && CURRENT_TOKEN->t_type != CLOSE_BRACKET_TOKEN) {
-        if (CURRENT_TOKEN->t_type == COMMA_TOKEN) {
-            forward_token(it, 1);
-            continue;
-        }
+        if (CURRENT_TOKEN && consume_token_after(it, COMMA_TOKEN)) continue;
 
         if (!*first)       *first  = CURRENT_TOKEN;
         else if (!*second) *second = CURRENT_TOKEN;
         forward_token(it, 1);
     }
 
-    return CURRENT_TOKEN != NULL;
+    if (!CURRENT_TOKEN) return 0;
+    consume_token_before(it, CLOSE_BRACKET_TOKEN);
+    return 1;
 }
 
 static void _pack_param(token_t* tkn, ast_ctx_t* ctx, sym_table_t* smt, int allow_variable, annotation_param_t* box) {
@@ -107,8 +106,7 @@ DEFINE_PARSER(cpl_parse_annot, {
     PARSER_ASSERT(!consume_token_before(it, UNKNOWN_STRING_TOKEN), NULL, "Expected a string token after the annotation's start!");
     annotation_t* annot = _parse_annotation_content(it, ctx, smt);
     PARSER_ASSERT(!annot, NULL, "Annotation parse error!");
-    PARSER_ASSERT(!consume_token_before(it, CLOSE_INDEX_TOKEN), NULL, "Expected the ']' token after the annotation!");
-    forward_token(it, 1);
+    PARSER_ASSERT(!consume_token_after(it, CLOSE_INDEX_TOKEN), NULL, "Expected the ']' token after the annotation!");
     stack_push(&ctx->annots, annot);
     return NULL;
 })

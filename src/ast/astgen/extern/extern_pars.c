@@ -4,7 +4,7 @@ DEFINE_PARSER(cpl_parse_extern, {
     ast_node_t* base = AST_create_node(CURRENT_TOKEN);
     PARSER_ASSERT(!base, NULL, "Can't create a base for the extern statement!");
     
-    forward_token(it, 1);
+    consume_token_after(it, EXTERN_TOKEN);
     ast_node_t* arg = NULL;
     symbol_id_t type = type_lookup(CURRENT_TOKEN, ctx, smt);
     if (

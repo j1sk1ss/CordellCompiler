@@ -31,14 +31,15 @@ static symbol_id_t _parse_signature_type(list_iter_t* it, ast_ctx_t* ctx, sym_ta
         return NO_SYMBOL_ID; \
     }
     
-    SIGNATURE_PARSE_ASSERT(!forward_token(it, 1), "Signature type parse error! Expected argument list.");
+    SIGNATURE_PARSE_ASSERT(!consume_token_after(it, OPEN_BRACKET_TOKEN), "Signature type parse error! Expected argument list.");
     while (CURRENT_TOKEN && CURRENT_TOKEN->t_type != CLOSE_BRACKET_TOKEN) {
         symbol_id_t arg_type = _parse_type_id(it, ctx, smt);
         SIGNATURE_PARSE_ASSERT(arg_type == NO_SYMBOL_ID, "Signature type parse error! Unknown argument type.");
 
         list_add(&args, (void*)arg_type);
-        if (consume_token_before(it, COMMA_TOKEN)) {
-            SIGNATURE_PARSE_ASSERT(!forward_token(it, 1), "Signature type parse error! Expected argument type after ','.");
+        forward_token(it, 1);
+        if (CURRENT_TOKEN && consume_token_after(it, COMMA_TOKEN)) {
+            SIGNATURE_PARSE_ASSERT(!CURRENT_TOKEN, "Signature type parse error! Expected argument type after ','.");
             continue;
         }
 
@@ -48,7 +49,10 @@ static symbol_id_t _parse_signature_type(list_iter_t* it, ast_ctx_t* ctx, sym_ta
         );
     }
 
-    SIGNATURE_PARSE_ASSERT(!CURRENT_TOKEN || !forward_token(it, 1), "Signature type parse error! Expected return type.");
+    SIGNATURE_PARSE_ASSERT(
+        !CURRENT_TOKEN || !consume_token_after(it, CLOSE_BRACKET_TOKEN),
+        "Signature type parse error! Expected return type."
+    );
     symbol_id_t ret_type = _parse_type_id(it, ctx, smt);
     SIGNATURE_PARSE_ASSERT(ret_type == NO_SYMBOL_ID, "Signature type parse error! Unknown return type.");
 #undef SIGNATURE_PARSE_ASSERT
@@ -154,7 +158,7 @@ DEFINE_PARSER(cpl_parse_variable_declaration, {
         TPTB_add_as_child(pt_id, base->sinfo.t_id, name->t->body, base->t->flags.ptr ? CONF_get_full_bytness() : SMT_NULL, &smt->t);
     }
 
-    if (CURRENT_TOKEN && CURRENT_TOKEN->t_type == DELIMITER_TOKEN) forward_token(it, 1);
+    if (CURRENT_TOKEN) consume_token_after(it, DELIMITER_TOKEN);
 
     ANNOT_destroy_summary(&annots);
     return base;

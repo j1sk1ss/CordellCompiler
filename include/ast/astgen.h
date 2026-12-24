@@ -43,6 +43,17 @@ static inline int consume_token_before(list_iter_t* it, token_type_t t) {
     return forward_token(it, 1) && ((token_t*)list_iter_current(it))->t_type == t;
 }
 
+/* Check if the current token is consumed.
+   Note: After the check will move a token iterator.
+   Params:
+       - `it` - Iterator.
+       - `t` - Target token's type.
+
+   Returns 1 if a token is consumed, otherwise 0. */
+static inline int consume_token_after(list_iter_t* it, token_type_t t) {
+    return ((token_t*)list_iter_current(it))->t_type == t && forward_token(it, 1);
+}
+
 /* Init an AST context.
    Params:
        - `ctx` - AST context.

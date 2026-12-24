@@ -7,11 +7,12 @@
    Returns an AST node of a type. */
 static DEFINE_PARSER(_parse_array_type, {
     ast_node_t* type = NULL;
-    forward_token(it, 1);
+    consume_token_after(it, COMMA_TOKEN);
     switch (CURRENT_TOKEN->t_type) {
         case ARRAY_TYPE_TOKEN: {
             type = AST_create_node(CURRENT_TOKEN);
-            forward_token(it, 2);
+            consume_token_after(it, ARRAY_TYPE_TOKEN);
+            consume_token_after(it, OPEN_INDEX_TOKEN);
             ast_node_t* arr_size = cpl_parse_expression(it, ctx, smt, carry);
             PARSER_ASSERT_DO(
                 !type || !arr_size || CURRENT_TOKEN->t_type != COMMA_TOKEN, "Can't parse nested array type! Expected the ',' token!", 
@@ -88,7 +89,7 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
     annotations_summary_t annots = { .align = CONF_get_full_bytness(), .section = NULL, .salign = SMT_NULL };
     ANNOT_read_annotations(&ctx->annots, &annots);
 
-    forward_token(it, 1);
+    consume_token_after(it, ARRAY_TYPE_TOKEN);
     ast_node_t* name = AST_create_node(CURRENT_TOKEN);
     PARSER_ASSERT_DO(
         !name, "Can't create a base for the array's name!", 
@@ -101,7 +102,7 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
         { AST_unload(base); ANNOT_destroy_summary(&annots); }
     );
 
-    forward_token(it, 1);
+    consume_token_after(it, OPEN_INDEX_TOKEN);
     ast_node_t* length = cpl_parse_expression(it, ctx, smt, 0);
     PARSER_ASSERT_DO(
         !length, "Can't create a base for the array's size!", 
@@ -163,7 +164,7 @@ DEFINE_PARSER(cpl_parse_array_declaration, {
         SCTB_move_to_section(annots.section, annots.salign, name->sinfo.v_id, SECTION_ELEMENT_VARIABLE, &smt->c);
     }
 
-    if (CURRENT_TOKEN && CURRENT_TOKEN->t_type == DELIMITER_TOKEN) forward_token(it, 1);
+    if (CURRENT_TOKEN) consume_token_after(it, DELIMITER_TOKEN);
 
     ANNOT_destroy_summary(&annots);
     var_lookup(name, ctx, smt);

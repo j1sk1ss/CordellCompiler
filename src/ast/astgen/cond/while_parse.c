@@ -6,7 +6,7 @@ DEFINE_PARSER(cpl_parse_while, {
     
     stack_top(&ctx->scopes.stack, (void**)&base->sinfo.s_id);
     
-    forward_token(it, 1);
+    consume_token_after(it, WHILE_TOKEN);
     ast_node_t* stmt = cpl_parse_expression(it, ctx, smt, 1);
     PARSER_ASSERT(!stmt, base, "Error during parsing process of a condition in the 'while' statement!");
     base->while_node.cond = stmt;

@@ -23,11 +23,9 @@ DEFINE_PARSER(cpl_parse_line_scope, {
 DEFINE_PARSER(cpl_parse_scope, {
     if (carry) SCPTB_push_scope(&smt->sc, &ctx->scopes.stack);
     PARSER_ASSERT_DO(
-        CURRENT_TOKEN->t_type != OPEN_BLOCK_TOKEN, "Expect the '{' token!", 
+        !CURRENT_TOKEN || !consume_token_after(it, OPEN_BLOCK_TOKEN), "Expect the '{' token!",
         { if (carry) stack_pop(&ctx->scopes.stack, NULL); }
     );
-    
-    forward_token(it, 1);
 
     ast_node_t* body = cpl_parse_block(it, ctx, smt, CLOSE_BLOCK_TOKEN);
     PARSER_ASSERT_DO(!body, "Error during parse of a scope block!", { if (carry) stack_pop(&ctx->scopes.stack, NULL); });

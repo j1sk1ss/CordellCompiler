@@ -13,12 +13,9 @@ DEFINE_PARSER(cpl_parse_call_arguments, {
             (*args)++;
         }
 
-        if (CURRENT_TOKEN->t_type == COMMA_TOKEN) {
-            forward_token(it, 1);
-        }
+        if (CURRENT_TOKEN) consume_token_after(it, COMMA_TOKEN);
     }
 
-    PARSER_ASSERT(!CURRENT_TOKEN || CURRENT_TOKEN->t_type != CLOSE_BRACKET_TOKEN, base, "Expected the ')' token after the call arguments!");
-    forward_token(it, 1);
+    PARSER_ASSERT(!CURRENT_TOKEN || !consume_token_after(it, CLOSE_BRACKET_TOKEN), base, "Expected the ')' token after the call arguments!");
     return base;
 })

@@ -13,16 +13,13 @@ DEFINE_PARSER(cpl_parse_declaration_value, {
         PARSER_ASSERT(!base, NULL, "Can't create a base for a declaration value!");
         list_init(&base->decl_value_node.values);
 
-        forward_token(it, 1);
+        consume_token_after(it, ASSIGN_TOKEN);
         switch (CURRENT_TOKEN->t_type) {
             case OPEN_BLOCK_TOKEN: {
                 long long act_size = 0;
-                forward_token(it, 1);
+                consume_token_after(it, OPEN_BLOCK_TOKEN);
                 while (CURRENT_TOKEN && CURRENT_TOKEN->t_type != CLOSE_BLOCK_TOKEN) {
-                    if (CURRENT_TOKEN->t_type == COMMA_TOKEN) {
-                        forward_token(it, 1);
-                        continue;
-                    }
+                    if (CURRENT_TOKEN && consume_token_after(it, COMMA_TOKEN)) continue;
 
                     ast_node_t* elem = cpl_parse_expression(it, ctx, smt, 1);
                     PARSER_ASSERT(!elem, base, "Error during parsing of the array's initial element!");
@@ -31,10 +28,9 @@ DEFINE_PARSER(cpl_parse_declaration_value, {
                 }
 
                 PARSER_ASSERT(
-                    !CURRENT_TOKEN || CURRENT_TOKEN->t_type != CLOSE_BLOCK_TOKEN, base,
+                    !CURRENT_TOKEN || !consume_token_after(it, CLOSE_BLOCK_TOKEN), base,
                     "Expected the '}' token after the declaration value!"
                 );
-                forward_token(it, 1);
                 break;
             }
             case STRING_VALUE_TOKEN: {
@@ -43,7 +39,7 @@ DEFINE_PARSER(cpl_parse_declaration_value, {
                 var_lookup(elem, ctx, smt);
                 list_add(&base->decl_value_node.values, elem);
                 const_length = MAX(const_length, CURRENT_TOKEN->body->len(CURRENT_TOKEN->body) + 1);
-                forward_token(it, 1);
+                consume_token_after(it, STRING_VALUE_TOKEN);
                 break;
             }
             default: {
