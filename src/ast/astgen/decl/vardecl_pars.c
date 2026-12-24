@@ -37,9 +37,8 @@ static symbol_id_t _parse_signature_type(list_iter_t* it, ast_ctx_t* ctx, sym_ta
         SIGNATURE_PARSE_ASSERT(arg_type == NO_SYMBOL_ID, "Signature type parse error! Unknown argument type.");
 
         list_add(&args, (void*)arg_type);
-        forward_token(it, 1);
-        if (consume_token_after(it, COMMA_TOKEN)) {
-            SIGNATURE_PARSE_ASSERT(!CURRENT_TOKEN, "Signature type parse error! Expected argument type after ','.");
+        if (consume_token_before(it, COMMA_TOKEN)) {
+            SIGNATURE_PARSE_ASSERT(!consume_token_after(it, COMMA_TOKEN), "Signature type parse error! Expected argument type after ','.");
             continue;
         }
 

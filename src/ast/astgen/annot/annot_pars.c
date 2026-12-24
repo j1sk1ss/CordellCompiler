@@ -2,7 +2,7 @@
 
 static int _extract_params_from_brackets(list_iter_t* it, token_t** first, token_t** second) {
     if (!consume_token_before(it, OPEN_BRACKET_TOKEN)) return 1;
-    forward_token(it, 1);
+    consume_token_after(it, OPEN_BRACKET_TOKEN);
     while (CURRENT_TOKEN && CURRENT_TOKEN->t_type != CLOSE_BRACKET_TOKEN) {
         if (consume_token_after(it, COMMA_TOKEN)) continue;
 

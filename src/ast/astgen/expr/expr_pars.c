@@ -58,7 +58,7 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                 }
 
                 list_init(&left->func_name_node.generics);
-                forward_token(it, 1);
+                consume_token_after(it, LOWER_TOKEN);
                 do {
                     ast_node_t* type_node = AST_create_node(CURRENT_TOKEN);
                     type = type_lookup(type_node->t, ctx, smt);
@@ -69,8 +69,7 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                         type_node->t->t_type  = EXTRACT_TYPE_TYPE(type, smt);
                     }
 
-                    forward_token(it, 1);
-                    consume_token_after(it, COMMA_TOKEN);
+                    if (consume_token_before(it, COMMA_TOKEN)) consume_token_after(it, COMMA_TOKEN);
                 } while (CURRENT_TOKEN->t_type != LARGER_TOKEN);
                 consume_token_after(it, LARGER_TOKEN);
                 break;
@@ -136,7 +135,7 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                 switch (CURRENT_TOKEN->t_type) {
                     case CONVERT_TOKEN: target = cpl_parse_conv(it, ctx, smt, 0); break;
                     case OPEN_INDEX_TOKEN: {
-                        forward_token(it, 1);
+                        consume_token_after(it, OPEN_INDEX_TOKEN);
                         target = AST_create_node_bt(CREATE_INDEX_TOKEN);
                         data   = cpl_parse_expression(it, ctx, smt, 1);
                         PARSER_ASSERT_DO(
@@ -147,7 +146,7 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                         break;
                     }
                     case OPEN_BRACKET_TOKEN: {
-                        forward_token(it, 1);
+                        consume_token_after(it, OPEN_BRACKET_TOKEN);
                         /* If it was a function addr - convert to a classic funccall */
                         if (left->t->t_type == CALL_ADDR_TOKEN) {
                             left->t->t_type = FUNC_NAME_TOKEN;
@@ -271,7 +270,7 @@ static ast_node_t* _parse_primary(list_iter_t* it, ast_ctx_t* ctx, sym_table_t* 
                 continue;
             }
             case OPEN_BRACKET_TOKEN: {
-                forward_token(it, 1);
+                consume_token_after(it, OPEN_BRACKET_TOKEN);
                 int annot_off = annotation_reserve(ctx);
 
                 symbol_id_t type = type_lookup(CURRENT_TOKEN, ctx, smt);

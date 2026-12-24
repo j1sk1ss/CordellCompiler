@@ -85,8 +85,7 @@ DEFINE_PARSER(cpl_parse_function, {
             do {
                 symbol_id_t t_id = TPTB_add_info(CURRENT_TOKEN->body, args_scope, TYPE_GENERICS, SMT_NULL, 0, 0, 0, &smt->t);
                 if (t_id != NO_SYMBOL_ID) list_add(&generic_types, (void*)t_id);
-                forward_token(it, 1);
-                consume_token_after(it, COMMA_TOKEN);
+                if (consume_token_before(it, COMMA_TOKEN)) consume_token_after(it, COMMA_TOKEN);
             } while (CURRENT_TOKEN->t_type != LARGER_TOKEN);
             consume_token_after(it, LARGER_TOKEN);
             break;
