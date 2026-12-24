@@ -70,7 +70,7 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                     }
 
                     forward_token(it, 1);
-                    if (CURRENT_TOKEN) consume_token_after(it, COMMA_TOKEN);
+                    consume_token_after(it, COMMA_TOKEN);
                 } while (CURRENT_TOKEN->t_type != LARGER_TOKEN);
                 consume_token_after(it, LARGER_TOKEN);
                 break;
@@ -140,7 +140,7 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                         target = AST_create_node_bt(CREATE_INDEX_TOKEN);
                         data   = cpl_parse_expression(it, ctx, smt, 1);
                         PARSER_ASSERT_DO(
-                            !data || !CURRENT_TOKEN || !consume_token_after(it, CLOSE_INDEX_TOKEN),
+                            !data || !consume_token_after(it, CLOSE_INDEX_TOKEN),
                             "Expected the ']' token in the indexation operation!",
                             { AST_unload(left); AST_unload(target); AST_unload(data); }
                         );
@@ -287,7 +287,7 @@ static ast_node_t* _parse_primary(list_iter_t* it, ast_ctx_t* ctx, sym_table_t* 
                     node = _parse_binary_expression(it, ctx, smt, 0, na == 2 ? 1 : na);
                     if (node) {
                         PARSER_ASSERT_DO(
-                            !CURRENT_TOKEN || !consume_token_after(it, CLOSE_BRACKET_TOKEN),
+                            !consume_token_after(it, CLOSE_BRACKET_TOKEN),
                             "Expected the ')' token after the bracket expression!",
                             { AST_unload(node); }
                         );
@@ -335,6 +335,6 @@ _primary_resolve_complete: {}
 
 DEFINE_PARSER(cpl_parse_expression, {
     ast_node_t* node = _parse_binary_expression(it, ctx, smt, 0, carry);
-    if (node && !carry && CURRENT_TOKEN) consume_token_after(it, DELIMITER_TOKEN);
+    if (node && !carry) consume_token_after(it, DELIMITER_TOKEN);
     return node;
 })

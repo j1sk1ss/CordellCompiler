@@ -13,9 +13,9 @@ DEFINE_PARSER(cpl_parse_call_arguments, {
             (*args)++;
         }
 
-        if (CURRENT_TOKEN) consume_token_after(it, COMMA_TOKEN);
+        consume_token_after(it, COMMA_TOKEN);
     }
 
-    PARSER_ASSERT(!CURRENT_TOKEN || !consume_token_after(it, CLOSE_BRACKET_TOKEN), base, "Expected the ')' token after the call arguments!");
+    PARSER_ASSERT(!consume_token_after(it, CLOSE_BRACKET_TOKEN), base, "Expected the ')' token after the call arguments!");
     return base;
 })

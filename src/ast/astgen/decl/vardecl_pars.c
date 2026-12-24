@@ -38,7 +38,7 @@ static symbol_id_t _parse_signature_type(list_iter_t* it, ast_ctx_t* ctx, sym_ta
 
         list_add(&args, (void*)arg_type);
         forward_token(it, 1);
-        if (CURRENT_TOKEN && consume_token_after(it, COMMA_TOKEN)) {
+        if (consume_token_after(it, COMMA_TOKEN)) {
             SIGNATURE_PARSE_ASSERT(!CURRENT_TOKEN, "Signature type parse error! Expected argument type after ','.");
             continue;
         }
@@ -50,7 +50,7 @@ static symbol_id_t _parse_signature_type(list_iter_t* it, ast_ctx_t* ctx, sym_ta
     }
 
     SIGNATURE_PARSE_ASSERT(
-        !CURRENT_TOKEN || !consume_token_after(it, CLOSE_BRACKET_TOKEN),
+        !consume_token_after(it, CLOSE_BRACKET_TOKEN),
         "Signature type parse error! Expected return type."
     );
     symbol_id_t ret_type = _parse_type_id(it, ctx, smt);
@@ -158,7 +158,7 @@ DEFINE_PARSER(cpl_parse_variable_declaration, {
         TPTB_add_as_child(pt_id, base->sinfo.t_id, name->t->body, base->t->flags.ptr ? CONF_get_full_bytness() : SMT_NULL, &smt->t);
     }
 
-    if (CURRENT_TOKEN) consume_token_after(it, DELIMITER_TOKEN);
+    consume_token_after(it, DELIMITER_TOKEN);
 
     ANNOT_destroy_summary(&annots);
     return base;

@@ -37,7 +37,7 @@ int cpl_parse_funcdef_args(PARSER_ARGS) {
             return 0;
         }
 
-        if (CURRENT_TOKEN) consume_token_after(it, COMMA_TOKEN);
+        consume_token_after(it, COMMA_TOKEN);
     }
 
     if (!CURRENT_TOKEN || CURRENT_TOKEN->t_type != CLOSE_BRACKET_TOKEN) {
@@ -86,7 +86,7 @@ DEFINE_PARSER(cpl_parse_function, {
                 symbol_id_t t_id = TPTB_add_info(CURRENT_TOKEN->body, args_scope, TYPE_GENERICS, SMT_NULL, 0, 0, 0, &smt->t);
                 if (t_id != NO_SYMBOL_ID) list_add(&generic_types, (void*)t_id);
                 forward_token(it, 1);
-                if (CURRENT_TOKEN) consume_token_after(it, COMMA_TOKEN);
+                consume_token_after(it, COMMA_TOKEN);
             } while (CURRENT_TOKEN->t_type != LARGER_TOKEN);
             consume_token_after(it, LARGER_TOKEN);
             break;
@@ -229,7 +229,7 @@ DEFINE_PARSER(cpl_parse_function, {
     ANNOT_destroy_summary(&annots);
 
     /* Prototype detected */
-    if (CURRENT_TOKEN && consume_token_after(it, DELIMITER_TOKEN)) {
+    if (consume_token_after(it, DELIMITER_TOKEN)) {
         if (!FNTB_has_generic_types(name->sinfo.v_id, &smt->f)) {
             foreach (symbol_id_t t_id, &generic_types) {
                 FNTB_register_generic_type(name->sinfo.v_id, t_id, &smt->f);

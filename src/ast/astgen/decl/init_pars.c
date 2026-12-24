@@ -19,7 +19,7 @@ DEFINE_PARSER(cpl_parse_declaration_value, {
                 long long act_size = 0;
                 consume_token_after(it, OPEN_BLOCK_TOKEN);
                 while (CURRENT_TOKEN && CURRENT_TOKEN->t_type != CLOSE_BLOCK_TOKEN) {
-                    if (CURRENT_TOKEN && consume_token_after(it, COMMA_TOKEN)) continue;
+                    if (consume_token_after(it, COMMA_TOKEN)) continue;
 
                     ast_node_t* elem = cpl_parse_expression(it, ctx, smt, 1);
                     PARSER_ASSERT(!elem, base, "Error during parsing of the array's initial element!");
@@ -28,7 +28,7 @@ DEFINE_PARSER(cpl_parse_declaration_value, {
                 }
 
                 PARSER_ASSERT(
-                    !CURRENT_TOKEN || !consume_token_after(it, CLOSE_BLOCK_TOKEN), base,
+                    !consume_token_after(it, CLOSE_BLOCK_TOKEN), base,
                     "Expected the '}' token after the declaration value!"
                 );
                 break;

@@ -37,7 +37,7 @@ DEFINE_PARSER(cpl_parse_switch, {
 
         DUMP_ANNOTATION_TO_NODE(ctx, case_node);
 
-        if (CURRENT_TOKEN && consume_token_after(it, CASE_TOKEN)) {
+        if (consume_token_after(it, CASE_TOKEN)) {
             ast_node_t* case_stmt = cpl_parse_expression(it, ctx, smt, 1);
             case_node->case_node.value = case_stmt;
         }

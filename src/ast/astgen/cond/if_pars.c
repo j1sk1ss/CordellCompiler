@@ -19,7 +19,7 @@ DEFINE_PARSER(cpl_parse_if, {
     PARSER_ASSERT(!tbranch, base, "Error during the 'then' branch parsing in the 'if' statement!");
     base->if_node.then_branch = tbranch;
 
-    if (CURRENT_TOKEN && consume_token_after(it, ELSE_TOKEN)) {
+    if (consume_token_after(it, ELSE_TOKEN)) {
         ast_node_t* fbranch = NULL;
         switch (CURRENT_TOKEN->t_type) {
             case OPEN_BLOCK_TOKEN: fbranch = cpl_parse_scope(it, ctx, smt, 1);          break;

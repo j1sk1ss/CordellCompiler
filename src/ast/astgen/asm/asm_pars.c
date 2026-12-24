@@ -19,7 +19,7 @@ DEFINE_PARSER(cpl_parse_asm, {
     base->asm_node.body = body;
 
     PARSER_ASSERT(
-        !CURRENT_TOKEN || !consume_token_after(it, OPEN_BLOCK_TOKEN), base,
+        !consume_token_after(it, OPEN_BLOCK_TOKEN), base,
         "Expected the '{' token while parse of the 'asm' statement!"
     );
 
@@ -38,11 +38,11 @@ DEFINE_PARSER(cpl_parse_asm, {
 
         list_add(&body->scope_node.body, arg);
         consume_token_after(it, STRING_VALUE_TOKEN);
-        if (CURRENT_TOKEN) consume_token_after(it, COMMA_TOKEN);
+        consume_token_after(it, COMMA_TOKEN);
     }
 
     PARSER_ASSERT(
-        !CURRENT_TOKEN || !consume_token_after(it, CLOSE_BLOCK_TOKEN), base,
+        !consume_token_after(it, CLOSE_BLOCK_TOKEN), base,
         "Expected the '}' token after the 'asm' body!"
     );
     return base;

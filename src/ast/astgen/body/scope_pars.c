@@ -23,7 +23,7 @@ DEFINE_PARSER(cpl_parse_line_scope, {
 DEFINE_PARSER(cpl_parse_scope, {
     if (carry) SCPTB_push_scope(&smt->sc, &ctx->scopes.stack);
     PARSER_ASSERT_DO(
-        !CURRENT_TOKEN || !consume_token_after(it, OPEN_BLOCK_TOKEN), "Expect the '{' token!",
+        !consume_token_after(it, OPEN_BLOCK_TOKEN), "Expect the '{' token!",
         { if (carry) stack_pop(&ctx->scopes.stack, NULL); }
     );
 
