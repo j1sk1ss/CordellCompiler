@@ -130,10 +130,12 @@ int PP_register_define(const char* p, deftb_t* macros);
    more source lines appended to `in`. */
 int PP_resolve_defines(char** in, size_t* in_cap, char** out, size_t* out_cap, deftb_t* dctx);
 
+/* Structure which helps to hind headers
+   that were used in the file */
 typedef struct {
     const char* bpath; /* User include directory (-I)                  */
     const char* spath; /* Compiler-provided standard library directory */
-} finder_ctx_t;
+} header_finder_ctx_t;
 
 /* Predefine a macro with the provided replacement value.
    Params:
@@ -161,6 +163,6 @@ int PP_predefine_flag(deftb_t* macros, char* name);
        - `macros` - Macro table.
 
    Returns temporary output file descriptor on success, otherwise -1. */
-int PP_perform(int fd, finder_ctx_t* fctx, pp_ctx_t* ppctx, deftb_t* macros);
+int PP_perform(int fd, header_finder_ctx_t* fctx, pp_ctx_t* ppctx, deftb_t* macros);
 
 #endif

@@ -49,7 +49,7 @@ int main(int argc, char* argv[]) {
 
     CONF_set_config((config_t){ .compilation_flags.debug = 1 });
 
-    finder_ctx_t finctx = { .bpath = argv[2] };
+    header_finder_ctx_t finctx = { .bpath = argv[2] };
     
     deftb_t macros;
     MCTB_init(&macros);

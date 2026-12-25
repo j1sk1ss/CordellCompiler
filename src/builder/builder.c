@@ -37,7 +37,15 @@ static const char* _disabled_backend(arch_type_t target) {
     }
 }
 
-static int _generate_ast(options_t* opts, ast_ctx_t* sctx, sym_table_t* smt, deftb_t* macros, list_t* ttokens) {
+static void _close_code_files(list_t* files) {
+    foreach (int fd, files) {
+        if (fd >= 0) close(fd);
+    }
+
+    list_free(files);
+}
+
+static int _open_code_files(options_t* opts, list_t* out) {
     foreach (char* input_file, &opts->locations.files) {
         int fd = open(input_file, O_RDONLY);
         if (fd < 0) {
@@ -45,75 +53,113 @@ static int _generate_ast(options_t* opts, ast_ctx_t* sctx, sym_table_t* smt, def
             return 0;
         }
 
-        finder_ctx_t finctx = {
-            .bpath = opts->locations.include,
-            .spath = opts->locations.stdlib
-        };
+        if (!list_add(out, (void*)(long)fd)) {
+            fprintf(stderr, "Can't save input file descriptor\n");
+            close(fd);
+            return 0;
+        }
+    }
 
+    return 1;
+}
+
+static int _run_pp(options_t* opts, deftb_t* macros, list_t* files /* NOTE: this is a list of FileDescriptors!!! */ ) {
+    header_finder_ctx_t finctx = {
+        .bpath = opts->locations.include,
+        .spath = opts->locations.stdlib
+    };
+
+    foreach (int fd, files) {
         pp_ctx_t ppctx;
         PP_init_pp_ctx(&ppctx);
 
-        fd = PP_perform(fd, &finctx, &ppctx, macros);
-        if (fd < 0) {
-            fprintf(stderr, "Failed to preprocess %s\n", input_file);
+        int ffd = PP_perform(fd, &finctx, &ppctx, macros);
+        if (ffd < 0) {
+            fprintf(stderr, "Failed to preprocess %d\n", fd);
             return 0;
         }
 
-        if (opts->flags.preprocess_only) {
-            FILE* output = stdout;
-            if (opts->locations.output) {
-                output = fopen(opts->locations.output, "w");
-                if (!output) {
-                    fprintf(stderr, "Can't open output file %s: %s\n", opts->locations.output, strerror(errno));
-                    close(fd);
-                    return 0;
-                }
-            }
-
-            if (!BUILD_copy_fd_to_stream(fd, output)) {
-                fprintf(stderr, "Can't write preprocessed output for %s\n", input_file);
-                if (output != stdout) fclose(output);
-                close(fd);
+        if (!opts->flags.preprocess_only) {
+            if (!list_replace(files, (void*)(long)fd, (void*)(long)ffd)) {
+                close(ffd);
                 return 0;
             }
 
-            if (output != stdout) fclose(output);
             close(fd);
             continue;
         }
 
+        FILE* output = stdout;
+        if (opts->locations.output) {
+            output = fopen(opts->locations.output, "w");
+            if (!output) {
+                fprintf(stderr, "Can't open output file %s: %s\n", opts->locations.output, strerror(errno));
+                close(ffd);
+                return 0;
+            }
+        }
+
+        if (!BUILD_copy_fd_to_stream(ffd, output)) {
+            fprintf(stderr, "Can't write preprocessed output for %d\n", fd);
+            if (output != stdout) fclose(output);
+            close(ffd);
+            return 0;
+        }
+
+        if (output != stdout) fclose(output);
+        if (!list_replace(files, (void*)(long)fd, (void*)(long)-1)) {
+            close(ffd);
+            return 0;
+        }
+
+        close(fd);
+        close(ffd);
+    }
+
+    return 1;
+}
+
+static int _tokenize_files(list_t* files, list_t* out) {
+    foreach (int fd, files) {
         list_t* tokens = (list_t*)mm_malloc(sizeof(list_t));
         if (!tokens) {
             fprintf(stderr, "Can't allocate token list\n");
-            close(fd);
             return 0;
         }
 
         list_init(tokens);
-        if (!list_push_back(ttokens, tokens)) {
+        if (!list_push_back(out, tokens)) {
             mm_free(tokens);
             fprintf(stderr, "Can't save token list\n");
-            close(fd);
             return 0;
         }
 
-        if (!TKN_tokenize(fd, tokens) || !list_size(tokens)) {
+        if (
+            !TKN_tokenize(fd, tokens) || 
+            !list_size(tokens)
+        ) {
             fprintf(stderr, "ERROR! tkn == NULL!\n");
-            close(fd);
             return 0;
         }
 
         MRKP_mnemonics(tokens);
         MRKP_variables(tokens);
 
-        if (!AST_parse_tokens(tokens, sctx, smt)) {
-            fprintf(stderr, "AST tree creation error!\n");
-            close(fd);
-            return 0;
-        }
-
+        if (!list_replace(files, (void*)(long)fd, (void*)(long)-1)) return 0;
         close(fd);
     }
+
+    return 1;
+}
+
+static int _generate_ast(ast_ctx_t* sctx, sym_table_t* smt, list_t* ttokens) {
+    foreach (list_t* tokens, ttokens) {
+        if (!AST_parse_tokens(tokens, sctx, smt)) {
+            fprintf(stderr, "AST tree creation error!\n");
+            return 0;
+        }
+    }
+
     return 1;
 }
 
@@ -203,9 +249,10 @@ _predefine_64size: {}
         MCTB_put_define(define->name,  define->value,  &macros);
     }
 
-    list_t token_lists, object_files;
+    list_t token_lists, object_files, code_files;
     list_init(&token_lists);
     list_init(&object_files);
+    list_init(&code_files);
 
     sym_table_t smt;
     SMT_init(&smt);
@@ -213,7 +260,15 @@ _predefine_64size: {}
     ast_ctx_t sctx;
     AST_init_ctx(&sctx);
 
-    if (!_generate_ast(&options, &sctx, &smt, &macros, &token_lists)) {
+    if (
+        !_open_code_files(&options, &code_files)         ||
+        !_run_pp(&options, &macros, &code_files)         ||
+        (!options.flags.preprocess_only && (
+            !_tokenize_files(&code_files, &token_lists)  ||
+            !_generate_ast(&sctx, &smt, &token_lists)
+        ))
+    ) {
+        _close_code_files(&code_files);
         BUILD_unload_token_lists(&token_lists);
         AST_unload_ctx(&sctx);
         SMT_unload(&smt);
@@ -224,6 +279,7 @@ _predefine_64size: {}
     }
 
     if (options.flags.preprocess_only) {
+        _close_code_files(&code_files);
         AST_unload_ctx(&sctx);
         SMT_unload(&smt);
         goto _exit;
@@ -568,6 +624,7 @@ _predefine_64size: {}
     AST_unload_ctx(&sctx);
 
     SMT_unload(&smt);
+    _close_code_files(&code_files);
 
 _exit: {}
 

@@ -91,7 +91,7 @@ int main(int argc, char* argv[]) {
             return 1;
         }
 
-        finder_ctx_t finctx = { .bpath = include_root };
+        header_finder_ctx_t finctx = { .bpath = include_root };
         
         deftb_t macros;
         MCTB_init(&macros);

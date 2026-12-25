@@ -48,7 +48,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    finder_ctx_t finctx = { .bpath = argv[2] };
+    header_finder_ctx_t finctx = { .bpath = argv[2] };
 
     deftb_t macros;
     MCTB_init(&macros);

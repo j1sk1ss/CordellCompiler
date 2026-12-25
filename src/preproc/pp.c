@@ -117,7 +117,7 @@ static int _try_push_relative(sstack_t* st, const char* curr_name, char* inc_nam
        - `is_system` - Whether include uses system-style '<...>' form.
    
    Returns 1 if the include file was found and pushed. */
-static int _push_include(const char* curr_name, sstack_t* st, finder_ctx_t* fctx, char* inc_name, int is_system) {
+static int _push_include(const char* curr_name, sstack_t* st, header_finder_ctx_t* fctx, char* inc_name, int is_system) {
     if (!st || !inc_name || !*inc_name) return 0;
     if (inc_name[0] == '/') {
         return _try_push_path(st, inc_name) ? 1 : 0;
@@ -221,7 +221,7 @@ int PP_predefine_flag(deftb_t* macros, char* name) {
     return MCTB_put_define(name, "1", macros);
 }
 
-int PP_perform(int fd, finder_ctx_t* fctx, pp_ctx_t* ppctx, deftb_t* macros) {
+int PP_perform(int fd, header_finder_ctx_t* fctx, pp_ctx_t* ppctx, deftb_t* macros) {
     ppctx->fd = fd;
     int ffd = PP_create_tmp_file();
     if (ffd < 0) return -1;
