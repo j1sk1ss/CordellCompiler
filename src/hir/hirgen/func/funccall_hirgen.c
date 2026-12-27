@@ -157,6 +157,8 @@ hir_subject_t* HIR_generate_funccall(ast_node_t* node, hir_ctx_t* ctx, sym_table
 
     ast_node_t* callee = node->call_node.callee;
     func_info_t fi = { .id = NO_SYMBOL_ID, 0 };
+    hir_subject_t* self_ptr = NULL;
+
     if ( /* Get function from the expression */
         callee->t->t_type != FUNC_NAME_TOKEN ||
         !FNTB_get_info_id(callee->sinfo.v_id, &fi, &smt->f)
@@ -165,16 +167,35 @@ hir_subject_t* HIR_generate_funccall(ast_node_t* node, hir_ctx_t* ctx, sym_table
         type_info_t self_ti;
         int vtable_index;
         ast_node_t* self_node = node->call_node.self;
+
+        if (self_node) {
+            /* Pass embedded containers by their field address. */
+            if (
+                self_node->t->t_type == MEMBER_ACCESS_TOKEN &&
+                TPTB_get_info_id(self_node->sinfo.t_id, &self_ti, &smt->t) && !self_ti.ptr
+            ) self_ptr = HIR_point_to_field(self_node, ctx, &self_ti, smt);
+            else self_ptr = HIR_generate_elem(self_node, ctx, smt);
+
+            if (!self_ptr) {
+                HIRGEN_ERROR(ctx, "Self argument generation error (AST -> HIR)!");
+                return NULL;
+            }
+
+            if (!self_ptr->ptr) {
+                hir_subject_t* self = self_ptr;
+                self_ptr = HIR_reference_subject(self, smt, 1);
+                HIR_BLOCK2(ctx, HIR_REF, self_ptr, self);
+            }
+        }
+
         if ( /* Get function from the virtual table */
-            self_node                                                                                    && /* it has self node  */
-            TPTB_get_info_id(TPTB_resolve_parent(self_node->sinfo.t_id, &smt->t), &self_ti, &smt->t)   && /* self has a type   */
-            ((vtable_index = TPTB_get_vtable_index(self_ti.id, callee->sinfo.v_id, &smt->t)) != SMT_NULL) /* call is a method  */
+            self_node &&
+            TPTB_get_info_id(TPTB_resolve_parent(self_node->sinfo.t_id, &smt->t), &self_ti, &smt->t) &&
+            (vtable_index = TPTB_get_vtable_index(self_ti.id, callee->sinfo.v_id, &smt->t)) != SMT_NULL
         ) {
-            hir_subject_t *self = HIR_generate_elem(self_node, ctx, smt), *ref_self = !self->ptr ? HIR_reference_subject(self, smt, 1) : self;
-            if (self != ref_self) HIR_BLOCK2(ctx, HIR_REF, ref_self, self);
             hir_subject_t* vtable_entry = HIR_add_to_subject(
-                HIR_gdref_subject(ref_self, smt, ctx, 1),        /* pointer to the first virtual method */
-                smt, vtable_index * CONF_get_full_bytness(), ctx /* move to the target method           */
+                HIR_gdref_subject(HIR_copy_subject(self_ptr), smt, ctx, 1),
+                smt, vtable_index * CONF_get_full_bytness(), ctx
             );
             call_subj = HIR_gdref_subject(vtable_entry, smt, ctx, 1);
         } /* Get function from the name */
@@ -192,6 +213,11 @@ hir_subject_t* HIR_generate_funccall(ast_node_t* node, hir_ctx_t* ctx, sym_table
     }
 
     hir_subject_t* args = HIR_SUBJ_LIST();
+    if (self_ptr) {
+        HIR_BLOCK1(ctx, HIR_VRUSE, self_ptr);
+        list_add(&args->storage.list.h, HIR_copy_subject(self_ptr));
+    }
+
     foreach (ast_node_t* arg, &node->call_node.args->call_args_node.args) {
         hir_subject_t* el = HIR_generate_elem(arg, ctx, smt);
         if (!el) {

@@ -90,8 +90,7 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
 
                 type_info_t c_ti;
                 TPTB_get_info_id(field_type, &c_ti, &smt->t);
-                /* If this type is a method, we must stop going, remember
-                   existed chain in the 'left' as a self pointer. */
+                /* Keep the receiver expression for self methods. */
                 if (c_ti.t == TYPE_METHOD) {
                     member->sinfo.v_id = c_ti.body.method.f_id;
                     member->t->t_type  = CALL_ADDR_TOKEN;
@@ -154,33 +153,6 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
 
                         target = AST_create_node_bt(CREATE_CALL_TOKEN);
                         data   = cpl_parse_call_arguments(it, ctx, smt, 0);
-                        if (self) {
-#define WRAP_REFERENCE_NODE(nd) do {                                                             \
-        ast_node_t* __pp = AST_create_node_bt(TKN_create_token(REF_TYPE_TOKEN, "ref", NULL));    \
-        if (__pp) __pp->unary_node.operand = nd;                                                 \
-        nd = __pp;                                                                               \
-    } while (0)
-                            target->call_node.self = self;
-                            type_info_t self_ti;
-                            TPTB_get_info_id(self->sinfo.t_id, &self_ti, &smt->t);
-                            variable_info_t self_vi;
-                            int self_is_field = self->t && self->t->t_type == MEMBER_ACCESS_TOKEN;
-                            if (
-                                (
-                                    VRTB_find_by_type_id(self_ti.id, &self_vi, &smt->v) && !self_vi.vfs.ptr &&
-                                    self_is_field
-                                ) ||
-                                (
-                                    self->t                             &&
-                                    !self->t->flags.ptr                 && /* If self doesn't referenced                       */
-                                    self->t->t_type != INDEXATION_TOKEN && /* Any indexation operation already have referenced */
-                                    !self_is_field                         /* And this isn't a field in a container            */
-                                )
-                            ) WRAP_REFERENCE_NODE(self);
-                            if (data) list_push_front(&data->call_args_node.args, self);
-                            self = NULL;
-                        }
-#undef WRAP_REFERENCE_NODE
                         break;
                     }
                     default: break;
@@ -197,16 +169,16 @@ static ast_node_t* _parse_binary_expression(list_iter_t* it, ast_ctx_t* ctx, sym
                     tmp && left->t->t_type == INDEXATION_TOKEN
                 ) left->sinfo.t_id = TPTB_get_indexed_type(tmp->sinfo.t_id, &smt->t);
 
-                if (left->t->t_type == CONVERT_TOKEN) {
-                    left->conv_node.value = tmp;
-                }
+                if (left->t->t_type == CONVERT_TOKEN) left->conv_node.value = tmp;
                 else if (left->t->t_type == INDEXATION_TOKEN) {
                     left->indexation_node.target = tmp;
-                    left->indexation_node.index = data;
+                    left->indexation_node.index  = data;
                 }
                 else if (left->t->t_type == CALLING_TOKEN) {
                     left->call_node.callee = tmp;
-                    left->call_node.args = data;
+                    left->call_node.args   = data;
+                    left->call_node.self   = self;
+                    self = NULL;
                 }
 
                 annotation_unreserve(ctx, annot_off);
@@ -254,7 +226,6 @@ _stop_expression_parsing: {}
     DUMP_ANNOTATION_TO_NODE(ctx, left);
     return left;
 }
-#undef WRAP_REFERENCE_NODE
 
 static ast_node_t* _parse_primary(list_iter_t* it, ast_ctx_t* ctx, sym_table_t* smt, int na) {
     SAVE_TOKEN_POINT;

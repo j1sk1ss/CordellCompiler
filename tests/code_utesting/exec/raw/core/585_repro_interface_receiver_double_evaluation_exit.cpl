@@ -1,0 +1,30 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ The virtual call must evaluate idx() once, even with an empty override. /:
+glob i32 calls = 0;
+
+function idx() -> i32 {
+    calls += 1;
+    return 0;
+}
+
+interface I {
+    @[self] function f(ptr I self) -> i0;
+}
+
+container A implements I {
+    @[override] function f(ptr A self) -> i0 {}
+}
+
+start() {
+    A a;
+    arr items[1, ptr I];
+    items[0] = ref a;
+    items[idx()].f();
+    exit calls as u8;
+}
+
+:/ OUTPUT
+@exit_code=1
+/:

@@ -1,0 +1,42 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ The vtable lookup and self argument must share the result of select583().
+A second evaluation would send the call to the other object. /:
+glob i32 calls583 = 0;
+
+@[inline(never)]
+function select583() -> i32 {
+    calls583 += 1;
+    if calls583 == 1; { return 0; }
+    return 1;
+}
+
+interface target583 {
+    @[self] function touch(ptr target583 self) -> i0;
+}
+
+container impl583 implements target583 {
+    i32 hits;
+    @[override] function touch(ptr impl583 self) -> i0;
+}
+
+function impl583::touch(ptr impl583 self) -> i0 { self.hits += 1; }
+
+start() {
+    impl583 left;
+    impl583 right;
+    left.hits = 0;
+    right.hits = 0;
+    arr items[2, ptr target583];
+    items[0] = ref left;
+    items[1] = ref right;
+    items[select583()].touch();
+    if calls583 != 1; { exit 1; }
+    if left.hits != 1 || right.hits != 0; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:
