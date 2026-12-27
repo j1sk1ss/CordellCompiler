@@ -1,0 +1,28 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+glob i32 calls = 0;
+
+function step() -> i32 {
+    calls += 1;
+    return 7;
+}
+
+interface I {
+    @[self] function f(ptr I self, i32 x = step()) -> i0;
+}
+
+container A implements I {
+    @[override] function f(ptr A self, i32 x = step()) -> i0 {}
+}
+
+start() {
+    A a;
+    ptr I p = ref a;
+    p.f();
+    exit calls as u8;
+}
+
+:/ OUTPUT
+@exit_code=1
+/:

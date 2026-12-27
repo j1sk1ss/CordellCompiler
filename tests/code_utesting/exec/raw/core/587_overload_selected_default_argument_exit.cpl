@@ -1,0 +1,32 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Only the selected overload should supply the omitted argument. /:
+glob i32 calls587 = 0;
+
+function step587(i32 digit) -> i32 {
+    calls587 = calls587 * 10 + digit;
+    return digit;
+}
+
+function pick587(i8 x, i32 y = step587(3i32)) -> i32 {
+    return (x as i32) + y;
+}
+
+function pick587(i32 x, i32 y = step587(7i32)) -> i32 {
+    return x - y;
+}
+
+start() {
+    i32 a = pick587(11i8);
+    if calls587 != 3 || a != 14; { exit 1; }
+    i32 b = pick587(11i32);
+    if calls587 != 37 || b != 4; { exit 2; }
+    i32 c = pick587(11i32, 2i32);
+    if calls587 != 37 || c != 9; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

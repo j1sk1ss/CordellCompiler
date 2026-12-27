@@ -1,0 +1,39 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Evaluate the interface default once and only when delta is omitted. /:
+glob i32 calls580 = 0;
+
+function step580() -> i32 {
+    calls580 += 1;
+    return 7;
+}
+
+interface counter580 {
+    @[self] function add(ptr counter580 self, i32 delta = step580()) -> i0;
+}
+
+container impl580 implements counter580 {
+    i32 value;
+    @[override] function add(ptr impl580 self, i32 delta = step580()) -> i0;
+}
+
+function impl580::add(ptr impl580 self, i32 delta = step580()) -> i0 {
+    self.value += delta;
+}
+
+start() {
+    impl580 item;
+    item.value = 11;
+    ptr counter580 counter = ref item;
+    counter.add(3i32);
+    if calls580 != 0 || item.value != 14; { exit 1; }
+    counter.add();
+    if calls580 != 1; { exit 2; }
+    if item.value != 21; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

@@ -104,45 +104,46 @@ static ret_type_t _resolve_function_overload(hir_subject_t* callee, func_info_t*
 
     list_t funcs;
     list_init(&funcs);
-    if (
-        FNTB_collect_info(target_fi->name, target_fi->s_id, &funcs, &smt->f, &smt->sc) && 
-        list_size(&funcs) > 1
-    ) {
-        func_info_t* resolved = NULL;
-        int most_fit = -999, arg_count = list_size(&args->storage.list.h);
-        foreach (func_info_t* func, &funcs) {
-            int fargs = func->args ? list_size(&func->args->scope_node.body) : 0;
+    if (!FNTB_collect_info(target_fi->name, target_fi->s_id, &funcs, &smt->f, &smt->sc)) info.f_id = callee->storage.str.s_id;
+    else {
+        if (list_size(&funcs) == 1) info.f_id = ((func_info_t*)list_get_head(&funcs))->id;
+        else {
+            func_info_t* resolved = NULL;
+            int most_fit = -999, arg_count = list_size(&args->storage.list.h);
+            foreach (func_info_t* func, &funcs) {
+                int fargs = func->args ? list_size(&func->args->scope_node.body) : 0;
 
-            int arg_index = 0, fits = 0; 
-            if (arg_count == fargs) fits++;
-            void** fl_args = list_flatten(&args->storage.list.h);
-            if (fl_args) {
-                fn_iterate_args (func) {
-                    if (arg_count <= arg_index || arg->t->t_type == VAR_ARGUMENTS_TOKEN) break;
-                    hir_subject_t* hir_arg = (hir_subject_t*)fl_args[arg_index++];
-                    if (hir_arg) switch (arg->t->t_type) {
-                        case CUSTOM_TYPE_TOKEN: fits += _fit_custom_type(arg, hir_arg, smt); break;
-                        default:                fits += _fit_arg_shape(arg, hir_arg);        break;
+                int arg_index = 0, fits = 0;
+                if (arg_count == fargs) fits++;
+                void** fl_args = list_flatten(&args->storage.list.h);
+                if (fl_args) {
+                    fn_iterate_args (func) {
+                        if (arg_count <= arg_index || arg->t->t_type == VAR_ARGUMENTS_TOKEN) break;
+                        hir_subject_t* hir_arg = (hir_subject_t*)fl_args[arg_index++];
+                        if (hir_arg) switch (arg->t->t_type) {
+                            case CUSTOM_TYPE_TOKEN: fits += _fit_custom_type(arg, hir_arg, smt); break;
+                            default:                fits += _fit_arg_shape(arg, hir_arg);        break;
+                        }
                     }
+
+                    mm_free(fl_args);
                 }
 
-                mm_free(fl_args);
+                if (fits > most_fit) {
+                    resolved = func;
+                    most_fit = fits;
+                }
             }
 
-            if (fits > most_fit) {
-                resolved = func;
-                most_fit = fits;
+            if (resolved) {
+                if (resolved->rtype) info = _convert_type_to_htype(resolved->rtype->sinfo.t_id, smt);
+                info.f_id = resolved->id;
+                callee->storage.str.s_id = resolved->id;
             }
-        }
-
-        if (resolved) {
-            if (resolved->rtype) info = _convert_type_to_htype(resolved->rtype->sinfo.t_id, smt);
-            callee->storage.str.s_id = resolved->id;
         }
     }
 
     list_free(&funcs);
-    info.f_id = callee->storage.str.s_id;
     return info;
 }
 
