@@ -395,9 +395,8 @@ static int _validate_selected_instuction(cfg_block_t* bb, sym_table_t* smt) {
 }
 
 typedef struct {
-    map_t      block_alignment;
-    set_t      broken_funcs;
-    cfg_ctx_t* cctx;
+    map_t block_alignment;
+    set_t aligned_funcs;
 } stack_alignment_ctx_t;
 
 static inline long _stack_alignment_mod(long alignment) {
@@ -423,111 +422,37 @@ static inline int _is_esp_adjustment(lir_block_t* lh, lir_operation_t op) {
     );
 }
 
-static inline long _esp_adjustment_value(lir_block_t* lh, lir_operation_t op) {
-    if (!_is_esp_adjustment(lh, op)) return 0;
-    return lh->targ->storage.cnst.value;
-}
+static inline int _requires_alignment(lir_block_t* lh, sym_table_t* smt, set_t* aligned_funcs) {
+    if (!LIR_is_fcall(lh->op) && !LIR_is_tailcall(lh)) return 0;
+    if (!lh->farg || lh->farg->t != LIR_FNAME) return 0;
 
-static int _insert_block_before_call(cfg_block_t* bb, lir_block_t* block, lir_block_t* call) {
-    if (!block || !call) return 0;
-    if (bb->lmap.entry == call) bb->lmap.entry = block;
-    return LIR_insert_block_before(block, call);
-}
-
-static int _insert_stack_arg_shift(cfg_block_t* bb, lir_block_t* call, long arg_bytes) {
-    if (!_insert_block_before_call(
-        bb,
-        LIR_create_block(LIR_iSUB, LIR_SUBJ_REG(ESP, 4), LIR_SUBJ_REG(ESP, 4), LIR_SUBJ_CONST(4)),
-        call
-    )) return 0;
-
-    for (long off = 0; off < arg_bytes; off += 4) {
-        if (!_insert_block_before_call(
-            bb,
-            LIR_create_block(LIR_iMOV, LIR_SUBJ_REG(ECX, 4), LIR_SUBJ_OFF(ESP, -(off + 4), 4), NULL),
-            call
-        )) return 0;
-
-        if (!_insert_block_before_call(
-            bb,
-            LIR_create_block(LIR_iMOV, LIR_SUBJ_OFF(ESP, -off, 4), LIR_SUBJ_REG(ECX, 4), NULL),
-            call
-        )) return 0;
-    }
-
-    return 1;
-}
-
-static inline int _is_stack_arg_shift_move(lir_block_t* lh) {
-    return (
-        lh && lh->op == LIR_iMOV &&
-        lh->farg && lh->sarg &&
-        (
-            (lh->farg->t == LIR_REGISTER && LIR_format_register(lh->farg->storage.reg.reg, 4) == ECX && lh->sarg->t == LIR_MEMORY) ||
-            (lh->farg->t == LIR_MEMORY && lh->sarg->t == LIR_REGISTER && LIR_format_register(lh->sarg->storage.reg.reg, 4) == ECX)
-        )
-    );
-}
-
-static inline int _has_stack_alignment_fix(cfg_block_t* bb, lir_block_t* lh) {
-    if (!bb || !lh || lh == bb->lmap.entry || lh == bb->lmap.exit) return 0;
-    if (_esp_adjustment_value(lh->next, LIR_iADD) != 4) return 0;
-
-    long arg_bytes = _esp_adjustment_value(lh->next->next, LIR_iADD);
-    lir_block_t* pre = lh->prev;
-    for (long off = 0; off < arg_bytes; off += 4) {
-        if (!_is_stack_arg_shift_move(pre)) return 0;
-        pre = pre->prev;
-        if (!_is_stack_arg_shift_move(pre)) return 0;
-        pre = pre->prev;
-    }
-
-    return _esp_adjustment_value(pre, LIR_iSUB) == 4;
-}
-
-#define IS_REGULAR_FCALL(lh) (lh && (lh->op == LIR_ECLL || lh->op == LIR_FCLL || LIR_is_tailcall(lh)) && lh->farg && lh->farg->t == LIR_FNAME)
-
-static inline int _call_is_abi(lir_block_t* lh, sym_table_t* smt) {
     func_info_t fi;
-    return IS_REGULAR_FCALL(lh) && FNTB_get_info_id(lh->farg->storage.str.sid, &fi, &smt->f) && fi.flags.abi;
+    symbol_id_t id = lh->farg->storage.str.sid;
+    return set_has(aligned_funcs, (void*)(long)id) || (FNTB_get_info_id(id, &fi, &smt->f) && fi.flags.abi);
 }
 
-/* If a function has an abi call, and its aligned is broken, we
-mark this function as a broken function.
-Params:
-- `cctx` - CFG context.
-- `smt` - Symtable.
-- `broken_funcs` - Output set of function to fix. 
-    
-Returns 1 if succeed, otherwise will return 0 */
-static int _search_for_broken_funcs(cfg_ctx_t* cctx, sym_table_t* smt, set_t* broken_funcs) {
-    int changed = 0;
+static int _has_aligned_call(cfg_func_t* fb, sym_table_t* smt, set_t* aligned_funcs) {
+    foreach (cfg_block_t* bb, &fb->blocks) {
+        iterate_lir_instructions (bb) {
+            if (_requires_alignment(lh, smt, aligned_funcs)) return 1;
+        }
+    }
+
+    return 0;
+}
+
+static int _collect_aligned_funcs(cfg_ctx_t* cctx, sym_table_t* smt, set_t* aligned_funcs) {
+    int changed;
     do {
         changed = 0;
         foreach (cfg_func_t* fb, &cctx->funcs) {
-            if (
-                !fb->used || 
-                set_has(broken_funcs, (void*)fb->f_id)
-            ) continue;
-            foreach (cfg_block_t* bb, &fb->blocks) {
-                iterate_lir_instructions (bb) {
-                    if (
-                        _call_is_abi(lh, smt) ||
-                        (
-                            IS_REGULAR_FCALL(lh) &&
-                            set_has(broken_funcs, (void*)lh->farg->storage.str.sid)
-                        )
-                    ) goto _add_broken_func;
-                }
-            }
-
-            if (0) {
-_add_broken_func: {}
-                if (!set_add(broken_funcs, (void*)fb->f_id)) return 0;
-                changed = 1;
-            }
+            if (!fb->used || set_has(aligned_funcs, (void*)(long)fb->f_id)) continue;
+            if (!_has_aligned_call(fb, smt, aligned_funcs)) continue;
+            if (!set_add(aligned_funcs, (void*)(long)fb->f_id)) return 0;
+            changed = 1;
         }
     } while (changed);
+
     return 1;
 }
 
@@ -555,31 +480,10 @@ static cfg_dfs_action_t _validate_stack_alignment(
                 if (_is_esp_adjustment(lh, LIR_iADD)) *alignment -= lh->targ->storage.cnst.value;
                 break;
             }
-            case LIR_ECLL:
-            case LIR_FCLL: {
-                if (
-                    !(
-                        _call_is_abi(lh, smt) ||
-                        (
-                            IS_REGULAR_FCALL(lh) &&
-                            set_has(&ctx->broken_funcs, (void*)lh->farg->storage.str.sid)
-                        )
-                    ) ||
-                    !_stack_alignment_mod(*alignment)
-                ) break;
-                if (frame) {
-                    frame->farg->storage.cnst.value = 4;
-                    break;
-                }
-                if (_has_stack_alignment_fix(bb, lh)) break;
-                lir_block_t* post = LIR_create_block(LIR_iADD, LIR_SUBJ_REG(ESP, 4), LIR_SUBJ_REG(ESP, 4), LIR_SUBJ_CONST(4));
-                if (!post) return CFG_DFS_STOP;
-                if (bb->lmap.exit == lh)  bb->lmap.exit = post;
-                if (
-                    !_insert_stack_arg_shift(bb, lh, _esp_adjustment_value(lh->next, LIR_iADD)) ||
-                    !LIR_insert_block_after(post, lh)
-                ) return CFG_DFS_STOP;
-                *alignment += 4;
+            case LIR_ECLL: case LIR_FCLL: {
+                if (!frame) return CFG_DFS_STOP;
+                if (!_requires_alignment(lh, smt, &ctx->aligned_funcs)) break;
+                frame->farg->storage.cnst.value = _stack_alignment_mod(*alignment) ? 4 : 0;
                 break;
             }
             default: break;
@@ -621,6 +525,7 @@ static int _lower_call_frames(cfg_block_t* bb) {
 
 int i386_gnu_nasm_memory_validation(cfg_ctx_t* cctx, sym_table_t* smt) {
     foreach (cfg_func_t* fb, &cctx->funcs) {
+        if (!fb->used) continue;
         func_info_t fi;
         if (!FNTB_get_info_id(fb->f_id, &fi, &smt->f)) continue;
         foreach (cfg_block_t* bb, &fb->blocks) {
@@ -637,19 +542,20 @@ int i386_gnu_nasm_memory_validation(cfg_ctx_t* cctx, sym_table_t* smt) {
         }
     }
 
-    stack_alignment_ctx_t sactx = { .cctx = cctx };
-    if (!set_init(&sactx.broken_funcs, SET_NO_CMP)) return 0;
-    if (!_search_for_broken_funcs(cctx, smt, &sactx.broken_funcs)) {
-        set_free(&sactx.broken_funcs);
+    stack_alignment_ctx_t sactx = { 0 };
+    if (!set_init(&sactx.aligned_funcs, SET_NO_CMP)) return 0;
+    if (!_collect_aligned_funcs(cctx, smt, &sactx.aligned_funcs)) {
+        set_free(&sactx.aligned_funcs);
         return 0;
     }
 
     foreach (cfg_func_t* fb, &cctx->funcs) {
+        if (!fb->used) continue;
         func_info_t fi;
         if (!FNTB_get_info_id(fb->f_id, &fi, &smt->f)) continue;
         if (fi.flags.naked == 1) continue;
         if (!map_init(&sactx.block_alignment, MAP_NO_CMP)) {
-            set_free(&sactx.broken_funcs);
+            set_free(&sactx.aligned_funcs);
             return 0;
         }
 
@@ -660,13 +566,14 @@ int i386_gnu_nasm_memory_validation(cfg_ctx_t* cctx, sym_table_t* smt) {
 
         map_free(&sactx.block_alignment);
         if (!stack_alignment_valid) {
-            set_free(&sactx.broken_funcs);
+            set_free(&sactx.aligned_funcs);
             return 0;
         }
     }
 
-    set_free(&sactx.broken_funcs);
+    set_free(&sactx.aligned_funcs);
     foreach (cfg_func_t* fb, &cctx->funcs) {
+        if (!fb->used) continue;
         foreach (cfg_block_t* bb, &fb->blocks) {
             if (!_lower_call_frames(bb)) return 0;
         }

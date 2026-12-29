@@ -551,7 +551,7 @@ _predefine_64size: {}
     }
 
     LIR_destroy_ssa(&cfgctx);
-    LIR_save_registers(&cfgctx, &smt, &reg_save);
+    if (!LIR_save_registers(&cfgctx, &smt, &reg_save)) return EXIT_FAILURE;
 
     // OPT: Peephole optimization
     if (options.config.peephole) {

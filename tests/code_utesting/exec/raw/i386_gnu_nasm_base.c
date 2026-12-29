@@ -177,7 +177,7 @@ int main(int argc, char* argv[]) {
     lir_ctx_t lirctx = { .h = NULL, .t = NULL };
     LIR_generate(&cfgctx, &lirctx, &smt);
     inst_selector_t inst_sel = { .select_instructions = i386_gnu_nasm_instruction_selection };
-    LIR_select_instructions(&cfgctx, &smt, &inst_sel);
+    if (!LIR_select_instructions(&cfgctx, &smt, &inst_sel)) return EXIT_FAILURE;
 
     LIR_DFG_compute_inout(&cfgctx);
     LIR_DFG_create_deall(&cfgctx, &smt);
@@ -197,9 +197,9 @@ int main(int argc, char* argv[]) {
     LIR_destroy_ssa(&cfgctx);
 
     register_saver_t reg_save = { .save_registers = i386_gnu_nasm_caller_saving };
-    LIR_save_registers(&cfgctx, &smt, &reg_save);
+    if (!LIR_save_registers(&cfgctx, &smt, &reg_save)) return EXIT_FAILURE;
 
-    LIR_validate_memory(&cfgctx, &smt, &mem_sel);
+    if (!LIR_validate_memory(&cfgctx, &smt, &mem_sel)) return EXIT_FAILURE;
     LIR_clear_global_variables(&cfgctx, &smt);
 
     asm_gen_t asmgen = { .generator = i386_gnu_nasm_generate_asm };
