@@ -138,6 +138,7 @@ static inline int _same_full_register(lir_subject_t* a, lir_subject_t* b) {
 static lir_block_t* _find_pre_argload(lir_block_t* lh, lir_block_t* ex) {
     lir_subject_t* last = NULL;
     for (; lh && lh != ex; lh = lh->prev) {
+        if (lh->op == LIR_CALL_FRAME_BEGIN) continue;
         if (lh->op == LIR_PUSH || lh->op == LIR_fPUSH || lh->op == LIR_fSTARG) {
             last = lh->farg;
             continue;
@@ -165,7 +166,7 @@ static lir_block_t* _find_pre_argload(lir_block_t* lh, lir_block_t* ex) {
 
 static int _count_post_argload_pushes(lir_block_t* pre, lir_block_t* call) {
     int count = 0;
-    for (lir_block_t* lh = pre ? pre->next : NULL; lh && lh != call; lh = lh->next) {
+    for (lir_block_t* lh = pre ? pre->next : NULL; lh && lh != call && lh->op != LIR_CALL_FRAME_BEGIN; lh = lh->next) {
         if (
             (lh->op == LIR_PUSH || lh->op == LIR_fPUSH) && lh->farg &&
             lh->farg->t == LIR_REGISTER && _is_function_arg(lh->farg->storage.reg.reg)
@@ -178,7 +179,7 @@ static int _count_post_argload_pushes(lir_block_t* pre, lir_block_t* call) {
 static inline lir_block_t* _find_post_argunload(lir_block_t* lh, lir_block_t* ex, int skip_pops) {
     for (; lh && lh != ex; lh = lh->next) {
         if ((lh->op == LIR_POP || lh->op == LIR_fPOP) && skip_pops-- > 0) continue;
-        if (lh->op != LIR_iADD) return lh;
+        if (lh->op != LIR_iADD && lh->op != LIR_CALL_FRAME_END) return lh;
     }
 
     return NULL;

@@ -530,7 +530,7 @@ _predefine_64size: {}
 #endif
     }
 
-    LIR_select_instructions(&cfgctx, &smt, &inst_sel);
+    if (!LIR_select_instructions(&cfgctx, &smt, &inst_sel)) return EXIT_FAILURE;
 
     LIR_DFG_compute_inout(&cfgctx);
     LIR_DFG_create_deall(&cfgctx, &smt);

@@ -3,16 +3,24 @@
 
 #define REGS_COUNT(regs) ((int)(sizeof(regs) / sizeof((regs)[0])))
 
-static inline void _insert_instruction_before(cfg_block_t* bb, lir_block_t* b, lir_block_t* pos) {
-    if (!b) return;
+static inline int _insert_instruction_before(cfg_block_t* bb, lir_block_t* b, lir_block_t* pos) {
+    if (!LIR_insert_block_before(b, pos)) return 0;
     if (bb->lmap.entry == pos) bb->lmap.entry = b;
-    LIR_insert_block_before(b, pos);
+    return 1;
 }
 
-static inline void _insert_instruction_after(cfg_block_t* bb, lir_block_t* b, lir_block_t* pos) {
-    if (!b) return;
+static inline int _insert_instruction_after(cfg_block_t* bb, lir_block_t* b, lir_block_t* pos) {
+    if (!LIR_insert_block_after(b, pos)) return 0;
     if (bb->lmap.exit == pos) bb->lmap.exit = b;
-    LIR_insert_block_after(b, pos);
+    return 1;
+}
+
+static lir_block_t* _create_frame_marker(lir_operation_t op, int bytes) {
+    lir_subject_t* size = LIR_SUBJ_CONST(bytes);
+    if (!size) return NULL;
+    lir_block_t* marker = LIR_create_block(op, size, NULL, NULL);
+    if (!marker) LIR_unload_subject(size);
+    return marker;
 }
 
 static int _count_presented_args(symbol_id_t f_id, sym_table_t* smt) {
@@ -103,15 +111,14 @@ static void _pop_callee_regs(cfg_block_t* bb, lir_block_t* pos) {
     }
 }
 
-typedef struct {
-    int   clean_stack;
-    set_t callee_restored_blocks;
-} lir_translate_ctx_t;
-
 static cfg_dfs_action_t _instruction_selection_block(
-    cfg_block_t* bb, long pred, cfg_func_t* fb, func_info_t* fi, queue_t* dirty_regs, lir_translate_ctx_t* ctx, sym_table_t* smt
+    cfg_block_t* bb, long pred, cfg_func_t* fb, func_info_t* fi, queue_t* dirty_regs, sym_table_t* smt
 ) {
     (void)pred;
+    if (set_size(&bb->visitors) > 1) return CFG_DFS_SKIP;
+
+    int stack_arg_bytes = 0;
+    int callee_restored = 0;
     iterate_lir_instructions (bb) {
         int is_float = 0;
         iterate_lir_args (lir_subject_t* arg, lh, 0) {
@@ -161,17 +168,19 @@ static cfg_dfs_action_t _instruction_selection_block(
             }
             case LIR_ECLL:
             case LIR_FCLL: {
-                if (ctx->clean_stack) {
+                if (!stack_arg_bytes && !_insert_instruction_before(bb, _create_frame_marker(LIR_CALL_FRAME_BEGIN, 0), lh)) return CFG_DFS_STOP;
+                if (!_insert_instruction_after(bb, _create_frame_marker(LIR_CALL_FRAME_END, stack_arg_bytes), lh)) return CFG_DFS_STOP;
+                if (stack_arg_bytes) {
                     _insert_instruction_after(
                         bb,
                         LIR_create_block(
                             LIR_iADD, LIR_SUBJ_REG(ESP, CONF_get_full_bytness()),
-                            LIR_SUBJ_REG(ESP, CONF_get_full_bytness()), LIR_SUBJ_CONST(ctx->clean_stack)
+                            LIR_SUBJ_REG(ESP, CONF_get_full_bytness()), LIR_SUBJ_CONST(stack_arg_bytes)
                         ),
                         lh
                     );
-                    ctx->clean_stack = 0;
                 }
+                stack_arg_bytes = 0;
                 __attribute__ ((fallthrough));
             }
             case LIR_SYSC: {
@@ -202,9 +211,10 @@ static cfg_dfs_action_t _instruction_selection_block(
                 break;
             }
             case LIR_STFARG: {
+                if (!stack_arg_bytes && !_insert_instruction_before(bb, _create_frame_marker(LIR_CALL_FRAME_BEGIN, 0), lh)) return CFG_DFS_STOP;
                 lh->op = is_float ? LIR_fSTARG : LIR_PUSH;
                 if (!is_float) lh->farg->size = 4;
-                ctx->clean_stack += 4;
+                stack_arg_bytes += 4;
                 break;
             }
             case LIR_LOADFARG: {
@@ -283,11 +293,10 @@ static cfg_dfs_action_t _instruction_selection_block(
                 }
 
                 if (
-                    (lh->op == LIR_FRET || lh->op == LIR_FEND || LIR_is_tailcall(lh)) &&
-                    fi->flags.abi && !fi->flags.entry &&
-                    !set_has(&ctx->callee_restored_blocks, bb)
+                    fi->flags.abi && !fi->flags.entry && !callee_restored &&
+                    (lh->op == LIR_FRET || lh->op == LIR_FEND || LIR_is_tailcall(lh))
                 ) {
-                    if (!set_add(&ctx->callee_restored_blocks, bb)) return CFG_DFS_STOP;
+                    callee_restored = 1;
                     _pop_callee_regs(bb, lh);
                 }
 
@@ -430,10 +439,8 @@ int i386_gnu_nasm_instruction_selection(cfg_ctx_t* cctx, sym_table_t* smt) {
         func_info_t fi;
         if (!FNTB_get_info_id(fb->f_id, &fi, &smt->f)) continue;
 
-        lir_translate_ctx_t ctx = { 0 };
         queue_t dirty_regs;
-        queue_init(&dirty_regs);
-        set_init(&ctx.callee_restored_blocks, SET_NO_CMP);
+        if (!queue_init(&dirty_regs)) return 0;
 
         cfg_block_t* hb = list_get_head(&fb->blocks);
         if (hb) {
@@ -445,15 +452,13 @@ int i386_gnu_nasm_instruction_selection(cfg_ctx_t* cctx, sym_table_t* smt) {
                 else if (hb->lmap.entry) _push_callee_regs_before(hb, hb->lmap.entry);
             }
 
-            if (!CFG_DFS_WALK(list_get_head(&fb->blocks), _instruction_selection_block, fb, &fi, &dirty_regs, &ctx, smt)) {
+            if (!CFG_DFS_WALK(list_get_head(&fb->blocks), _instruction_selection_block, fb, &fi, &dirty_regs, smt)) {
                 queue_free(&dirty_regs);
-                set_free(&ctx.callee_restored_blocks);
                 return 0;
             }
         }
 
         queue_free(&dirty_regs);
-        set_free(&ctx.callee_restored_blocks);
     }
 
     return 1;
