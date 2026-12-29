@@ -115,26 +115,28 @@ int LIR_is_writeop(lir_operation_t op) {
 
 int LIR_is_readop(lir_operation_t op) {
     switch (op) {
-        case LIR_TST:  case LIR_CMP:    case LIR_FCMP: case LIR_FRET:
-        case LIR_UCOMISS: case LIR_UCOMISD:
-        case LIR_FCLL: case LIR_ECLL:   case LIR_JMP:
-        case LIR_PUSH: case LIR_fPUSH: case LIR_phiMOV: case LIR_aMOV:
-        case LIR_fLDREF:  case LIR_fSTARG:
+        case LIR_TST:              case LIR_CMP:            case LIR_FCMP:   case LIR_FRET:
+        case LIR_UCOMISS:          case LIR_UCOMISD:
+        case LIR_FCLL:             case LIR_ECLL:           case LIR_JMP:
+        case LIR_CALL_FRAME_BEGIN: case LIR_CALL_FRAME_END:
+        case LIR_PUSH:             case LIR_fPUSH:          case LIR_phiMOV: case LIR_aMOV:
+        case LIR_fLDREF:           case LIR_fSTARG:
         case LIR_LDREF:
         case LIR_VRUSE:
-        case LIR_EXITOP: return 1;
-        default: return LIR_is_writeop(op);
+        case LIR_EXITOP:           return 1;
+        default:                   return LIR_is_writeop(op);
     }
 }
 
 int LIR_has_sideeffect(lir_operation_t op) {
     switch (op) {
-        case LIR_PUSH:   case LIR_fPUSH: case LIR_POP:   case LIR_fPOP:
+        case LIR_CALL_FRAME_BEGIN: case LIR_CALL_FRAME_END:
+        case LIR_PUSH:             case LIR_fPUSH:          case LIR_POP:    case LIR_fPOP:
         case LIR_FRET:
-        case LIR_EXITOP: case LIR_LDREF: case LIR_fLDREF: case LIR_fSTARG: case LIR_FCLL:
-        case LIR_ECLL:   case LIR_SYSC:  case LIR_phiMOV:
-        case LIR_aMOV:   case LIR_MOVDQU: return 1;
-        default:       return 0;
+        case LIR_EXITOP:           case LIR_LDREF:          case LIR_fLDREF: case LIR_fSTARG: case LIR_FCLL:
+        case LIR_ECLL:             case LIR_SYSC:           case LIR_phiMOV:
+        case LIR_aMOV:             case LIR_MOVDQU:         return 1;
+        default:                                            return 0;
     }
 }
 

@@ -182,6 +182,8 @@ typedef enum {
         /* Stack */
         LIR_MKSCOPE,
         LIR_ENDSCOPE,
+        LIR_CALL_FRAME_BEGIN, /* farg holds padding bytes before stack arguments */
+        LIR_CALL_FRAME_END,   /* farg holds argument bytes, excluding padding    */
 
         /* System */
         LIR_EXITOP, // Exit with farg exit call
