@@ -5,7 +5,10 @@
 
 static const lir_registers_t _abi_dirty_regs[] = { EAX, ECX, EDX };
 
-static const lir_registers_t _unknown_dirty_regs[] = { EBX, ECX, EDX, ESI, EDI, EBP };
+static const lir_registers_t _unknown_dirty_regs[] = {
+    EBX, ECX, EDX, ESI, EDI, EBP,
+    XMM0, XMM1, XMM2, XMM3, XMM4, XMM5, XMM6, XMM7
+};
 
 static inline long _reg_key(lir_registers_t reg) {
     return LIR_format_register(reg, CONF_get_full_bytness());
