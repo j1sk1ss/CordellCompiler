@@ -1,0 +1,25 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Padding must precede both stack arguments even when the caller captures an f64 result. /:
+@[abi]
+@[inline(never)]
+function collect562(f64 a, f64 b, f64 c, f64 d, i32 tag, f64 e, f64 f, f64 g,
+                    f64 h, f64 ninth, i32 end, f64 tenth) -> f64 {
+    if tag != 91 || end != -17; { return 1.0; }
+    if a != 1.0 || h != 8.0; { return 2.0; }
+    if tenth != 10.5; { return 3.0; }
+    if ninth != 0.0 - 9.25; { return 4.0; }
+    return ninth - tenth;
+}
+
+start() {
+    f64 diff = collect562(1.0, 2.0, 3.0, 4.0, 91i32, 5.0, 6.0, 7.0,
+                          8.0, 0.0 - 9.25, -17i32, 10.5);
+    if diff != 0.0 - 19.75; { exit 1; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

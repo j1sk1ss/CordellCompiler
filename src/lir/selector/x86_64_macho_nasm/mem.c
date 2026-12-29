@@ -644,10 +644,17 @@ static cfg_dfs_action_t _validate_stack_alignment(
 ) {
     (void)pred;
     if (!_remember_stack_alignment(bb, *alignment, ctx)) return CFG_DFS_STOP;
+    lir_block_t* frame = NULL;
     iterate_lir_instructions (bb) {
         switch (lh->op) {
-            case LIR_PUSH: *alignment += 8; break;
-            case LIR_POP:  *alignment -= 8; break;
+            case LIR_PUSH:             *alignment += 8; break;
+            case LIR_POP:              *alignment -= 8; break;
+            case LIR_CALL_FRAME_BEGIN: frame = lh;      break;
+            case LIR_CALL_FRAME_END: {
+                *alignment -= lh->farg->storage.cnst.value;
+                frame = NULL;
+                break;
+            }
             case LIR_iSUB: {
                 if (_is_rsp_adjustment(lh, LIR_iSUB)) *alignment += lh->targ->storage.cnst.value;
                 break;
@@ -667,6 +674,10 @@ static cfg_dfs_action_t _validate_stack_alignment(
                         )
                     )
                 ) break;
+                if (frame) {
+                    frame->farg->storage.cnst.value = ALIGN_MOD(*alignment, 16) ? 8 : 0;
+                    break;
+                }
                 long save_bytes = 0;
                 lir_block_t* cleanup = NULL;
                 long arg_bytes = _post_call_stack_arg_cleanup(lh, &save_bytes, &cleanup);
@@ -693,14 +704,42 @@ static cfg_dfs_action_t _validate_stack_alignment(
     return CFG_DFS_CONTINUE;
 }
 
+static int _lower_call_frames(cfg_block_t* bb) {
+    long padding = 0;
+    iterate_lir_instructions (bb) {
+        if (lh->op == LIR_CALL_FRAME_BEGIN) padding = lh->farg->storage.cnst.value;
+        else if (lh->op == LIR_CALL_FRAME_END) lh->farg->storage.cnst.value += padding;
+        else continue;
+
+        if (!lh->farg->storage.cnst.value) {
+            lh->unused = 1;
+            continue;
+        }
+
+        lir_subject_t* dst = LIR_SUBJ_REG(RSP, 8);
+        if (!dst) return 0;
+        lir_subject_t* src = LIR_SUBJ_REG(RSP, 8);
+        if (!src) {
+            LIR_unload_subject(dst);
+            return 0;
+        }
+
+        lh->op   = lh->op == LIR_CALL_FRAME_BEGIN ? LIR_iSUB : LIR_iADD;
+        lh->targ = lh->farg;
+        lh->farg = dst;
+        lh->sarg = src;
+        dst->home = src->home = lh;
+    }
+
+    return 1;
+}
+
 int x86_64_macho_nasm_memory_validation(cfg_ctx_t* cctx, sym_table_t* smt) {
     foreach (cfg_func_t* fb, &cctx->funcs) {
         func_info_t fi;
         if (!FNTB_get_info_id(fb->f_id, &fi, &smt->f)) continue;
         foreach (cfg_block_t* bb, &fb->blocks) {
-            _expand_float_pushpop(bb);
-            _validate_size_movs(bb, smt);
-            _validate_selected_instuction(bb, smt);
+            if (!_expand_float_pushpop(bb) || !_validate_size_movs(bb, smt) || !_validate_selected_instuction(bb, smt)) return 0;
             if (fi.flags.naked != 1) continue;
             iterate_lir_instructions (bb) {
                 iterate_lir_args (lir_subject_t* s, lh, 0) {
@@ -744,6 +783,12 @@ int x86_64_macho_nasm_memory_validation(cfg_ctx_t* cctx, sym_table_t* smt) {
     }
 
     set_free(&sactx.broken_funcs);
+    foreach (cfg_func_t* fb, &cctx->funcs) {
+        foreach (cfg_block_t* bb, &fb->blocks) {
+            if (!_lower_call_frames(bb)) return 0;
+        }
+    }
+
     return 1;
 }
 #endif

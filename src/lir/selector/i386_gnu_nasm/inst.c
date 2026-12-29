@@ -170,16 +170,6 @@ static cfg_dfs_action_t _instruction_selection_block(
             case LIR_FCLL: {
                 if (!stack_arg_bytes && !_insert_instruction_before(bb, _create_frame_marker(LIR_CALL_FRAME_BEGIN, 0), lh)) return CFG_DFS_STOP;
                 if (!_insert_instruction_after(bb, _create_frame_marker(LIR_CALL_FRAME_END, stack_arg_bytes), lh)) return CFG_DFS_STOP;
-                if (stack_arg_bytes) {
-                    _insert_instruction_after(
-                        bb,
-                        LIR_create_block(
-                            LIR_iADD, LIR_SUBJ_REG(ESP, CONF_get_full_bytness()),
-                            LIR_SUBJ_REG(ESP, CONF_get_full_bytness()), LIR_SUBJ_CONST(stack_arg_bytes)
-                        ),
-                        lh
-                    );
-                }
                 stack_arg_bytes = 0;
                 __attribute__ ((fallthrough));
             }

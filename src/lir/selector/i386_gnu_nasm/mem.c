@@ -536,10 +536,17 @@ static cfg_dfs_action_t _validate_stack_alignment(
 ) {
     (void)pred;
     if (!_remember_stack_alignment(bb, *alignment, ctx)) return CFG_DFS_STOP;
+    lir_block_t* frame = NULL;
     iterate_lir_instructions (bb) {
         switch (lh->op) {
-            case LIR_PUSH: *alignment += 4; break;
-            case LIR_POP:  *alignment -= 4; break;
+            case LIR_PUSH:             *alignment += 4; break;
+            case LIR_POP:              *alignment -= 4; break;
+            case LIR_CALL_FRAME_BEGIN: frame = lh;      break;
+            case LIR_CALL_FRAME_END: {
+                *alignment -= lh->farg->storage.cnst.value;
+                frame = NULL;
+                break;
+            }
             case LIR_iSUB: {
                 if (_is_esp_adjustment(lh, LIR_iSUB)) *alignment += lh->targ->storage.cnst.value;
                 break;
@@ -558,8 +565,13 @@ static cfg_dfs_action_t _validate_stack_alignment(
                             set_has(&ctx->broken_funcs, (void*)lh->farg->storage.str.sid)
                         )
                     ) ||
-                    !_stack_alignment_mod(*alignment) || _has_stack_alignment_fix(bb, lh)
+                    !_stack_alignment_mod(*alignment)
                 ) break;
+                if (frame) {
+                    frame->farg->storage.cnst.value = 4;
+                    break;
+                }
+                if (_has_stack_alignment_fix(bb, lh)) break;
                 lir_block_t* post = LIR_create_block(LIR_iADD, LIR_SUBJ_REG(ESP, 4), LIR_SUBJ_REG(ESP, 4), LIR_SUBJ_CONST(4));
                 if (!post) return CFG_DFS_STOP;
                 if (bb->lmap.exit == lh)  bb->lmap.exit = post;
@@ -577,14 +589,42 @@ static cfg_dfs_action_t _validate_stack_alignment(
     return CFG_DFS_CONTINUE;
 }
 
+static int _lower_call_frames(cfg_block_t* bb) {
+    long padding = 0;
+    iterate_lir_instructions (bb) {
+        if (lh->op == LIR_CALL_FRAME_BEGIN) padding = lh->farg->storage.cnst.value;
+        else if (lh->op == LIR_CALL_FRAME_END) lh->farg->storage.cnst.value += padding;
+        else continue;
+
+        if (!lh->farg->storage.cnst.value) {
+            lh->unused = 1;
+            continue;
+        }
+
+        lir_subject_t* dst = LIR_SUBJ_REG(ESP, 4);
+        if (!dst) return 0;
+        lir_subject_t* src = LIR_SUBJ_REG(ESP, 4);
+        if (!src) {
+            LIR_unload_subject(dst);
+            return 0;
+        }
+
+        lh->op   = lh->op == LIR_CALL_FRAME_BEGIN ? LIR_iSUB : LIR_iADD;
+        lh->targ = lh->farg;
+        lh->farg = dst;
+        lh->sarg = src;
+        dst->home = src->home = lh;
+    }
+
+    return 1;
+}
+
 int i386_gnu_nasm_memory_validation(cfg_ctx_t* cctx, sym_table_t* smt) {
     foreach (cfg_func_t* fb, &cctx->funcs) {
         func_info_t fi;
         if (!FNTB_get_info_id(fb->f_id, &fi, &smt->f)) continue;
         foreach (cfg_block_t* bb, &fb->blocks) {
-            _expand_float_pushpop(bb);
-            _validate_size_movs(bb, smt);
-            _validate_selected_instuction(bb, smt);
+            if (!_expand_float_pushpop(bb) || !_validate_size_movs(bb, smt) || !_validate_selected_instuction(bb, smt)) return 0;
             if (fi.flags.naked != 1) continue;
             iterate_lir_instructions (bb) {
                 iterate_lir_args (lir_subject_t* s, lh, 0) {
@@ -626,6 +666,12 @@ int i386_gnu_nasm_memory_validation(cfg_ctx_t* cctx, sym_table_t* smt) {
     }
 
     set_free(&sactx.broken_funcs);
+    foreach (cfg_func_t* fb, &cctx->funcs) {
+        foreach (cfg_block_t* bb, &fb->blocks) {
+            if (!_lower_call_frames(bb)) return 0;
+        }
+    }
+
     return 1;
 }
 #endif

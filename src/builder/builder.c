@@ -558,7 +558,7 @@ _predefine_64size: {}
         LIR_peephole_optimization(&cfgctx, &pph);
     }
         
-    LIR_validate_memory(&cfgctx, &smt, &mem_sel);
+    if (!LIR_validate_memory(&cfgctx, &smt, &mem_sel)) return EXIT_FAILURE;
     LIR_clear_global_variables(&cfgctx, &smt);
 
     char *asm_path = BUILD_make_temp_path(), *obj_path = BUILD_make_temp_path();

@@ -130,11 +130,15 @@ int main(int argc, char* argv[]) {
     LIR_RA_init_colors(&colors, &smt, x86_64_gnu_precolored_reg_to_color);
     LIR_regalloc(&cfgctx, &smt, &colors);      // Analyzation
 
-    mem_selector_t mem_sel = { .select_memory = x86_64_gnu_nasm_memory_selection };
+    mem_selector_t mem_sel = {
+        .select_memory   = x86_64_gnu_nasm_memory_selection,
+        .validate_memory = x86_64_gnu_nasm_memory_validation
+    };
     LIR_select_memory(&cfgctx, &colors, &smt, &mem_sel); // Transform
 
     register_saver_t reg_save = { .save_registers = x86_64_gnu_nasm_caller_saving };
     LIR_save_registers(&cfgctx, &smt, &reg_save);
+    if (!LIR_validate_memory(&cfgctx, &smt, &mem_sel)) return EXIT_FAILURE;
     LIR_clear_global_variables(&cfgctx, &smt);
 
     asm_gen_t asmgen = { .generator = x86_64_gnu_nasm_generate_asm };
