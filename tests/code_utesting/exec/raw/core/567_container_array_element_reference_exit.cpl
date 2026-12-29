@@ -1,0 +1,40 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Indexing a container array passes the element's own storage to update567. /:
+@[align(1)]
+container cell567 {
+    u8 tag;
+    f32 value;
+}
+
+container row567 {
+    arr cells[3, cell567];
+    u8 guard;
+}
+
+@[inline(never)]
+function update567(ptr cell567 item, f32 value) -> i0 {
+    item.value = value;
+    item.tag += 1;
+}
+
+start() {
+    row567 row;
+    row.guard = 71;
+    row.cells[0].tag = 11;
+    row.cells[1].tag = 22;
+    row.cells[2].tag = 33;
+    update567(row.cells[2], 3.75 as f32);
+    update567(row.cells[0], 1.25 as f32);
+    update567(row.cells[1], 2.5 as f32);
+    if row.cells[0].value != 1.25 || row.cells[0].tag != 12; { exit 1; }
+    if row.cells[1].value != 2.5 || row.cells[1].tag != 23; { exit 2; }
+    if row.cells[2].value != 3.75 || row.cells[2].tag != 34; { exit 3; }
+    if row.guard != 71; { exit 4; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

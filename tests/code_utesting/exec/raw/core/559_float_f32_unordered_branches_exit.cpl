@@ -1,0 +1,28 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A NaN falls through all three ordered branches on either side. /:
+@[inline(never)]
+function compare559(f32 a, f32 b) -> i32 {
+    if a < b; { return 1; }
+    if a == b; { return 2; }
+    if a > b; { return 3; }
+    if a != b; { return 4; }
+    return 5;
+}
+
+start() {
+    f32 zero = 0.0;
+    f32 one = 1.0;
+    f32 nan = zero / zero;
+    if compare559(nan, one) != 4; { exit 1; }
+    if compare559(one, nan) != 4; { exit 2; }
+    if compare559(zero, one) != 1; { exit 3; }
+    if compare559(one, one) != 2; { exit 4; }
+    if compare559(one, zero) != 3; { exit 5; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

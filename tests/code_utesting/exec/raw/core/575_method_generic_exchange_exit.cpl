@@ -1,0 +1,30 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+container exchange575 {
+    i32 calls;
+
+    @[self] @[inline(never)]
+    function replace<T>(ptr exchange575 self, ptr T slot, T value) -> T {
+        T prior = dref slot;
+        dref slot = value;
+        self.calls += 1;
+        return prior;
+    }
+}
+
+start() {
+    exchange575 editor;
+    editor.calls = 0;
+    f32 scalar = 0.25;
+    i32 integer = -19;
+    f32 previous = editor.replace<f32>(ref scalar, 1.5 as f32);
+    if previous != 0.25 || scalar != 1.5; { exit 1; }
+    if editor.replace<i32>(ref integer, 31i32) != -19; { exit 2; }
+    if integer != 31 || editor.calls != 2; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

@@ -1,0 +1,20 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+@[inline(never)]
+function truncate560(f64 x) -> i8 { return (x as i32) as i8; }
+
+start() {
+    i8 low = truncate560(0.0 - 128.75);
+    i8 high = truncate560(127.875);
+    f64 left = (low as i32) as f64;
+    f64 right = (high as i32) as f64;
+    if left != 0.0 - 128.0; { exit 1; }
+    if right != 127.0; { exit 2; }
+    if truncate560(0.0 - 0.875) != 0; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

@@ -1,0 +1,29 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+@[union]
+container bits557 {
+    u32 bits;
+    f32 value;
+}
+
+@[inline(never)]
+function halve557(f32 x, f32 divisor) -> f32 { return x / divisor; }
+
+start() {
+    bits557 sample;
+    sample.bits = 0x00800000;
+    sample.value = halve557(sample.value, 2.0 as f32);
+    if sample.bits != 0x00400000; { exit 1; }
+    sample.bits = 1;
+    sample.value = halve557(sample.value, 2.0 as f32);
+    if sample.bits != 0; { exit 2; }
+    sample.bits = 3;
+    sample.value = halve557(sample.value, 2.0 as f32);
+    if sample.bits != 2; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

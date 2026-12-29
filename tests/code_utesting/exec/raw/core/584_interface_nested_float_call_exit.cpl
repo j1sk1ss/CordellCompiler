@@ -1,0 +1,43 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+interface account584 {
+    @[self] function debit(ptr account584 self, f64 amount) -> f64;
+    @[self] function credit(ptr account584 self, f64 amount) -> i0;
+}
+
+container wallet584 implements account584 {
+    f64 balance;
+    @[override] function debit(ptr wallet584 self, f64 amount) -> f64;
+    @[override] function credit(ptr wallet584 self, f64 amount) -> i0;
+}
+
+function wallet584::debit(ptr wallet584 self, f64 amount) -> f64 {
+    self.balance = self.balance - amount;
+    return amount;
+}
+
+function wallet584::credit(ptr wallet584 self, f64 amount) -> i0 {
+    self.balance = self.balance + amount;
+}
+
+@[inline(never)]
+function move584(ptr account584 src, ptr account584 dst) -> i0 {
+    dst.credit(src.debit(0.625));
+}
+
+start() {
+    wallet584 a;
+    wallet584 b;
+    a.balance = 3.5;
+    b.balance = 1.25;
+    move584(ref a, ref b);
+    if a.balance != 2.875 || b.balance != 1.875; { exit 1; }
+    move584(ref a, ref a);
+    if a.balance != 2.875 || b.balance != 1.875; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

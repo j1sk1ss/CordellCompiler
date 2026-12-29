@@ -1,0 +1,29 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Equal-width argument types use different register classes on x86_64. /:
+container sink574 {
+    i32 count;
+    f32 value;
+
+    @[self] function put(ptr sink574 self, i32 n) -> i0;
+    @[self] function put(ptr sink574 self, f32 x) -> i0;
+}
+
+function sink574::put(ptr sink574 self, i32 n) -> i0 { self.count += n; }
+function sink574::put(ptr sink574 self, f32 x) -> i0 { self.value = x; }
+
+start() {
+    sink574 sink;
+    sink.count = 5;
+    sink.value = 0.0 as f32;
+    sink.put(2.75 as f32);
+    if sink.value != 2.75 || sink.count != 5; { exit 1; }
+    sink.put(2.75 as i32);
+    if sink.value != 2.75 || sink.count != 7; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

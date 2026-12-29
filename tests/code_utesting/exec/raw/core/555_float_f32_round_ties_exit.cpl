@@ -1,0 +1,20 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Between 2^24 and 2^25, f32 rounds halfway integers to the even significand. /:
+@[inline(never)]
+function rounded555(i32 n) -> i32 {
+    f32 value = n as f32;
+    return value as i32;
+}
+
+start() {
+    if rounded555(16777217i32) != 16777216; { exit 1; }
+    if rounded555(16777219i32) != 16777220; { exit 2; }
+    if rounded555(-16777219i32) != -16777220; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

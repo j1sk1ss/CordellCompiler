@@ -1,0 +1,31 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A direct self method must leave the first field at offset zero. /:
+@[align(1)]
+container plain571 {
+    u8 tag;
+    i32 value;
+
+    @[self]
+    function bump(ptr plain571 item) -> i0 {
+        item.value += item.tag as i32;
+    }
+}
+
+start() {
+    plain571 item;
+    item.tag = 7;
+    item.value = 35;
+    if sizeof(item) != 5; { exit 1; }
+    ptr u8 bytes = (ref item) as ptr u8;
+    if bytes[0] != 7; { exit 2; }
+    item.bump();
+    if bytes[0] != 7 || bytes[1] != 42; { exit 3; }
+    if item.value != 42; { exit 4; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

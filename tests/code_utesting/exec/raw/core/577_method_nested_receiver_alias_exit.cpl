@@ -1,0 +1,32 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+container balance577 {
+    f64 value;
+
+    @[self]
+    function transfer(ptr balance577 self, ptr balance577 other, f64 amount = 0.75) -> i0 {
+        self.value = self.value - amount;
+        other.value = other.value + amount;
+    }
+}
+
+container ledger577 {
+    balance577 left;
+    balance577 right;
+}
+
+start() {
+    ledger577 book;
+    book.left.value = 4.5;
+    book.right.value = 1.25;
+    book.left.transfer(ref book.right);
+    if book.left.value != 3.75 || book.right.value != 2.0; { exit 1; }
+    book.right.transfer(ref book.right, 1.5);
+    if book.left.value != 3.75 || book.right.value != 2.0; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

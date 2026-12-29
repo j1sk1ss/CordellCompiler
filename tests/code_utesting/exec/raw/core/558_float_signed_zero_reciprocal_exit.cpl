@@ -1,0 +1,23 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Equality cannot distinguish the two zeroes, but their reciprocals can. /:
+@[inline(never)]
+function reciprocal558(f64 x) -> f64 { return 1.0 / x; }
+
+start() {
+    f64 zero = 0.0;
+    f64 negative = zero / (zero - 1.0);
+    f64 low = reciprocal558(negative);
+    f64 high = reciprocal558(zero);
+    if low >= 0.0; { exit 1; }
+    if high <= 0.0; { exit 2; }
+    if low != low || high != high; { exit 3; }
+    f64 sum = low + high;
+    if sum == sum; { exit 4; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

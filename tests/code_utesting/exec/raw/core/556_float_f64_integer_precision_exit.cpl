@@ -1,0 +1,27 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ The same source uses i32 and f32 on i386. /:
+#define DELTA556 1
+#ifdef CCPL_GNUI386
+    #undef DELTA556
+    #define DELTA556 0
+#endif
+
+@[inline(never)]
+function delta556(i64 n) -> i64 {
+    f64 wide = n as f64;
+    f32 narrow = wide as f32;
+    return (wide as i64) - (narrow as i64);
+}
+
+start() {
+    if delta556(16777217i64) != DELTA556; { exit 1; }
+    if delta556(16777216i64) != 0; { exit 2; }
+    if delta556(-16777217i64) != 0 - DELTA556; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

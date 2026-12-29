@@ -1,0 +1,34 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+container node576 {
+    ptr node576 next;
+    f64 value;
+
+    @[self] @[inline(never)]
+    function fold(ptr node576 self) -> f64 {
+        if not self.next; { return self.value; }
+        f64 tail = self.next.fold();
+        return self.value - tail;
+    }
+}
+
+start() {
+    node576 a;
+    node576 b;
+    node576 c;
+    a.value = 8.25;
+    b.value = 3.5;
+    c.value = 0.125;
+    a.next = ref b;
+    b.next = ref c;
+    c.next = 0 as ptr node576;
+    if a.fold() != 4.875; { exit 1; }
+    if b.fold() != 3.375; { exit 2; }
+    if c.fold() != 0.125; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

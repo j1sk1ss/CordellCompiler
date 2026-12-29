@@ -1,0 +1,42 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ An interface pointer retained across place must look up the new vtable. /:
+interface sample581 {
+    @[self] function read(ptr sample581 self) -> f64;
+}
+
+container first581 implements sample581 {
+    f64 value;
+    @[override] function read(ptr first581 self) -> f64;
+}
+
+container second581 implements sample581 {
+    i32 tag;
+    f64 value;
+    @[override] function read(ptr second581 self) -> f64;
+}
+
+function first581::read(ptr first581 self) -> f64 { return self.value + 0.25; }
+function second581::read(ptr second581 self) -> f64 { return self.value * 2.0; }
+
+@[inline(never)]
+function read581(ptr sample581 source) -> f64 { return source.read(); }
+
+start() {
+    @[align(8)] arr storage[64, u8];
+    ptr first581 a = place(ref storage, first581);
+    a.value = 2.0;
+    ptr sample581 alias = a;
+    if read581(alias) != 2.25; { exit 1; }
+    ptr second581 b = place(ref storage, second581);
+    b.tag = 71;
+    b.value = 1.875;
+    if read581(alias) != 3.75; { exit 2; }
+    if b.tag != 71; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

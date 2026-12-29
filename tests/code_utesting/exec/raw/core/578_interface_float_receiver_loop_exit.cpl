@@ -1,0 +1,45 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+interface transform578 {
+    @[self] function apply(ptr transform578 self, f64 x) -> f64;
+}
+
+container add578 implements transform578 {
+    f64 amount;
+    @[override] function apply(ptr add578 self, f64 x) -> f64;
+}
+
+container scale578 implements transform578 {
+    i32 guard;
+    f64 factor;
+    @[override] function apply(ptr scale578 self, f64 x) -> f64;
+}
+
+function add578::apply(ptr add578 self, f64 x) -> f64 { return x + self.amount; }
+function scale578::apply(ptr scale578 self, f64 x) -> f64 { return x * self.factor; }
+
+start() {
+    add578 add;
+    scale578 scale;
+    add.amount = 0.25;
+    scale.guard = 91;
+    scale.factor = 1.5;
+    arr steps[3, ptr transform578];
+    steps[0] = ref add;
+    steps[1] = ref scale;
+    steps[2] = ref add;
+    i32 i = 0;
+    f64 result = 2.0;
+    while i < 3; {
+        result = steps[i].apply(result);
+        i += 1;
+    }
+    if result != 3.625; { exit 1; }
+    if scale.guard != 91; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

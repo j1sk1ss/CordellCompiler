@@ -1,0 +1,28 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ CPL variadic calls use stack slots, including the pointer between floats. /:
+@[inline(never)]
+function unpack563(...) -> i32 {
+    @[poparg] f32 first;
+    @[poparg] ptr f64 dest;
+    @[poparg] f64 last;
+    @[poparg] i64 guard;
+    if first != 1.25; { return 1; }
+    if last != 0.0 - 3.5; { return 2; }
+    if guard != -97i64; { return 3; }
+    dref dest = (first as f64) + last;
+    return 42;
+}
+
+start() {
+    f64 result = 0.0;
+    i32 status = unpack563(1.25 as f32, ref result, 0.0 - 3.5, -97i64);
+    if status != 42; { exit status as u8; }
+    if result != 0.0 - 2.25; { exit 4; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

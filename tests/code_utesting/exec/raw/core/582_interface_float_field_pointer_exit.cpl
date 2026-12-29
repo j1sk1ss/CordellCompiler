@@ -1,0 +1,33 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+interface buffer582 {
+    @[self] function at(ptr buffer582 self, i32 index) -> ptr f32;
+}
+
+container impl582 implements buffer582 {
+    arr values[2, f32];
+    @[override] function at(ptr impl582 self, i32 index) -> ptr f32;
+}
+
+function impl582::at(ptr impl582 self, i32 index) -> ptr f32 {
+    return ref self.values[index];
+}
+
+start() {
+    impl582 item;
+    item.values[0] = 0.5 as f32;
+    item.values[1] = 1.25 as f32;
+    ptr buffer582 buffer = ref item;
+    ptr f32 first = buffer.at(0i32);
+    ptr f32 last = buffer.at(1i32);
+    if first != (ref item.values[0]); { exit 1; }
+    if last != (ref item.values[1]); { exit 2; }
+    dref last = 2.75 as f32;
+    if item.values[1] != 2.75 || (dref first) != 0.5; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

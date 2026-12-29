@@ -1,0 +1,36 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Both wide fields shrink on i386, changing the stride between elements. /:
+#define STRIDE568 16
+#ifdef CCPL_GNUI386
+    #undef STRIDE568
+    #define STRIDE568 8
+#endif
+
+@[like_c]
+container entry568 {
+    i64 key;
+    f64 weight;
+}
+
+start() {
+    arr entries[3, entry568];
+    entries[0].weight = 0.5;
+    entries[1].key = -99i64;
+    entries[1].weight = 1.75;
+    entries[2].key = 101i64;
+    ptr entry568 first = entries[0];
+    ptr entry568 last = entries[2];
+    usize span = 2 * STRIDE568;
+    if (last as usize) - (first as usize) != span; { exit 1; }
+    usize expected = 3 * STRIDE568;
+    if sizeof(entries) != expected; { exit 2; }
+    if entries[0].weight != 0.5 || entries[1].weight != 1.75; { exit 3; }
+    if entries[1].key != -99i64 || entries[2].key != 101i64; { exit 4; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

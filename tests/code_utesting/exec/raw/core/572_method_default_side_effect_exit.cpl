@@ -1,0 +1,35 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+glob i32 calls572 = 0;
+
+@[inline(never)]
+function next572() -> i32 {
+    calls572 += 1;
+    return calls572;
+}
+
+container log572 {
+    i32 digits;
+
+    @[self]
+    function append(ptr log572 self, i32 digit = next572()) -> i0 {
+        self.digits = self.digits * 10 + digit;
+    }
+}
+
+start() {
+    log572 log;
+    log.digits = 0;
+    log.append();
+    if calls572 != 1 || log.digits != 1; { exit 1; }
+    log.append(9i32);
+    if calls572 != 1 || log.digits != 19; { exit 2; }
+    log.append();
+    if calls572 != 2 || log.digits != 192; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

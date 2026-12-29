@@ -1,0 +1,25 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Both old values are needed on the same loop back edge. /:
+@[inline(never)]
+function swap561(f64 a, f64 b, i32 count) -> f64 {
+    while count > 0; {
+        f64 saved = a;
+        a = b;
+        b = saved;
+        count -= 1;
+    }
+    return a - b;
+}
+
+start() {
+    if swap561(1.25, 0.0 - 2.5, 0i32) != 3.75; { exit 1; }
+    if swap561(1.25, 0.0 - 2.5, 7i32) != 0.0 - 3.75; { exit 2; }
+    if swap561(1.25, 0.0 - 2.5, 8i32) != 3.75; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

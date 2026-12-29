@@ -1,0 +1,26 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Change just the sign byte of an IEEE binary32 value on x86. /:
+@[union]
+container view566 {
+    f32 value;
+    arr bytes[4, u8];
+}
+
+start() {
+    view566 v;
+    v.value = 1.25 as f32;
+    if v.bytes[3] != 63; { exit 1; }
+    v.bytes[3] = 191;
+    if v.value != 0.0 - 1.25; { exit 2; }
+    v.value = 0.0 as f32;
+    v.bytes[3] = 128;
+    if v.value != 0.0; { exit 3; }
+    if v.bytes[3] != 128; { exit 4; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

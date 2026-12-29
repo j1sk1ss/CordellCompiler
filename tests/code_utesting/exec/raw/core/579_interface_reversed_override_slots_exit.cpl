@@ -1,0 +1,41 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Declaration order and a direct helper must not renumber inherited slots. /:
+interface source579 {
+    @[self] function read(ptr source579 self) -> f64;
+}
+
+interface meter579 implements source579 {
+    @[self] function reset(ptr meter579 self, i32 seed) -> i32;
+}
+
+container impl579 implements meter579 {
+    i32 state;
+    @[override] function reset(ptr impl579 self, i32 seed) -> i32;
+    @[self] function half(ptr impl579 self) -> f64;
+    @[override] function read(ptr impl579 self) -> f64;
+}
+
+function impl579::reset(ptr impl579 self, i32 seed) -> i32 {
+    i32 old = self.state;
+    self.state = seed;
+    return old;
+}
+function impl579::half(ptr impl579 self) -> f64 { return (self.state as f64) / 2.0; }
+function impl579::read(ptr impl579 self) -> f64 { return self.half(); }
+
+start() {
+    impl579 item;
+    item.state = 7;
+    ptr meter579 meter = ref item;
+    ptr source579 source = meter;
+    if source.read() != 3.5; { exit 1; }
+    if meter.reset(11i32) != 7; { exit 2; }
+    if meter.read() != 5.5 || source.read() != 5.5; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

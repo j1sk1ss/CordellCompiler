@@ -1,0 +1,29 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+@[like_c]
+container settings569 {
+    f32 gain;
+    i32 channel;
+    f64 bias;
+}
+
+glob settings569 config569 = { 1.25, 17i32, 0.375 };
+
+@[inline(never)]
+function adjust569(ptr settings569 s) -> i0 {
+    s.bias = s.bias + (s.gain as f64);
+    s.gain = 2.5 as f32;
+}
+
+start() {
+    if config569.gain != 1.25 || config569.bias != 0.375; { exit 1; }
+    adjust569(ref config569);
+    if config569.gain != 2.5 || config569.bias != 1.625; { exit 2; }
+    if config569.channel != 17; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:
