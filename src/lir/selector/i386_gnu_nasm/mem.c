@@ -472,14 +472,14 @@ static cfg_dfs_action_t _validate_stack_alignment(
                 frame = NULL;
                 break;
             }
-            case LIR_iSUB: {
-                if (_is_esp_adjustment(lh, LIR_iSUB)) *alignment += lh->targ->storage.cnst.value;
+            CONDITIONAL_CASE(LIR_iSUB, _is_esp_adjustment(lh, LIR_iSUB),
+                *alignment += lh->targ->storage.cnst.value;
                 break;
-            }
-            case LIR_iADD: {
-                if (_is_esp_adjustment(lh, LIR_iADD)) *alignment -= lh->targ->storage.cnst.value;
+            )
+            CONDITIONAL_CASE(LIR_iADD, _is_esp_adjustment(lh, LIR_iADD),
+                *alignment -= lh->targ->storage.cnst.value;
                 break;
-            }
+            )
             case LIR_ECLL: case LIR_FCLL: {
                 if (!frame) return CFG_DFS_STOP;
                 if (!_requires_alignment(lh, smt, &ctx->aligned_funcs)) break;

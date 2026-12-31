@@ -181,10 +181,11 @@ static cfg_dfs_action_t _instruction_selection_block(
         lh->op = LIR_format_float_operation(lh->op, is_float);
 
         switch (lh->op) {
-            case LIR_iMOV: case LIR_fMOV: case LIR_aMOV: case LIR_phiMOV: {
-                if (is_float) lh->op = x86_64_gnu_nasm_get_proper_mov(lh->farg, lh->sarg, smt, LIR_iMOV);
+            case LIR_fMOV: case LIR_aMOV: case LIR_phiMOV:
+            CONDITIONAL_CASE(LIR_iMOV, is_float,
+                lh->op = x86_64_gnu_nasm_get_proper_mov(lh->farg, lh->sarg, smt, LIR_iMOV);
                 break;
-            }
+            )
             CONDITIONAL_CASE(LIR_GDREF, x86_64_gnu_nasm_is_sse_type(lh->farg, smt),
                 lh->op = LIR_fGDREF;
                 break;
@@ -195,6 +196,7 @@ static cfg_dfs_action_t _instruction_selection_block(
             )
             CONDITIONAL_CASE(LIR_NEG, is_float,
                 lh->op = LIR_fNEG;
+                break;
             )
             default: break;
         }
