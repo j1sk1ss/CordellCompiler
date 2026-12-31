@@ -52,7 +52,6 @@
 #include <lir/selector/i386_gnu_nasm.h>
 #include <lir/selector/x86_64_macho_nasm.h>
 
-
 /* Liveness analysis + Register allocation       */
 #include <lir/dfg.h>
 #include <lir/regalloc/ra.h>
@@ -73,8 +72,8 @@
 /* Symtable dump                                */
 #include <symtab/dump.h>
 
-#define CCPL_VERSION                 "4.2.2-CSA:1.0.0:1912.26" // major.minor<.patch>-CSA:major.minor<.patch> (old version style):ddmm.yy (new version style)
-#define CCPL_SPLASH                  "                __,__\n       .--.  .-\"     \"-.  .--.\n      / .. \\/  .-. .-.  \\/ .. \\\n     | |  '|  /   Y   \\  |'  | |\n     | \\   \\  \\ 0 | 0 /  /   / |\n      \\ '- ,\\.-\"`` ``\"-./, -' /\n       `'-' /_   ^ ^   _\\ '-'\n           |  \\._   _./  |      I'm scared of raw pointers and memmory managment!\n           \\   \\ `~` /   /\n            '._ '-=-' _.'\n               '~---~'\n             author: jgs\n" // NULL / Related to the version splash
+#define CCPL_VERSION                 "4.2.3-CSA:1.0.0:3112.26" // major.minor<.patch>-CSA:major.minor<.patch> (old version style):ddmm.yy (new version style)
+#define CCPL_SPLASH                  "2025 -> 2026 -> 2027: 3 Years so far" // NULL / Related to the version splash
 /* Version logic is next: We have the old style and the new style:
     - Old style is a default version semantics - major-minor-patch style, where major is incremented when
       I've added a lot of new features and they work properly. Also there should be some big shifts in

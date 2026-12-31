@@ -33,7 +33,7 @@ static const char* _disabled_backend(arch_type_t target) {
         return NULL;
 #endif
         }
-        default:
+        default: return NULL;
     }
 }
 
