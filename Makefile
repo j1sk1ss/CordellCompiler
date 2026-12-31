@@ -52,7 +52,9 @@ ifeq ($(UNAME_S),Darwin)
 		--arch x86_64 			\
 		--sys-type macho64 		\
 		--asm-format macho64 	\
-		--linker clang
+		--linker clang 			\
+		--linker-arg -arch 		\
+		--linker-arg x86_64
 else
 	RUN_ARGS ?= 				\
 		--arch x86_64 			\
