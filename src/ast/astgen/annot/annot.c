@@ -11,15 +11,15 @@ annotation_t* ANNOT_create_annotation(annotation_type_t t, annotation_param_t* f
         case POPREG_ANNOTATION:    annot->data.regval = (short)fp->value;                                 break;
         case REGISTER_ANNOTATION:  annot->data.regval = (short)fp->value;                                 break;
         case VNAME_ANNOTATION:
-        CONDITIONAL_CASE(ENTRY_ANNOTATION, fp->string, 
+        CONDITIONAL_CASE((ENTRY_ANNOTATION), fp->string,
             annot->data.fname = fp->string->copy(fp->string); 
             break;
         )
-        CONDITIONAL_CASE(INLINE_ANNOTATION, fp->string, 
+        CONDITIONAL_CASE((INLINE_ANNOTATION), fp->string,
             annot->data.inline_opt = fp->string->copy(fp->string); 
             break;
         )
-        CONDITIONAL_CASE(SWITCH_ANNOTATION, fp->string, 
+        CONDITIONAL_CASE((SWITCH_ANNOTATION), fp->string,
             annot->data.switch_sel = fp->string->copy(fp->string); 
             break;
         ) 
@@ -149,15 +149,15 @@ int ANNOT_destroy_annotation(annotation_t* annot) {
     switch (annot->t) {
         case SECTION_ANNOTATION: destroy_string(annot->data.section.section); break;
         case VNAME_ANNOTATION:
-        CONDITIONAL_CASE(ENTRY_ANNOTATION, annot->data.fname, 
+        CONDITIONAL_CASE((ENTRY_ANNOTATION), annot->data.fname,
             destroy_string(annot->data.fname); 
             break;
         )
-        CONDITIONAL_CASE(INLINE_ANNOTATION, annot->data.inline_opt, 
+        CONDITIONAL_CASE((INLINE_ANNOTATION), annot->data.inline_opt,
             destroy_string(annot->data.inline_opt); 
             break;
         )
-        CONDITIONAL_CASE(SWITCH_ANNOTATION, annot->data.switch_sel, 
+        CONDITIONAL_CASE((SWITCH_ANNOTATION), annot->data.switch_sel,
             destroy_string(annot->data.switch_sel); 
             break;
         )

@@ -127,20 +127,19 @@ static cfg_dfs_action_t _instruction_selection_block(
         lh->op = LIR_format_float_operation(lh->op, is_float);
 
         switch (lh->op) {
-            case LIR_fMOV: case LIR_aMOV: case LIR_phiMOV:
-            CONDITIONAL_CASE(LIR_iMOV, is_float,
+            CONDITIONAL_CASE((LIR_iMOV, LIR_fMOV, LIR_aMOV, LIR_phiMOV), is_float,
                 lh->op = i386_gnu_nasm_get_proper_mov(lh->farg, lh->sarg, smt, LIR_iMOV);
                 break;
             )
-            CONDITIONAL_CASE(LIR_GDREF, i386_gnu_nasm_is_sse_type(lh->farg, smt),
+            CONDITIONAL_CASE((LIR_GDREF), i386_gnu_nasm_is_sse_type(lh->farg, smt),
                 lh->op = LIR_fGDREF;
                 break;
             )
-            CONDITIONAL_CASE(LIR_LDREF, i386_gnu_nasm_is_sse_type(lh->sarg, smt),
+            CONDITIONAL_CASE((LIR_LDREF), i386_gnu_nasm_is_sse_type(lh->sarg, smt),
                 lh->op = LIR_fLDREF;
                 break;
             )
-            CONDITIONAL_CASE(LIR_NEG, is_float,
+            CONDITIONAL_CASE((LIR_NEG), is_float,
                 lh->op = LIR_fNEG;
                 break;
             )

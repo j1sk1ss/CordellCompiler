@@ -194,7 +194,7 @@ hir_subject_t* _copy_subject(hir_subject_t* s, int copy_lb) {
     ns->ptr = s->ptr;
 
     switch (ns->t) {
-        CONDITIONAL_CASE(HIR_LABEL, copy_lb, {
+        CONDITIONAL_CASE((HIR_LABEL), copy_lb, {
             ns->id = s->id;
             break;
         })

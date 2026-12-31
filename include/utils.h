@@ -6,15 +6,30 @@ typedef unsigned long long big_id_t; // any very big value
 
 typedef __int128 big_int_t __attribute__((aligned(8)));
 
-/* If you have a case option which is used only under a
-   condition, this macro will simplify it */
-#define CONDITIONAL_CASE(option, condition, ...)           \
-    case (option):                                         \
-        if ((condition)) {                                 \
-            __VA_ARGS__                                    \
-        } else {                                           \
-            break;                                         \
-        }
+#define _CONDITIONAL_CASE_1(a)          case a:
+#define _CONDITIONAL_CASE_2(a, ...)     case a: _CONDITIONAL_CASE_1(__VA_ARGS__)
+#define _CONDITIONAL_CASE_3(a, ...)     case a: _CONDITIONAL_CASE_2(__VA_ARGS__)
+#define _CONDITIONAL_CASE_4(a, ...)     case a: _CONDITIONAL_CASE_3(__VA_ARGS__)
+#define _CONDITIONAL_CASE_5(a, ...)     case a: _CONDITIONAL_CASE_4(__VA_ARGS__)
+#define _CONDITIONAL_CASE_6(a, ...)     case a: _CONDITIONAL_CASE_5(__VA_ARGS__)
+#define _CONDITIONAL_CASE_7(a, ...)     case a: _CONDITIONAL_CASE_6(__VA_ARGS__)
+#define _CONDITIONAL_CASE_8(a, ...)     case a: _CONDITIONAL_CASE_7(__VA_ARGS__)
+#define _CONDITIONAL_CASE_N(_1, _2, _3, _4, _5, _6, _7, _8, N, ...) N
+#define _CONDITIONAL_CASE_COUNT(...) _CONDITIONAL_CASE_N(__VA_ARGS__, 8, 7, 6, 5, 4, 3, 2, 1, 0)
+#define _CONDITIONAL_CASE_CAT(a, b)  a##b
+#define _CONDITIONAL_CASE_CAT_(a, b) _CONDITIONAL_CASE_CAT(a, b)
+#define _CONDITIONAL_CASE_CASES(...) \
+    _CONDITIONAL_CASE_CAT_(_CONDITIONAL_CASE_, _CONDITIONAL_CASE_COUNT(__VA_ARGS__))(__VA_ARGS__)
+
+/* If case options are used only under a condition, this macro will
+   simplify them. Options are passed as a parenthesized list. */
+#define CONDITIONAL_CASE(options, condition, ...)           \
+    _CONDITIONAL_CASE_CASES options                         \
+    if ((condition)) {                                      \
+        __VA_ARGS__                                         \
+    } else {                                                \
+        break;                                              \
+    }
 
 #define ACTION_ON_BITNESS(val, c, uc, s, us, i, ui, l, ul) \
     do {                                                   \

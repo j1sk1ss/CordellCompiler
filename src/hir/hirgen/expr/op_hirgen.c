@@ -206,7 +206,7 @@ hir_subject_t* HIR_generate_operand(ast_node_t* node, hir_ctx_t* ctx, sym_table_
                 case LOWEREQ_TOKEN:       HIR_BLOCK3(ctx, HIR_iLRE, res, lt1, lt2);  break;
                 case LARGEREQ_TOKEN:      HIR_BLOCK3(ctx, HIR_iLGE, res, lt1, lt2);  break;
                 case NCOMPARE_TOKEN:      HIR_BLOCK3(ctx, HIR_iNMP, res, lt1, lt2);  break;
-                CONDITIONAL_CASE(RTAKE_BIT_TOKEN, HIR_is_sign(res_type), 
+                CONDITIONAL_CASE((RTAKE_BIT_TOKEN), HIR_is_sign(res_type),
                     hir_subject_t *moved_cont = HIR_SUBJ_TMPVAR(res_type, VRTB_ADD_TMP_PF(res_type, lt1, lt2, smt)),
                                   *move       = HIR_SUBJ_TMPVAR(res_type, VRTB_ADD_TMP_PF(res_type, lt2, lt2, smt));
                     HIR_BLOCK3(

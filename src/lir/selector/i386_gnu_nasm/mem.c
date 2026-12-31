@@ -472,11 +472,11 @@ static cfg_dfs_action_t _validate_stack_alignment(
                 frame = NULL;
                 break;
             }
-            CONDITIONAL_CASE(LIR_iSUB, _is_esp_adjustment(lh, LIR_iSUB),
+            CONDITIONAL_CASE((LIR_iSUB), _is_esp_adjustment(lh, LIR_iSUB),
                 *alignment += lh->targ->storage.cnst.value;
                 break;
             )
-            CONDITIONAL_CASE(LIR_iADD, _is_esp_adjustment(lh, LIR_iADD),
+            CONDITIONAL_CASE((LIR_iADD), _is_esp_adjustment(lh, LIR_iADD),
                 *alignment -= lh->targ->storage.cnst.value;
                 break;
             )
