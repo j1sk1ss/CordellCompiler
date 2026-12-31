@@ -86,7 +86,9 @@ static lir_subject_t* _operand_or_literal(float_fix_t* ctx, lir_subject_t* s, in
     if (!LIR_is_defined_type(s->t)) return _operand(ctx, s);
 
     lir_subject_t* reg = _scratch(ctx, size);
-    _literal(ctx, reg, LIR_get_constant_value(s), size);
+    unsigned long long bits = LIR_get_constant_value(s);
+    if (size == 4 && s->t == LIR_NUMBER && s->storage.num.is_float && s->size != size) bits = LIR_format_float_bits(bits, size);
+    _literal(ctx, reg, bits, size);
     return reg;
 }
 

@@ -1,0 +1,14 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+start() {
+    f32 j = 0.0;
+    j += 0.07;
+    j += 0.5;
+    if j > 0.56 && j < 0.58; { exit 42; }
+    exit 1;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:
