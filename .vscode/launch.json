@@ -5,7 +5,7 @@
             "name": "Debug compiler (Darwin LLDB)",
             "type": "lldb",
             "request": "launch",
-            "program": "${workspaceFolder}/builds/darwin-x86_64/cplc",
+            "program": "${workspaceFolder}/builds/darwin-arm64/cplc",
             "args": [
                 "--debug",
                 "${input:cplOptimizationProfile}",
@@ -19,9 +19,9 @@
                 "-c",
                 "--emit-asm",
                 "--asm-output",
-                "${workspaceFolder}/builds/darwin-x86_64/${fileBasenameNoExtension}.s",
+                "${workspaceFolder}/builds/darwin-arm64/${fileBasenameNoExtension}.s",
                 "--output",
-                "${workspaceFolder}/builds/darwin-x86_64/${fileBasenameNoExtension}.o",
+                "${workspaceFolder}/builds/darwin-arm64/${fileBasenameNoExtension}.o",
                 "${file}"
             ],
             "cwd": "${workspaceFolder}",
@@ -38,7 +38,7 @@
             "name": "Debug CSA (Darwin LLDB)",
             "type": "lldb",
             "request": "launch",
-            "program": "${workspaceFolder}/builds/darwin-x86_64/cplc",
+            "program": "${workspaceFolder}/builds/darwin-arm64/cplc",
             "args": [
                 "--debug",
                 "${input:cplOptimizationProfile}",

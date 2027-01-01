@@ -32,7 +32,7 @@
         {
             "label": "Compile active CPL file (debug)",
             "type": "shell",
-            "command": "${workspaceFolder}/builds/darwin-x86_64/cplc",
+            "command": "${workspaceFolder}/builds/darwin-arm64/cplc",
             "args": [
                 "--debug",
                 "-O0",
@@ -48,9 +48,9 @@
                 "-g",
                 "--emit-asm",
                 "--asm-output",
-                "${workspaceFolder}/builds/darwin-x86_64/${fileBasenameNoExtension}.s",
+                "${workspaceFolder}/builds/darwin-arm64/${fileBasenameNoExtension}.s",
                 "--output",
-                "${workspaceFolder}/builds/darwin-x86_64/${fileBasenameNoExtension}",
+                "${workspaceFolder}/builds/darwin-arm64/${fileBasenameNoExtension}",
                 "${file}"
             ],
             "options": {
@@ -69,7 +69,7 @@
         {
             "label": "Compile active CPL file (O2 debug)",
             "type": "shell",
-            "command": "${workspaceFolder}/builds/darwin-x86_64/cplc",
+            "command": "${workspaceFolder}/builds/darwin-arm64/cplc",
             "args": [
                 "--debug",
                 "-O2",
@@ -85,9 +85,9 @@
                 "-g",
                 "--emit-asm",
                 "--asm-output",
-                "${workspaceFolder}/builds/darwin-x86_64/${fileBasenameNoExtension}.s",
+                "${workspaceFolder}/builds/darwin-arm64/${fileBasenameNoExtension}.s",
                 "--output",
-                "${workspaceFolder}/builds/darwin-x86_64/${fileBasenameNoExtension}",
+                "${workspaceFolder}/builds/darwin-arm64/${fileBasenameNoExtension}",
                 "${file}"
             ],
             "options": {
@@ -106,7 +106,7 @@
         {
             "label": "Compile active CPL file (O3 debug)",
             "type": "shell",
-            "command": "${workspaceFolder}/builds/darwin-x86_64/cplc",
+            "command": "${workspaceFolder}/builds/darwin-arm64/cplc",
             "args": [
                 "--debug",
                 "-O3",
@@ -122,9 +122,9 @@
                 "-g",
                 "--emit-asm",
                 "--asm-output",
-                "${workspaceFolder}/builds/darwin-x86_64/${fileBasenameNoExtension}.s",
+                "${workspaceFolder}/builds/darwin-arm64/${fileBasenameNoExtension}.s",
                 "--output",
-                "${workspaceFolder}/builds/darwin-x86_64/${fileBasenameNoExtension}",
+                "${workspaceFolder}/builds/darwin-arm64/${fileBasenameNoExtension}",
                 "${file}"
             ],
             "options": {
@@ -143,7 +143,7 @@
         {
             "label": "Analyze active CPL file (static analyzer)",
             "type": "shell",
-            "command": "${workspaceFolder}/builds/darwin-x86_64/cplc",
+            "command": "${workspaceFolder}/builds/darwin-arm64/cplc",
             "args": [
                 "--debug",
                 "-O0",
