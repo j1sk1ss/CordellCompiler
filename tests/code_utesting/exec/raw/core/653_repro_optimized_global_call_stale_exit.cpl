@@ -1,0 +1,26 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/
+Raw runner has no constant folding; reproduce with cplc -O2.
+The second inline(never) call should observe the updated global.
+/:
+glob i32 counter653 = 0;
+
+@[inline(never)]
+function next653() -> i32 {
+    counter653 += 1i32;
+    return counter653;
+}
+
+start() {
+    i32 first = next653();
+    i32 second = next653();
+    if first != 1i32; { exit 1; }
+    if second != 2i32; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

@@ -47,7 +47,8 @@ _parse_number_complete: {}
             if (
                 HIR_is_vartype(nd->src->t) && 
                 VRTB_get_info_id(nd->src->storage.var.v_id, &vi, &smt->v) &&
-                !vi.vmi.vlatile && vi.vdi.defined
+                !vi.vmi.vlatile && vi.vdi.defined && 
+                !vi.vfs.glob // Uhm, disable for globals 'cause otherwise this is an infinit loop????
             ) {
                 cnst->t     = HIR_I64CONSTVAL;
                 cnst->value = vi.vdi.definition;

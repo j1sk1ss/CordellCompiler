@@ -1,0 +1,23 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/
+Raw runner has no constant folding; reproduce with cplc -O2.
+A compound update of a global inside a called helper makes the optimizer hang.
+/:
+glob i32 counter652 = 0;
+
+function bump652() -> i32 {
+    counter652 += 1i32;
+    return counter652;
+}
+
+start() {
+    bump652();
+    if counter652 != 1i32; { exit 1; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:
