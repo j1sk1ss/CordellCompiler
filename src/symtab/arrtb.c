@@ -25,7 +25,7 @@ int ARTB_add_elems(symbol_id_t id, array_elem_info_t elem, arrtab_ctx_t* ctx) {
     return 0;
 } 
 
-static array_info_t* _create_info_array_entry(symbol_id_t id, long size, int vla, token_type_t el_type, basic_object_info_t flags) {
+static array_info_t* _create_info_array_entry(symbol_id_t id, long size, int vla, symbol_id_t el_tid, basic_object_info_t flags) {
     array_info_t* entry = (array_info_t*)mm_malloc(sizeof(array_info_t));
     if (!entry) return NULL;
     str_memset(entry, 0, sizeof(array_info_t));
@@ -33,7 +33,7 @@ static array_info_t* _create_info_array_entry(symbol_id_t id, long size, int vla
     entry->v_id                   = id;
     entry->vla                    = vla;
     entry->size                   = size;
-    entry->elements_info.el_type  = el_type;
+    entry->elements_info.el_tid   = el_tid;
     entry->elements_info.el_flags = flags;
 
     list_init(&entry->elems);
@@ -42,7 +42,7 @@ static array_info_t* _create_info_array_entry(symbol_id_t id, long size, int vla
 
 symbol_id_t ARTB_add_copy(symbol_id_t nid, array_info_t* src, arrtab_ctx_t* ctx) {
     print_log("ARTB_add_copy(id=%li, src=%li)", nid, src->v_id);
-    array_info_t* nnd = _create_info_array_entry(nid, src->size, src->vla, src->elements_info.el_type, src->elements_info.el_flags);
+    array_info_t* nnd = _create_info_array_entry(nid, src->size, src->vla, src->elements_info.el_tid, src->elements_info.el_flags);
     if (!nnd) return NO_SYMBOL_ID;
     foreach (array_elem_info_t* elem, &src->elems) {
         array_elem_info_t* copy = (array_elem_info_t*)mm_malloc(sizeof(array_elem_info_t));
@@ -65,9 +65,9 @@ symbol_id_t ARTB_add_copy(symbol_id_t nid, array_info_t* src, arrtab_ctx_t* ctx)
     return nnd->v_id;
 }
 
-symbol_id_t ARTB_add_info(symbol_id_t id, long size, int vla, token_type_t el_type, basic_object_info_t flags, arrtab_ctx_t* ctx) {
-    print_log("ARTB_add_info(vid=%i, size=%i, vla=%i, el_type=%i)", id, size, vla, el_type);
-    array_info_t* nnd = _create_info_array_entry(id, size, vla, el_type, flags);
+symbol_id_t ARTB_add_info(symbol_id_t id, long size, int vla, symbol_id_t el_tid, basic_object_info_t flags, arrtab_ctx_t* ctx) {
+    print_log("ARTB_add_info(vid=%i, size=%i, vla=%i, el_tid=%li)", id, size, vla, el_tid);
+    array_info_t* nnd = _create_info_array_entry(id, size, vla, el_tid, flags);
     if (!nnd) return NO_SYMBOL_ID;
     map_put(&ctx->arrtb, id, nnd);
     return nnd->v_id;

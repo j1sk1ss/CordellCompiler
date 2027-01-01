@@ -11,7 +11,7 @@ static int _check(HIR_VISITOR_ARGS) {
     array_info_t ai;
     if (!HIRVIS_HELPERS_resolve_array_source(b->sarg, ctx->smt, &buffer_id, &ai)) return 1;
 
-    token_t elem_token = { .t_type = ai.elements_info.el_type, .flags = ai.elements_info.el_flags };
+    token_t elem_token = { .t_type = TPTB_get_token_type_id(ai.elements_info.el_tid, &ctx->smt->t), .flags = ai.elements_info.el_flags };
     long long buffer_size = ai.size * TKN_convert_type_size(TKN_variable_bitness(&elem_token, 1));
     if (
         HIRVIS_HELPERS_subject_can_be_ge_llong_at_block(ctx->z3, bb->pfunc, bb, b->targ, ctx->smt, buffer_size) ||

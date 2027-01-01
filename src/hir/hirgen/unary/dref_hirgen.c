@@ -13,7 +13,7 @@ hir_subject_t* HIR_generate_dref(ast_node_t* node, hir_ctx_t* ctx, sym_table_t* 
            the dereferenced value type will be an array's element type. */
         array_info_t ai;
         if (ARTB_get_info(src->storage.var.v_id, &ai, &smt->a)) {
-            token_t tmp = { .t_type = ai.elements_info.el_type };
+            token_t tmp = { .t_type = TPTB_get_token_type_id(ai.elements_info.el_tid, &smt->t) };
             dref_type = HIR_get_tmptype_tkn(&tmp, 0);
             dref_flags.ptr = MAX(ai.elements_info.el_flags.ptr - 1, 0);
         }

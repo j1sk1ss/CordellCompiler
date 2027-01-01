@@ -125,7 +125,7 @@ DEFINE_PARSER(cpl_parse_variable_declaration, {
     if (
         base->t->t_type == CUSTOM_TYPE_TOKEN && 
         TPTB_get_info_id(carry, &ti, &smt->t)
-    ) ARTB_add_info(name->sinfo.v_id, TPTB_get_memory_size_id(ti.id, &smt->t), 0, U8_TYPE_TOKEN, base->t->flags, &smt->a);
+    ) ARTB_add_info(name->sinfo.v_id, TPTB_get_memory_size_id(ti.id, &smt->t), 0, TPTB_add_primitive_type(U8_TYPE_TOKEN, &smt->t), base->t->flags, &smt->a);
 
     /* Update variable's memory flags according to the provided annotations
        and move it to a corresponding section. */

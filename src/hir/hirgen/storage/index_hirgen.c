@@ -18,7 +18,7 @@ static int _get_pointed_element_size(symbol_id_t index_type, hir_subject_t* base
         ARTB_get_info(base->storage.var.v_id, &ai, &smt->a) && 
         !ai.vla
     ) {
-        token_t tmp = { .t_type = ai.elements_info.el_type };
+        token_t tmp = { .t_type = TPTB_get_token_type_id(ai.elements_info.el_tid, &smt->t) };
         el_size = ai.elements_info.el_flags.ptr ? CONF_get_full_bytness() : HIR_get_type_size(HIR_get_tmptype_tkn(&tmp, 0));
     }
 
@@ -67,7 +67,7 @@ static hir_subject_t* _get_final_head(ast_node_t* node, hir_ctx_t* ctx, sym_tabl
             VRTB_update_pointer(head->storage.var.v_id, head->ptr, &smt->v);
         }
         
-        token_t tmp   = { .t_type = ai.elements_info.el_type };
+        token_t tmp   = { .t_type = TPTB_get_token_type_id(ai.elements_info.el_tid, &smt->t) };
         *indexed_type = HIR_get_tmptype_tkn(&tmp, 0);
     }
 

@@ -91,7 +91,7 @@ hir_subject_t* HIR_point_to_field(ast_node_t* root, hir_ctx_t* ctx, type_info_t*
 }
 
 hir_subject_t* HIR_load_array_field_head(hir_subject_t* head, array_info_t* ai, hir_ctx_t* ctx, sym_table_t* smt) {
-    token_t tmp = { .t_type = ai->elements_info.el_type };
+    token_t tmp = { .t_type = TPTB_get_token_type_id(ai->elements_info.el_tid, &smt->t) };
     ai->elements_info.el_flags.ptr++;
     hir_subject_t* value = HIR_SUBJ_TMPVAR(
         HIR_get_tmptype_tkn(&tmp, 0), VRTB_add_info(NULL, tmp.t_type, NO_SYMBOL_ID, ai->elements_info.el_flags, &smt->v)

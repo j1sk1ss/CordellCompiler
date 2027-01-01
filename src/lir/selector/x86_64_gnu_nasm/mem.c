@@ -177,7 +177,7 @@ int x86_64_gnu_nasm_memory_selection(cfg_ctx_t* cctx, map_t* colors, sym_table_t
                             else {
                                 long reserve_size = TPTB_get_memory_size_id(vi.t_id, &smt->t);
                                 if (reserve_size == FIELD_NO_CHANGE) {
-                                    token_t elem_token = { .t_type = ai.elements_info.el_type, .flags = ai.elements_info.el_flags };
+                                    token_t elem_token = { .t_type = TPTB_get_token_type_id(ai.elements_info.el_tid, &smt->t), .flags = ai.elements_info.el_flags };
                                     int el_size  = TKN_convert_type_size(TKN_variable_bitness(&elem_token, ai.elements_info.el_flags.ptr));
                                     reserve_size = ai.size * el_size;
                                 }

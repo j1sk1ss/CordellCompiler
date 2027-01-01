@@ -75,7 +75,7 @@ static int _generate_sequent_jump(
 */
 static int _generate_table_jump(case_info_t* values, int values_count, hir_subject_t* cond, hir_subject_t* def, hir_ctx_t* ctx, sym_table_t* smt) {
     symbol_id_t j_table = VRTB_add_info(NULL, ARRAY_TYPE_TOKEN, NO_SYMBOL_ID,  (basic_object_info_t) { .glob = 1, .ro = 1 },  &smt->v);
-    ARTB_add_info(j_table, values_count, 0, U64_TYPE_TOKEN, (basic_object_info_t) { .ptr = 1 }, &smt->a);
+    ARTB_add_info(j_table, values_count, 0, TPTB_add_primitive_type(U64_TYPE_TOKEN, &smt->t), (basic_object_info_t) { .ptr = 1 }, &smt->a);
 
     string_t* ro_section = create_string(CONF_get_ro_section());
     SCTB_add_to_section(ro_section, FIELD_NO_CHANGE, j_table, SECTION_ELEMENT_VARIABLE, &smt->c);

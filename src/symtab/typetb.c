@@ -777,6 +777,44 @@ int TPTB_find_type_init_slot(symbol_id_t t_id, long target_slot, long base_offse
     return 0;
 }
 
+static inline const char* _primitive_type_name(token_type_t token) {
+    switch (token) {
+        case I0_TYPE_TOKEN:  return "i0";
+        case I8_TYPE_TOKEN:  return "i8";
+        case U8_TYPE_TOKEN:  return "u8";
+        case I16_TYPE_TOKEN: return "i16";
+        case U16_TYPE_TOKEN: return "u16";
+        case I32_TYPE_TOKEN: return "i32";
+        case U32_TYPE_TOKEN: return "u32";
+        case F32_TYPE_TOKEN: return "f32";
+        case I64_TYPE_TOKEN: return "i64";
+        case U64_TYPE_TOKEN: return "u64";
+        case F64_TYPE_TOKEN: return "f64";
+        default:             return NULL;
+    }
+}
+
+symbol_id_t TPTB_add_primitive_type(token_type_t token, typetab_ctx_t* ctx) {
+    map_foreach (type_info_t* ti, &ctx->typetb) {
+        if (
+            ti->t == TYPE_PRIMITIVE &&
+            !ti->ptr                &&
+            ti->p == NO_SYMBOL_ID   &&
+            ti->body.primitive.token == token
+        ) return ti->id;
+    }
+
+    const char* name = _primitive_type_name(token);
+    if (!name) return NO_SYMBOL_ID;
+
+    string_t* s = create_string((char*)name);
+    if (!s) return NO_SYMBOL_ID;
+    token_t t = { .t_type = token, .body = s };
+    symbol_id_t id = TPTB_add_info_from_token(NO_SYMBOL_ID, &t, NO_SYMBOL_ID, ctx);
+    destroy_string(s);
+    return id;
+}
+
 int TPTB_get_info_id(symbol_id_t id, type_info_t* info, typetab_ctx_t* ctx) {
     type_info_t* ti;
     if (map_get(&ctx->typetb, id, (void**)&ti)) {

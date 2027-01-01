@@ -380,7 +380,7 @@ static int _generate_variable(symbol_id_t id, sym_table_t* smt, FILE* output) {
     if (!TKN_is_one_slot(&fst_tmptkn)) {
         array_info_t ai;
         if (!ARTB_get_info(vi.v_id, &ai, &smt->a)) return 0;
-        token_t sec_tmptkn = { .t_type = ai.elements_info.el_type, .flags = { .ptr = ai.elements_info.el_flags.ptr } };
+        token_t sec_tmptkn = { .t_type = TPTB_get_token_type_id(ai.elements_info.el_tid, &smt->t), .flags = { .ptr = ai.elements_info.el_flags.ptr } };
         /* Simple reservation with the unitialized data */
         if (!list_size(&ai.elems)) {
             long reserve_size = _array_reserve_size(&vi, &ai, &sec_tmptkn, smt);
