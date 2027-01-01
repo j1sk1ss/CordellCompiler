@@ -58,16 +58,17 @@ static symbol_id_t _resolve_array_type(ast_node_t* type, ast_ctx_t* ctx, sym_tab
     if (!type) return NO_SYMBOL_ID;
     if (type->sinfo.t_id != NO_SYMBOL_ID) return type->sinfo.t_id;
 
-    /* Array of non-array types, we lazy create a type and checks whether it is a new
-       one */
+    /* Array of non-array types, we lazy create a type and checks whether it is a new one */
     if (type->t->t_type != ARRAY_TYPE_TOKEN) {
         type->sinfo.t_id = type_lookup(type->t, ctx, smt);
-        if (type->sinfo.t_id == NO_SYMBOL_ID) type->sinfo.t_id = TPTB_add_info_from_token(type->sinfo.s_id, type->t, NO_SYMBOL_ID, &smt->t);
+        if (
+            type->sinfo.t_id == NO_SYMBOL_ID
+        ) type->sinfo.t_id = TPTB_add_info_from_token(type->sinfo.s_id, type->t, NO_SYMBOL_ID, &smt->t);
         return type->sinfo.t_id;
     }
 
-    ast_node_t* length     = type->array_type_node.length;
-    ast_node_t* elem_type  = type->array_type_node.type;
+    ast_node_t* length    = type->array_type_node.length;
+    ast_node_t* elem_type = type->array_type_node.type;
     if (!elem_type) return NO_SYMBOL_ID;
 
     long long const_length = SMT_NULL;
