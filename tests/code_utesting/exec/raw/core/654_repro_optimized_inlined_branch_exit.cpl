@@ -1,0 +1,21 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/
+Raw runner has no constant folding; reproduce with cplc -O2.
+The inlined comparison must not select the true branch for value 0.
+/:
+function test654(i32 count) -> i32 {
+    if count == 8i32; return 1i32;
+    return 0i32;
+}
+
+start() {
+    i32 count = 0i32;
+    if test654(count) != 0i32; exit 1;
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

@@ -39,7 +39,7 @@ int FUNC_HIR_deadbranch(cfg_ctx_t* cctx, sym_table_t* smt) {
                 big_int_t res;
                 if (HIR_try_get_value_from_subject(hh->farg, &res, smt) == GENERAL_ERROR) continue;
 
-                if (bb->l && !res) {
+                if (bb->l && !res) { // then
                     _hide_branch(bb->l);
                     set_remove(&bb->succ, bb->l);
                     set_remove(&bb->l->pred, bb);
@@ -49,7 +49,7 @@ int FUNC_HIR_deadbranch(cfg_ctx_t* cctx, sym_table_t* smt) {
                     changed = 1;
                 }
 
-                if (bb->jmp && res) {
+                if (bb->jmp && res) { // else
                     _hide_branch(bb->jmp);
                     set_remove(&bb->succ, bb->jmp);
                     set_remove(&bb->jmp->pred, bb);

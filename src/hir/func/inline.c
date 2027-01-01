@@ -119,14 +119,16 @@ static int _inline_arguments(cfg_func_t* f, list_t* args, hir_block_t* pos, map_
 /* Insert function body into the source HIR position.
 Params:
     - `f` - Current function.
-    - `res` - The target save point for the function call.
-              Note: It can be NULL pointer, if there is
-                    no expected output in the source code.
+    - `result_vid` - The result variable ID in the symtable.
+                    Note: It can be NO_SYMBOL_ID, if there is
+                          no expected output in the source code.
     - `pos` - Current position in the HIR.
               Note: This is the point, where inline must start.
 
 Returns 1 if succeeds. */
-static int _inline_function(cfg_func_t* f, hir_subject_t* res, hir_block_t* pos, map_t* var_map, map_t* label_map, sym_table_t* smt) {
+static int _inline_function(cfg_func_t* f, symbol_id_t result_vid, hir_block_t* pos, map_t* var_map, map_t* label_map, sym_table_t* smt) {
+    variable_info_t result_vi;
+    int has_result = result_vid != NO_SYMBOL_ID && VRTB_get_info_id(result_vid, &result_vi, &smt->v);
     hir_block_t* hh = HIR_FUNC_get_next(NULL, f, NULL, 0);
     while (hh && hh->op != HIR_MKSCOPE) hh = HIR_FUNC_get_next(hh, f, NULL, 1);
     hh = HIR_FUNC_get_next(hh, f, NULL, 1);
@@ -138,7 +140,7 @@ static int _inline_function(cfg_func_t* f, hir_subject_t* res, hir_block_t* pos,
     int scopes = -1;
     hir_subject_t* exit_label = HIR_SUBJ_LABEL();
     while (hh && hh->op != HIR_FEND) {
-        hir_block_t  *nblock = NULL, *rlb = NULL;
+        hir_block_t *nblock = NULL, *rlb = NULL;
         if (!hh->unused) {
             nblock = _copy_inline_block(hh, var_map, label_map, smt);
             switch (hh->op) {
@@ -152,13 +154,13 @@ static int _inline_function(cfg_func_t* f, hir_subject_t* res, hir_block_t* pos,
                 }
                 case HIR_FRET: {
                     rlb = HIR_create_block(HIR_JMP, _copy_label_instance(exit_label), NULL, NULL);
-                    if (!res) goto _skip_instruction;
+                    if (!has_result) goto _skip_instruction;
                     else {
                         hir_subject_t* ret = nblock->farg;
                         nblock->op   = HIR_STORE;
                         HIR_unload_subject(nblock->sarg);
                         nblock->sarg = ret;
-                        nblock->farg = HIR_copy_subject(res);
+                        nblock->farg = HIR_SUBJ_STKVAR(result_vid, HIR_get_stktype(&result_vi), result_vi.vfs.ptr);
                     }
                 }
                 default: break;
@@ -182,6 +184,22 @@ _skip_instruction: {}
     }
 
     HIR_insert_block_before(HIR_create_block(HIR_MKLB, _copy_label_instance(exit_label), NULL, NULL), pos);
+    if (
+        has_result &&
+        pos && pos->farg &&
+        HIR_is_vartype(pos->farg->t)
+    ) {
+        HIR_insert_block_before(
+            HIR_create_block(
+                HIR_STORE,
+                HIR_copy_subject(pos->farg),
+                HIR_SUBJ_STKVAR(result_vid, HIR_get_stktype(&result_vi), result_vi.vfs.ptr),
+                NULL
+            ),
+            pos
+        );
+    }
+
     HIR_unload_subject(exit_label);
     return 1;
 }
@@ -494,8 +512,27 @@ static int _inline_model_desider(int* data, int size) {
     return inline_model_should_inline(x);
 }
 
+static inline symbol_id_t _create_inline_result(func_info_t* fi, sym_table_t* smt) {
+    token_type_t type         = U64_TYPE_TOKEN;
+    basic_object_info_t flags = EMPTY_BASIC_FLAGS;
+    symbol_id_t type_id       = NO_SYMBOL_ID;
+    if (fi && fi->rtype && fi->rtype->t) {
+        type      = fi->rtype->t->t_type;
+        flags.ptr = fi->rtype->t->flags.ptr;
+        type_id   = fi->rtype->sinfo.t_id;
+    }
+
+    symbol_id_t result_vid = VRTB_add_info(NULL, type, NO_SYMBOL_ID, flags, &smt->v);
+    if (result_vid != NO_SYMBOL_ID && type_id != NO_SYMBOL_ID) {
+        VRTB_update_type(result_vid, FIELD_NO_CHANGE, type_id, &smt->v);
+    }
+
+    return result_vid;
+}
+
 int HIR_FUNC_perform_inline(cfg_ctx_t* cctx, ltree_ctx_t* lctx, sym_table_t* smt) {
     foreach (cfg_func_t* fb, &cctx->funcs) {
+        symbol_id_t result_vid = NO_SYMBOL_ID;
         /* Collect information about the environment
            - Basic information about the loops */
         foreach (cfg_block_t* bb, &fb->blocks) {
@@ -517,16 +554,23 @@ int HIR_FUNC_perform_inline(cfg_ctx_t* cctx, ltree_ctx_t* lctx, sym_table_t* smt
                             )
                         )
                     ) {
-                        hir_subject_t* res = NULL;
+                        symbol_id_t call_result_vid = NO_SYMBOL_ID;
                         if (
                             hh->op == HIR_STORE_FCLL || 
                             hh->op == HIR_STORE_ECLL
-                        ) res = hh->farg;
+                        ) {
+                            if (result_vid == NO_SYMBOL_ID) {
+                                result_vid = _create_inline_result(&trg_fi, smt);
+                            }
+
+                            call_result_vid = result_vid;
+                        }
+
                         map_t var_map, label_map;
                         map_init(&var_map, MAP_NO_CMP);
                         map_init(&label_map, MAP_NO_CMP);
                         _inline_arguments(trg, &hh->targ->storage.list.h, hh, &var_map, smt);
-                        _inline_function(trg, res, hh, &var_map, &label_map, smt);
+                        _inline_function(trg, call_result_vid, hh, &var_map, &label_map, smt);
                         map_free(&var_map);
                         map_free_force_op(&label_map, (int (*)(void*))HIR_unload_subject);
                         hh->unused = 1;
