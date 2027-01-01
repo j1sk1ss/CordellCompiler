@@ -1,0 +1,23 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Overload selection picks the matching default list. /:
+function pick613(i32 x, i32 y = 5i32) -> i32 {
+    return x + y;
+}
+
+function pick613(i64 x, i64 y = 10i64) -> i64 {
+    return x * y;
+}
+
+start() {
+    if pick613(37i32) != 42; { exit 1; }
+    if pick613(2i32, 3i32) != 5; { exit 2; }
+    if pick613(4i64) != 40i64; { exit 3; }
+    if pick613(2i64, 3i64) != 6i64; { exit 4; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

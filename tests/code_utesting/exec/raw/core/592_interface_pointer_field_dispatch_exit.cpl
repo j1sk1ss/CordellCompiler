@@ -1,0 +1,43 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A container field holding an interface pointer dispatches to the stored object. /:
+interface notifier592 {
+    @[self] function push(ptr notifier592 self, i32 value) -> i0;
+}
+
+container sink592 implements notifier592 {
+    i32 total;
+    @[override] function push(ptr sink592 self, i32 value) -> i0;
+}
+
+function sink592::push(ptr sink592 self, i32 value) -> i0 {
+    self.total += value;
+}
+
+container holder592 {
+    ptr notifier592 target;
+    i32 sent;
+}
+
+@[inline(never)]
+function notify592(ptr holder592 h, i32 value) -> i0 {
+    h.target.push(value);
+    h.sent += 1;
+}
+
+start() {
+    sink592 s;
+    s.total = 0;
+    holder592 h;
+    h.target = ref s;
+    h.sent = 0;
+    notify592(ref h, 17i32);
+    notify592(ref h, 25i32);
+    if s.total != 42 || h.sent != 2; { exit 1; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

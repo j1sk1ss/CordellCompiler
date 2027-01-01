@@ -1,0 +1,89 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A small ledger using interfaces, floating point state and defaults. /:
+interface account649 {
+    @[self] function deposit(ptr account649 self, f64 amount) -> f64;
+    @[self] function charge(ptr account649 self, f64 amount, f64 fee = 0.25) -> f64;
+    @[self] function balance(ptr account649 self) -> f64;
+}
+
+container wallet649 implements account649 {
+    f64 funds;
+    @[override] function deposit(ptr wallet649 self, f64 amount) -> f64;
+    @[override] function charge(ptr wallet649 self, f64 amount, f64 fee = 0.25) -> f64;
+    @[override] function balance(ptr wallet649 self) -> f64;
+}
+
+container savings649 implements account649 {
+    f64 funds;
+    f64 bonus;
+    @[override] function deposit(ptr savings649 self, f64 amount) -> f64;
+    @[override] function charge(ptr savings649 self, f64 amount, f64 fee = 0.25) -> f64;
+    @[override] function balance(ptr savings649 self) -> f64;
+}
+
+function wallet649::deposit(ptr wallet649 self, f64 amount) -> f64 {
+    self.funds = self.funds + amount;
+    return self.funds;
+}
+
+function wallet649::charge(ptr wallet649 self, f64 amount, f64 fee = 0.25) -> f64 {
+    self.funds = self.funds - amount - fee;
+    return self.funds;
+}
+
+function wallet649::balance(ptr wallet649 self) -> f64 {
+    return self.funds;
+}
+
+function savings649::deposit(ptr savings649 self, f64 amount) -> f64 {
+    self.funds = self.funds + amount + self.bonus;
+    return self.funds;
+}
+
+function savings649::charge(ptr savings649 self, f64 amount, f64 fee = 0.25) -> f64 {
+    f64 total = amount + fee;
+    if total > self.funds; { return self.funds; }
+    self.funds = self.funds - total;
+    return self.funds;
+}
+
+function savings649::balance(ptr savings649 self) -> f64 {
+    return self.funds;
+}
+
+@[inline(never)]
+function run_tx649(ptr account649 acc, i32 kind, f64 amount) -> f64 {
+    if kind == 1; { return acc.deposit(amount); }
+    if kind == 2; { return acc.charge(amount); }
+    return acc.charge(amount, 0.5);
+}
+
+start() {
+    wallet649 w;
+    savings649 s;
+    w.funds = 10.0;
+    s.funds = 20.0;
+    s.bonus = 0.5;
+    arr accounts[2, ptr account649];
+    accounts[0] = ref w;
+    accounts[1] = ref s;
+    if run_tx649(accounts[0], 1i32, 5.0) != 15.0; { exit 1; }
+    if run_tx649(accounts[1], 1i32, 2.0) != 22.5; { exit 2; }
+    if run_tx649(accounts[0], 2i32, 3.0) != 11.75; { exit 3; }
+    if run_tx649(accounts[1], 3i32, 10.0) != 12.0; { exit 4; }
+    if run_tx649(accounts[1], 2i32, 100.0) != 12.0; { exit 5; }
+    i32 i = 0;
+    f64 total = 0.0;
+    while i < 2; {
+        total = total + accounts[i].balance();
+        i += 1;
+    }
+    if total != 23.75; { exit 6; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

@@ -1,0 +1,35 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Two virtual methods resolved through the same interface pointer. /:
+interface shape589 {
+    @[self] function width(ptr shape589 self) -> i32;
+    @[self] function height(ptr shape589 self) -> i32;
+}
+
+container rect589 implements shape589 {
+    i32 w;
+    i32 h;
+    @[override] function width(ptr rect589 self) -> i32;
+    @[override] function height(ptr rect589 self) -> i32;
+}
+
+function rect589::width(ptr rect589 self) -> i32 { return self.w; }
+function rect589::height(ptr rect589 self) -> i32 { return self.h; }
+
+@[inline(never)]
+function area589(ptr shape589 s) -> i32 {
+    return s.width() * s.height();
+}
+
+start() {
+    rect589 r;
+    r.w = 6i32;
+    r.h = 7i32;
+    if area589(ref r) != 42; { exit 1; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

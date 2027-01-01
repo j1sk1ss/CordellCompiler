@@ -1,0 +1,18 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Narrowing a floating literal to an f32 container field requires as f32. /:
+container box640 {
+    f32 value;
+}
+
+start() {
+    box640 b;
+    b.value = 1.5 as f32;
+    if b.value != 1.5 as f32; { exit 1; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

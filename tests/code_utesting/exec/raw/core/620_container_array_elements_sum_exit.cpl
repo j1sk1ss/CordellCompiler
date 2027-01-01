@@ -1,0 +1,31 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Fill an array of containers in a loop and aggregate their fields. /:
+container cell620 {
+    i32 value;
+    i32 weight;
+}
+
+start() {
+    arr cells[4, cell620];
+    i32 i = 0;
+    while i < 4; {
+        cells[i].value = i + 1;
+        cells[i].weight = 2;
+        i += 1;
+    }
+    i32 total = 0;
+    i = 0;
+    while i < 4; {
+        total += cells[i].value * cells[i].weight;
+        i += 1;
+    }
+    if total != 20; { exit 1; }
+    if cells[2].value != 3 || cells[3].weight != 2; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

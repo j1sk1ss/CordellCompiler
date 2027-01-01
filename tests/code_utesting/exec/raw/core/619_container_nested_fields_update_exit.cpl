@@ -1,0 +1,31 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Nested container fields keep independent storage while updated. /:
+container point619 {
+    i32 x;
+    i32 y;
+}
+
+container segment619 {
+    point619 strt;
+    point619 end;
+}
+
+start() {
+    segment619 s;
+    s.strt.x = 3;
+    s.strt.y = 4;
+    s.end.x = 15;
+    s.end.y = 20;
+    s.strt.x += 4;
+    s.end.y -= 4;
+    i32 total = s.strt.x + s.strt.y + s.end.x + s.end.y;
+    if total != 42; { exit 1; }
+    if s.strt.x != 7 || s.end.y != 16; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

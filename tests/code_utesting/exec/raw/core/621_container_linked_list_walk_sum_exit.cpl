@@ -1,0 +1,32 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Walk a self-referential container chain through pointer fields. /:
+container node621 {
+    ptr node621 next;
+    i32 value;
+}
+
+start() {
+    node621 a;
+    node621 b;
+    node621 c;
+    a.value = 10;
+    b.value = 14;
+    c.value = 18;
+    a.next = ref b;
+    b.next = ref c;
+    c.next = 0 as ptr node621;
+    i32 sum = 0;
+    ptr node621 current = ref a;
+    while current; {
+        sum += current.value;
+        current = current.next;
+    }
+    if sum != 42; { exit 1; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

@@ -1,0 +1,86 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Floating-point matrix multiplication with a container representation. /:
+container matrix648 {
+    arr data[9, f64];
+
+    @[self]
+    function set(ptr matrix648 self, i32 row, i32 col, f64 value) -> i0 {
+        self.data[row * 3 + col] = value;
+    }
+
+    @[self]
+    function get(ptr matrix648 self, i32 row, i32 col) -> f64 {
+        return self.data[row * 3 + col];
+    }
+
+    @[self]
+    function fill(ptr matrix648 self, f64 base, f64 step) -> i0 {
+        i32 i = 0;
+        while i < 9; {
+            self.data[i] = base + (i as f64) * step;
+            i += 1;
+        }
+    }
+}
+
+@[inline(never)]
+function multiply648(ptr matrix648 a, ptr matrix648 b, ptr matrix648 out) -> i0 {
+    i32 row = 0;
+    while row < 3; {
+        i32 col = 0;
+        while col < 3; {
+            f64 sum = 0.0;
+            i32 k = 0;
+            while k < 3; {
+                sum = sum + a.get(row, k) * b.get(k, col);
+                k += 1;
+            }
+            out.set(row, col, sum);
+            col += 1;
+        }
+        row += 1;
+    }
+}
+
+start() {
+    matrix648 a;
+    matrix648 b;
+    matrix648 c;
+    a.set(0i32, 0i32, 1.0);
+    a.set(0i32, 1i32, 2.0);
+    a.set(0i32, 2i32, 3.0);
+    a.set(1i32, 0i32, 4.0);
+    a.set(1i32, 1i32, 5.0);
+    a.set(1i32, 2i32, 6.0);
+    a.set(2i32, 0i32, 7.0);
+    a.set(2i32, 1i32, 8.0);
+    a.set(2i32, 2i32, 9.0);
+    b.set(0i32, 0i32, 1.0);
+    b.set(0i32, 1i32, 0.5);
+    b.set(0i32, 2i32, 0.0);
+    b.set(1i32, 0i32, 0.0);
+    b.set(1i32, 1i32, 1.0);
+    b.set(1i32, 2i32, 0.5);
+    b.set(2i32, 0i32, 0.5);
+    b.set(2i32, 1i32, 0.0);
+    b.set(2i32, 2i32, 1.0);
+    multiply648(ref a, ref b, ref c);
+    if c.get(0i32, 0i32) != 2.5 || c.get(0i32, 1i32) != 2.5; { exit 1; }
+    if c.get(0i32, 2i32) != 4.0; { exit 2; }
+    if c.get(1i32, 0i32) != 7.0 || c.get(1i32, 1i32) != 7.0; { exit 3; }
+    if c.get(1i32, 2i32) != 8.5; { exit 4; }
+    if c.get(2i32, 0i32) != 11.5 || c.get(2i32, 1i32) != 11.5; { exit 5; }
+    if c.get(2i32, 2i32) != 13.0; { exit 6; }
+    f64 trace = c.get(0i32, 0i32) + c.get(1i32, 1i32) + c.get(2i32, 2i32);
+    if trace != 22.5; { exit 7; }
+    matrix648 d;
+    d.fill(0.5, 0.25);
+    if d.get(0i32, 0i32) != 0.5 || d.get(2i32, 2i32) != 2.5; { exit 8; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

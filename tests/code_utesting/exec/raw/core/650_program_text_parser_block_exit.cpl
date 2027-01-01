@@ -1,0 +1,77 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Text program: sum decimal numbers, parse hex and count character classes. /:
+@[inline(never)]
+function parse_sum650(ptr i8 text) -> i32 {
+    i32 total = 0;
+    i32 current = 0;
+    i32 in_number = 0;
+    ptr i8 p = text;
+    while dref p; {
+        i8 c = dref p;
+        if c >= '0' && c <= '9'; {
+            current = current * 10 + (c - '0') as i32;
+            in_number = 1;
+        } else {
+            if in_number; {
+                total += current;
+                current = 0;
+                in_number = 0;
+            }
+        }
+        p += 1;
+    }
+    if in_number; { total += current; }
+    return total;
+}
+
+@[inline(never)]
+function parse_hex650(ptr i8 text) -> i32 {
+    i32 value = 0;
+    ptr i8 p = text;
+    while dref p; {
+        i8 c = dref p;
+        i32 digit = 0;
+        if c >= '0' && c <= '9'; {
+            digit = (c - '0') as i32;
+        } else if c >= 'a' && c <= 'f'; {
+            digit = (c - 'a') as i32 + 10;
+        } else if c >= 'A' && c <= 'F'; {
+            digit = (c - 'A') as i32 + 10;
+        } else {
+            return -1;
+        }
+        value = value * 16 + digit;
+        p += 1;
+    }
+    return value;
+}
+
+@[inline(never)]
+function count_vowels650(ptr i8 text) -> i32 {
+    i32 count = 0;
+    ptr i8 p = text;
+    while dref p; {
+        i8 c = dref p;
+        if c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u'; { count += 1; }
+        p += 1;
+    }
+    return count;
+}
+
+start() {
+    if parse_sum650(ref "10 20 12") != 42; { exit 1; }
+    if parse_sum650(ref "7x8 27") != 42; { exit 2; }
+    if parse_hex650(ref "2a") != 42; { exit 3; }
+    if parse_hex650(ref "2A") != 42; { exit 4; }
+    if parse_hex650(ref "FF") != 255; { exit 5; }
+    if parse_hex650(ref "12g") != -1; { exit 6; }
+    if count_vowels650(ref "education") != 5; { exit 7; }
+    if count_vowels650(ref "rhythm") != 0; { exit 8; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

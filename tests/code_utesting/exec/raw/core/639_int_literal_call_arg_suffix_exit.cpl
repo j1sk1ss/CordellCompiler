@@ -1,0 +1,17 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Small integer literals have type i8; i32 arguments use explicit suffixes. /:
+@[inline(never)]
+function add639(i32 a, i32 b) -> i32 {
+    return a + b;
+}
+
+start() {
+    if add639(10i32, 32i32) != 42; { exit 1; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

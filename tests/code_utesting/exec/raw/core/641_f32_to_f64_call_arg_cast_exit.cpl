@@ -1,0 +1,18 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Passing an f32 value where f64 is required uses an explicit cast. /:
+@[inline(never)]
+function widen641(f64 value) -> f64 {
+    return value;
+}
+
+start() {
+    f32 small = 1.5 as f32;
+    if widen641(small as f64) != 1.5; { exit 1; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

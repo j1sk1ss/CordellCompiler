@@ -1,0 +1,29 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A self method prototype in the container is implemented externally. /:
+container box629 {
+    i32 value;
+
+    @[self]
+    function add(ptr box629 self, i32 delta) -> i32;
+}
+
+function box629::add(ptr box629 self, i32 delta) -> i32 {
+    self.value += delta;
+    return self.value;
+}
+
+start() {
+    box629 b;
+    b.value = 10;
+    if b.add(32i32) != 42; { exit 1; }
+    if b.value != 42; { exit 2; }
+    ptr box629 p = ref b;
+    if p.add(5i32) != 47; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

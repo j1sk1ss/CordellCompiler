@@ -1,0 +1,23 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Compound assignments on f64 use the narrowed arithmetic path. /:
+start() {
+    f64 x = 1.5;
+    x += 2.25;
+    x -= 0.75;
+    x *= 2.0;
+    x /= 4.0;
+    if x != 1.5; { exit 1; }
+    f64 y = 0.25;
+    y *= 8.0;
+    y += 1.5;
+    y -= 0.5;
+    y /= 2.0;
+    if y != 1.5; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

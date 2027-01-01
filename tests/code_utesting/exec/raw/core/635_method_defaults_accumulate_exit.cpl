@@ -1,0 +1,26 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A self method updates its field using two independent defaults. /:
+container filter635 {
+    i32 value;
+
+    @[self]
+    function apply(ptr filter635 self, i32 base = 5i32, i32 mul = 3i32) -> i32 {
+        self.value += base * mul;
+        return self.value;
+    }
+}
+
+start() {
+    filter635 f;
+    f.value = 10;
+    if f.apply() != 25; { exit 1; }
+    if f.apply(4i32) != 37; { exit 2; }
+    if f.apply(1i32, 5i32) != 42; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

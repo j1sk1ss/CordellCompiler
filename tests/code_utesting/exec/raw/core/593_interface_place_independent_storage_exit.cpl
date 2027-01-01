@@ -1,0 +1,39 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Two interface objects placed into separate manual storages stay independent. /:
+interface label593 {
+    @[self] function score(ptr label593 self) -> i32;
+}
+
+container one593 implements label593 {
+    i32 base;
+    @[override] function score(ptr one593 self) -> i32;
+}
+
+container two593 implements label593 {
+    i32 base;
+    @[override] function score(ptr two593 self) -> i32;
+}
+
+function one593::score(ptr one593 self) -> i32 { return self.base + 5; }
+function two593::score(ptr two593 self) -> i32 { return self.base * 2; }
+
+start() {
+    @[align(8)] arr first_storage[64, u8];
+    @[align(8)] arr second_storage[64, u8];
+    ptr one593 a = place(ref first_storage, one593);
+    a.base = 10;
+    ptr two593 b = place(ref second_storage, two593);
+    b.base = 21;
+    ptr label593 left = a;
+    ptr label593 right = b;
+    if left.score() != 15; { exit 1; }
+    if right.score() != 42; { exit 2; }
+    if a.base != 10 || b.base != 21; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

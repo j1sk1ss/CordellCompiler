@@ -1,0 +1,70 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ OS resource lifecycle simulation with nested defers and early returns. /:
+glob i32 open644 = 0;
+glob i32 order644 = 0;
+
+@[inline(never)]
+function acquire644(i32 id) -> i32 {
+    open644 += 1;
+    order644 = order644 * 10 + id;
+    return id;
+}
+
+@[inline(never)]
+function release644(i32 id) -> i0 {
+    open644 -= 1;
+    order644 = order644 * 10 + id;
+}
+
+@[inline(never)]
+function work644(i32 mode) -> i32 {
+    i32 outer = acquire644(1i32);
+    defer release644(outer);
+    if mode == 1i32; { return 10; }
+    {
+        i32 inner = acquire644(2i32);
+        defer release644(inner);
+        if mode == 2i32; { return 20; }
+        if mode == 3i32; {
+            i32 deepest = acquire644(3i32);
+            defer release644(deepest);
+            return 30;
+        }
+    }
+    if mode == 4i32; { return 40; }
+    if mode == 0i32; {
+        i32 extra = acquire644(4i32);
+        defer release644(extra);
+        return 50;
+    }
+    return 50;
+}
+
+start() {
+    i32 result = work644(1i32);
+    if result != 10 || open644 != 0; { exit 1; }
+    if order644 != 11; { exit 2; }
+    order644 = 0;
+    result = work644(2i32);
+    if result != 20 || open644 != 0; { exit 3; }
+    if order644 != 1221; { exit 4; }
+    order644 = 0;
+    result = work644(3i32);
+    if result != 30 || open644 != 0; { exit 5; }
+    if order644 != 123321; { exit 6; }
+    order644 = 0;
+    result = work644(4i32);
+    if result != 40 || open644 != 0; { exit 7; }
+    if order644 != 1221; { exit 8; }
+    order644 = 0;
+    result = work644(0i32);
+    if result != 50 || open644 != 0; { exit 9; }
+    if order644 != 124421; { exit 10; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

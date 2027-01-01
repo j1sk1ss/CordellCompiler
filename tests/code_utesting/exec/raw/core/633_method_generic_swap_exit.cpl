@@ -1,0 +1,33 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Generic self method swaps differently typed pointer targets and counts calls. /:
+container box633 {
+    i32 calls;
+
+    @[self]
+    function swap<T>(ptr box633 self, ptr T left, ptr T right) -> i0 {
+        T tmp = dref left;
+        dref left = dref right;
+        dref right = tmp;
+        self.calls += 1;
+    }
+}
+
+start() {
+    box633 b;
+    b.calls = 0;
+    i32 x = 10;
+    i32 y = 32;
+    b.swap<i32>(ref x, ref y);
+    if x != 32 || y != 10 || b.calls != 1; { exit 1; }
+    f32 a = 0.25;
+    f32 c = 1.5;
+    b.swap<f32>(ref a, ref c);
+    if a != 1.5 || c != 0.25 || b.calls != 2; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

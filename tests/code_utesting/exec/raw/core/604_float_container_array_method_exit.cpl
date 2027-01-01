@@ -1,0 +1,28 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A self method sums an f64 array field and sees later mutations. /:
+container readings604 {
+    arr values[4, f64];
+
+    @[self]
+    function total(ptr readings604 self) -> f64 {
+        return self.values[0] + self.values[1] + self.values[2] + self.values[3];
+    }
+}
+
+start() {
+    readings604 r;
+    r.values[0] = 0.5;
+    r.values[1] = 1.25;
+    r.values[2] = 2.5;
+    r.values[3] = 3.25;
+    if r.total() != 7.5; { exit 1; }
+    r.values[2] = 0.5;
+    if r.total() != 5.5; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

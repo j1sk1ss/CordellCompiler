@@ -1,0 +1,27 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Container functions without self work both through an instance and with ::. /:
+container math631 {
+    function add(i32 a, i32 b) -> i32 {
+        return a + b;
+    }
+
+    function mul(i32 a, i32 b) -> i32;
+}
+
+function math631::mul(i32 a, i32 b) -> i32 {
+    return a * b;
+}
+
+start() {
+    if math631::add(20i32, 22i32) != 42; { exit 1; }
+    if math631::add(10i32, 5i32) != 15; { exit 2; }
+    if math631::mul(6i32, 7i32) != 42; { exit 3; }
+    if math631::mul(3i32, 4i32) != 12; { exit 4; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

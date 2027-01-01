@@ -1,0 +1,35 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A helper fills nested container fields and an inner array. /:
+container inner628 {
+    arr values[3, i32];
+    i32 sum;
+}
+
+container outer628 {
+    inner628 content;
+    i32 tag;
+}
+
+@[inline(never)]
+function fill628(ptr outer628 o, i32 base) -> i0 {
+    o.tag = base;
+    o.content.values[0] = base;
+    o.content.values[1] = base + 1;
+    o.content.values[2] = base + 2;
+    o.content.sum = o.content.values[0] + o.content.values[1] + o.content.values[2];
+}
+
+start() {
+    outer628 o;
+    fill628(ref o, 13i32);
+    if o.content.sum != 42; { exit 1; }
+    if o.content.values[1] != 14; { exit 2; }
+    if o.tag != 13; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

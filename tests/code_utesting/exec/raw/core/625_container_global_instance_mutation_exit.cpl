@@ -1,0 +1,29 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Global container storage is mutated through a pointer parameter. /:
+container state625 {
+    i32 count;
+    i32 total;
+}
+
+glob state625 shared625;
+
+@[inline(never)]
+function add625(ptr state625 s, i32 value) -> i0 {
+    s.count += 1;
+    s.total += value;
+}
+
+start() {
+    shared625.count = 0;
+    shared625.total = 0;
+    add625(ref shared625, 13i32);
+    add625(ref shared625, 29i32);
+    if shared625.count != 2 || shared625.total != 42; { exit 1; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

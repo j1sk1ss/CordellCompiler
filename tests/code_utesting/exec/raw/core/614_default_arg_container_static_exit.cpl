@@ -1,0 +1,21 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Defaults on a container static function work with both call syntaxes. /:
+container math614 {
+    function add(i32 a, i32 b = 20i32) -> i32 {
+        return a + b;
+    }
+}
+
+start() {
+    if math614::add(22i32) != 42; { exit 1; }
+    if math614::add(22i32, 30i32) != 52; { exit 2; }
+    if math614::add(22i32) != 42; { exit 3; }
+    if math614::add(1i32) != 21; { exit 4; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

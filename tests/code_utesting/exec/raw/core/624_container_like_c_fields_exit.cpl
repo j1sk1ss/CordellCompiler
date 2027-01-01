@@ -1,0 +1,30 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A like_c container can be passed by pointer and mutated field by field. /:
+@[like_c]
+container record624 {
+    i32 id;
+    i8 tag;
+    i32 value;
+}
+
+@[inline(never)]
+function update624(ptr record624 r, i32 delta) -> i32 {
+    r.value += delta;
+    return r.id + r.value + (r.tag as i32);
+}
+
+start() {
+    record624 r;
+    r.id = 10;
+    r.tag = 7;
+    r.value = 20;
+    if update624(ref r, 5i32) != 42; { exit 1; }
+    if r.value != 25 || r.tag != 7; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

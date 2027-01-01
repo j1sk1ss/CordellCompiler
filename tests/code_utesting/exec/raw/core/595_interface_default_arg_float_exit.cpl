@@ -1,0 +1,31 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Interface and override agree on a floating default argument. /:
+interface meter595 {
+    @[self] function add(ptr meter595 self, f64 amount = 0.5) -> f64;
+}
+
+container impl595 implements meter595 {
+    f64 total;
+    @[override] function add(ptr impl595 self, f64 amount = 0.5) -> f64;
+}
+
+function impl595::add(ptr impl595 self, f64 amount = 0.5) -> f64 {
+    self.total = self.total + amount;
+    return self.total;
+}
+
+start() {
+    impl595 m;
+    m.total = 1.0;
+    ptr meter595 base = ref m;
+    if base.add() != 1.5; { exit 1; }
+    if base.add(2.25) != 3.75; { exit 2; }
+    if m.total != 3.75; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

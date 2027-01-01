@@ -1,4 +1,3 @@
-: BUG :
 : RUN_ASM :
 
 :/ A ptr f64 call result must use an integer register, not XMM0.

@@ -1,0 +1,35 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A virtual method receives another interface pointer and calls through it. /:
+interface combiner597 {
+    @[self] function value(ptr combiner597 self) -> i32;
+    @[self] function combine(ptr combiner597 self, ptr combiner597 other) -> i32;
+}
+
+container impl597 implements combiner597 {
+    i32 base;
+    @[override] function value(ptr impl597 self) -> i32;
+    @[override] function combine(ptr impl597 self, ptr combiner597 other) -> i32;
+}
+
+function impl597::value(ptr impl597 self) -> i32 { return self.base; }
+function impl597::combine(ptr impl597 self, ptr combiner597 other) -> i32 {
+    return self.base + other.value();
+}
+
+start() {
+    impl597 a;
+    impl597 b;
+    a.base = 17;
+    b.base = 25;
+    ptr combiner597 left = ref a;
+    ptr combiner597 right = ref b;
+    if left.combine(right) != 42; { exit 1; }
+    if right.combine(left) != 42; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

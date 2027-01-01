@@ -1,5 +1,4 @@
 : ASM_ARCH=x86_64_nasm_macho,x86_64_nasm_gnu :
-: BUG :
 : RUN_ASM :
 
 :/ At -O2/-O3 function return folding treats an ASM-modified local as its

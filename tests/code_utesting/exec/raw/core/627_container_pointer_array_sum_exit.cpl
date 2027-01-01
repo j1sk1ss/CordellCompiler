@@ -1,0 +1,37 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ An array of pointers to containers supports field access and aggregation. /:
+container item627 {
+    i32 value;
+    i32 bonus;
+}
+
+start() {
+    item627 a;
+    item627 b;
+    item627 c;
+    a.value = 5;
+    a.bonus = 1;
+    b.value = 10;
+    b.bonus = 2;
+    c.value = 21;
+    c.bonus = 3;
+    arr items[3, ptr item627];
+    items[0] = ref a;
+    items[1] = ref b;
+    items[2] = ref c;
+    i32 total = 0;
+    i32 i = 0;
+    while i < 3; {
+        total += items[i].value + items[i].bonus;
+        i += 1;
+    }
+    if total != 42; { exit 1; }
+    if items[1].value != 10; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

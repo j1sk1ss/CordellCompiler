@@ -1,0 +1,30 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Calling a self method on an array element uses that element as receiver. /:
+container item638 {
+    i32 value;
+
+    @[self]
+    function add(ptr item638 self, i32 delta) -> i32 {
+        self.value += delta;
+        return self.value;
+    }
+}
+
+start() {
+    arr items[3, item638];
+    items[0].value = 10;
+    items[1].value = 20;
+    items[2].value = 30;
+    if items[1].add(22i32) != 42; { exit 1; }
+    if items[0].value != 10 || items[1].value != 42 || items[2].value != 30; { exit 2; }
+    ptr item638 middle = ref items[1];
+    if middle.add(1i32) != 43; { exit 3; }
+    if items[1].value != 43; { exit 4; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

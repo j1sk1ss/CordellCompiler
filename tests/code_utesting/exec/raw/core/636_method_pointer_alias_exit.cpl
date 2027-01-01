@@ -1,0 +1,38 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Multiple pointer aliases observe every self method mutation. /:
+container counter636 {
+    i32 value;
+
+    @[self]
+    function reset(ptr counter636 self, i32 next) -> i32 {
+        i32 old = self.value;
+        self.value = next;
+        return old;
+    }
+
+    @[self]
+    function increment(ptr counter636 self) -> i32 {
+        self.value += 1;
+        return self.value;
+    }
+}
+
+start() {
+    counter636 c;
+    c.value = 40;
+    ptr counter636 alias = ref c;
+    ptr counter636 second = alias;
+    if alias.increment() != 41; { exit 1; }
+    if second.increment() != 42; { exit 2; }
+    if c.value != 42; { exit 3; }
+    if second.reset(7i32) != 42; { exit 4; }
+    if c.value != 7; { exit 5; }
+    if alias.increment() != 8; { exit 6; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

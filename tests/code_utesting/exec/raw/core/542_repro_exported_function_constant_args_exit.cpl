@@ -1,4 +1,3 @@
-: BUG :
 : RUN_ASM :
 
 :/ At -O2/-O3 an unused test's direct call specializes an exported function.

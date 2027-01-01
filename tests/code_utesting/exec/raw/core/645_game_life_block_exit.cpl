@@ -1,0 +1,109 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Conway's game of life on a fixed 5x5 board with a blinker and glider. /:
+container world645 {
+    arr cells[25, i8];
+    arr scratch[25, i8];
+
+    @[self]
+    function index(ptr world645 self, i32 x, i32 y) -> i32 {
+        return y * 5 + x;
+    }
+
+    @[self]
+    function set(ptr world645 self, i32 x, i32 y, i32 alive) -> i0 {
+        self.cells[self.index(x, y)] = alive as i8;
+    }
+
+    @[self]
+    function neighbors(ptr world645 self, i32 x, i32 y) -> i32 {
+        i32 count = 0;
+        i32 dy = -1;
+        while dy <= 1; {
+            i32 dx = -1;
+            while dx <= 1; {
+                if dx != 0 || dy != 0; {
+                    i32 nx = x + dx;
+                    i32 ny = y + dy;
+                    if nx >= 0 && nx < 5 && ny >= 0 && ny < 5; {
+                        count += self.cells[self.index(nx, ny)] as i32;
+                    }
+                }
+                dx += 1;
+            }
+            dy += 1;
+        }
+        return count;
+    }
+
+    @[self]
+    function step(ptr world645 self) -> i0 {
+        i32 y = 0;
+        while y < 5; {
+            i32 x = 0;
+            while x < 5; {
+                i32 idx = self.index(x, y);
+                i32 alive = self.cells[idx] as i32;
+                i32 near = self.neighbors(x, y);
+                i32 next_alive = 0;
+                if alive; {
+                    if near == 2 || near == 3; { next_alive = 1; }
+                } else {
+                    if near == 3; { next_alive = 1; }
+                }
+                self.scratch[idx] = next_alive as i8;
+                x += 1;
+            }
+            y += 1;
+        }
+        i32 i = 0;
+        while i < 25; {
+            self.cells[i] = self.scratch[i];
+            i += 1;
+        }
+    }
+
+    @[self]
+    function population(ptr world645 self) -> i32 {
+        i32 total = 0;
+        i32 i = 0;
+        while i < 25; {
+            total += self.cells[i] as i32;
+            i += 1;
+        }
+        return total;
+    }
+}
+
+start() {
+    world645 w;
+    i32 i = 0;
+    while i < 25; {
+        w.cells[i] = 0;
+        w.scratch[i] = 0;
+        i += 1;
+    }
+    w.set(1i32, 2i32, 1i32);
+    w.set(2i32, 2i32, 1i32);
+    w.set(3i32, 2i32, 1i32);
+    w.step();
+    if w.population() != 3; { exit 1; }
+    if w.cells[w.index(2i32, 1i32)] != 1 || w.cells[w.index(2i32, 2i32)] != 1; { exit 2; }
+    if w.cells[w.index(2i32, 3i32)] != 1 || w.cells[w.index(1i32, 2i32)] != 0; { exit 3; }
+    w.step();
+    if w.cells[w.index(1i32, 2i32)] != 1 || w.cells[w.index(3i32, 2i32)] != 1; { exit 4; }
+    if w.cells[w.index(2i32, 1i32)] != 0 || w.cells[w.index(2i32, 3i32)] != 0; { exit 5; }
+    i = 0;
+    while i < 40; {
+        w.step();
+        i += 1;
+    }
+    if w.population() != 3; { exit 6; }
+    if w.cells[w.index(1i32, 2i32)] != 1 || w.cells[w.index(2i32, 2i32)] != 1 || w.cells[w.index(3i32, 2i32)] != 1; { exit 7; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

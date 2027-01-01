@@ -1,0 +1,28 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Exact values survive f32 -> f64 -> f32 conversions. /:
+@[inline(never)]
+function round602(f32 value) -> f64 {
+    f64 wide = value as f64;
+    f32 back = wide as f32;
+    return back as f64;
+}
+
+start() {
+    if round602(1.75 as f32) != 1.75; { exit 1; }
+    if round602(0.125 as f32) != 0.125; { exit 2; }
+    f32 tiny = 3.5;
+    f64 up = tiny as f64;
+    up = up * 2.0;
+    if up != 7.0; { exit 3; }
+    i32 n = -19;
+    f32 converted = n as f32;
+    i32 expected = 0 - 19;
+    if (converted as i32) != expected; { exit 4; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

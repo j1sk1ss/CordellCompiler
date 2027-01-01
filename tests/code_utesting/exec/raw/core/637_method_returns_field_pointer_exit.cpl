@@ -1,0 +1,31 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A self method returns a pointer to an array field element. /:
+container holder637 {
+    arr values[3, i32];
+
+    @[self]
+    function at(ptr holder637 self, i32 index) -> ptr i32 {
+        return ref self.values[index];
+    }
+}
+
+start() {
+    holder637 h;
+    h.values[0] = 10;
+    h.values[1] = 20;
+    h.values[2] = 30;
+    ptr i32 p = h.at(1i32);
+    if p != (ref h.values[1]); { exit 1; }
+    dref p = 12;
+    if h.values[1] != 12; { exit 2; }
+    ptr i32 q = h.at(2i32);
+    dref q = 20;
+    if h.values[0] + h.values[1] + h.values[2] != 42; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

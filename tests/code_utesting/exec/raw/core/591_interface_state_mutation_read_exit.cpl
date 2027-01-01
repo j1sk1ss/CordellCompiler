@@ -1,0 +1,37 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Mutating virtual calls update the receiver and later reads observe it. /:
+interface counter591 {
+    @[self] function add(ptr counter591 self, i32 delta) -> i0;
+    @[self] function read(ptr counter591 self) -> i32;
+}
+
+container box591 implements counter591 {
+    i32 value;
+    @[override] function add(ptr box591 self, i32 delta) -> i0;
+    @[override] function read(ptr box591 self) -> i32;
+}
+
+function box591::add(ptr box591 self, i32 delta) -> i0 {
+    self.value += delta;
+}
+
+function box591::read(ptr box591 self) -> i32 {
+    return self.value;
+}
+
+start() {
+    box591 b;
+    b.value = 5;
+    ptr counter591 c = ref b;
+    c.add(10i32);
+    c.add(27i32);
+    if c.read() != 42; { exit 1; }
+    if b.value != 42; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

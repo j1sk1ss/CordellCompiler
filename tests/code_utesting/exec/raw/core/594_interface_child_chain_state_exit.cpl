@@ -1,0 +1,41 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Three-level interface inheritance with stateful inherited methods. /:
+interface root594 {
+    @[self] function read(ptr root594 self) -> i32;
+}
+
+interface middle594 implements root594 {
+    @[self] function add(ptr middle594 self, i32 value) -> i0;
+}
+
+interface leaf594 implements middle594 {
+    @[self] function scale(ptr leaf594 self, i32 factor) -> i0;
+}
+
+container impl594 implements leaf594 {
+    i32 state;
+    @[override] function read(ptr impl594 self) -> i32;
+    @[override] function add(ptr impl594 self, i32 value) -> i0;
+    @[override] function scale(ptr impl594 self, i32 factor) -> i0;
+}
+
+function impl594::read(ptr impl594 self) -> i32 { return self.state; }
+function impl594::add(ptr impl594 self, i32 value) -> i0 { self.state += value; }
+function impl594::scale(ptr impl594 self, i32 factor) -> i0 { self.state *= factor; }
+
+start() {
+    impl594 item;
+    item.state = 10;
+    ptr leaf594 leaf = ref item;
+    ptr root594 root = leaf;
+    leaf.add(11i32);
+    leaf.scale(2i32);
+    if root.read() != 42; { exit 1; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

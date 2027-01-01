@@ -1,0 +1,29 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A default expression runs only when the argument is omitted, once per call. /:
+glob i32 calls612 = 0;
+
+@[inline(never)]
+function supply612() -> i32 {
+    calls612 += 1;
+    return 9;
+}
+
+function use612(i32 base, i32 extra = supply612()) -> i32 {
+    return base + extra;
+}
+
+start() {
+    if use612(33i32, 4i32) != 37; { exit 1; }
+    if calls612 != 0; { exit 2; }
+    if use612(33i32) != 42; { exit 3; }
+    if calls612 != 1; { exit 4; }
+    if use612(0i32) != 9; { exit 5; }
+    if calls612 != 2; { exit 6; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

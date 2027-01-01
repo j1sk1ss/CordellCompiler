@@ -1,0 +1,26 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Compound assignments and integer truncation on f32. /:
+start() {
+    f32 x = 0.5;
+    x += 0.25;
+    x -= 0.25;
+    x *= 3.0;
+    x /= 2.0;
+    f32 expected_x = 0.75;
+    if x != expected_x; { exit 1; }
+    f32 y = 4.0;
+    y -= 0.5;
+    y *= 0.25;
+    y += 0.125;
+    f32 expected_y = 1.0;
+    if y != expected_y; { exit 2; }
+    if (x as i32) != 0; { exit 3; }
+    if (y as i32) != 1; { exit 4; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

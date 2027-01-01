@@ -1,0 +1,46 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Interface array dispatch mixes different state update rules. /:
+interface summer598 {
+    @[self] function next(ptr summer598 self, i32 delta) -> i32;
+}
+
+container linear598 implements summer598 {
+    i32 state;
+    @[override] function next(ptr linear598 self, i32 delta) -> i32;
+}
+
+container doubled598 implements summer598 {
+    i32 state;
+    @[override] function next(ptr doubled598 self, i32 delta) -> i32;
+}
+
+function linear598::next(ptr linear598 self, i32 delta) -> i32 {
+    self.state += delta;
+    return self.state;
+}
+
+function doubled598::next(ptr doubled598 self, i32 delta) -> i32 {
+    self.state += delta * 2;
+    return self.state;
+}
+
+start() {
+    linear598 a;
+    doubled598 b;
+    a.state = 1;
+    b.state = 30;
+    arr items[2, ptr summer598];
+    items[0] = ref a;
+    items[1] = ref b;
+    i32 result = items[0].next(3i32);
+    result += items[1].next(4i32);
+    if a.state != 4 || b.state != 38; { exit 1; }
+    if result != 42; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

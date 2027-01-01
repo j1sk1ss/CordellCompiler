@@ -1,0 +1,26 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A self method recurses on its own receiver. /:
+container fact634 {
+    i64 result;
+
+    @[self] @[inline(never)]
+    function compute(ptr fact634 self, i32 n) -> i64 {
+        if n <= 1i32; { return 1i64; }
+        return (n as i64) * self.compute(n - 1i32);
+    }
+}
+
+start() {
+    fact634 f;
+    f.result = 0i64;
+    if f.compute(5i32) != 120i64; { exit 1; }
+    if f.compute(0i32) != 1i64; { exit 2; }
+    if f.compute(6i32) != 720i64; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

@@ -1,0 +1,26 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ align(1) removes padding between differently sized fields. /:
+@[align(1)]
+container packed623 {
+    u8 a;
+    i16 b;
+    i32 c;
+    u8 d;
+}
+
+start() {
+    packed623 p;
+    p.a = 1;
+    p.b = 2;
+    p.c = 3;
+    p.d = 4;
+    if sizeof(p) != 8; { exit 1; }
+    if p.a + p.b + p.c + p.d != 10; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

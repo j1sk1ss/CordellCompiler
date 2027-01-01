@@ -1,0 +1,20 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A prototype and later definition carry the same defaults. /:
+function mix611(i32 a, i32 b = 7i32, i32 c = 3i32) -> i32;
+
+function mix611(i32 a, i32 b = 7i32, i32 c = 3i32) -> i32 {
+    return a * b + c;
+}
+
+start() {
+    if mix611(5i32) != 38; { exit 1; }
+    if mix611(5i32, 2i32) != 13; { exit 2; }
+    if mix611(5i32, 2i32, 4i32) != 14; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

@@ -1,0 +1,141 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Tic-tac-toe board with winner checks and recursive minimax search. /:
+container board646 {
+    arr cells[9, i8];
+
+    @[self]
+    function clear(ptr board646 self) -> i0 {
+        i32 i = 0;
+        while i < 9; {
+            self.cells[i] = 0;
+            i += 1;
+        }
+    }
+
+    @[self]
+    function mark(ptr board646 self, i32 slot, i32 player) -> i32 {
+        if slot < 0 || slot >= 9; { return 0; }
+        if self.cells[slot] != 0; { return 0; }
+        self.cells[slot] = player as i8;
+        return 1;
+    }
+
+    @[self]
+    function line(ptr board646 self, i32 a, i32 b, i32 c) -> i32 {
+        i32 first = self.cells[a] as i32;
+        if first == 0; { return 0; }
+        if first == self.cells[b] as i32 && first == self.cells[c] as i32; { return first; }
+        return 0;
+    }
+
+    @[self]
+    function winner(ptr board646 self) -> i32 {
+        i32 w = self.line(0i32, 1i32, 2i32);
+        if w != 0; { return w; }
+        w = self.line(3i32, 4i32, 5i32);
+        if w != 0; { return w; }
+        w = self.line(6i32, 7i32, 8i32);
+        if w != 0; { return w; }
+        w = self.line(0i32, 3i32, 6i32);
+        if w != 0; { return w; }
+        w = self.line(1i32, 4i32, 7i32);
+        if w != 0; { return w; }
+        w = self.line(2i32, 5i32, 8i32);
+        if w != 0; { return w; }
+        w = self.line(0i32, 4i32, 8i32);
+        if w != 0; { return w; }
+        return self.line(2i32, 4i32, 6i32);
+    }
+
+    @[self]
+    function open_slots(ptr board646 self) -> i32 {
+        i32 count = 0;
+        i32 i = 0;
+        while i < 9; {
+            if self.cells[i] == 0; { count += 1; }
+            i += 1;
+        }
+        return count;
+    }
+
+    @[self]
+    @[inline(never)]
+    function minimax(ptr board646 self, i32 player, i32 depth) -> i32 {
+        i32 w = self.winner();
+        if w == 1; { return 10 - depth; }
+        if w == 2; { return depth - 10; }
+        if self.open_slots() == 0; { return 0; }
+        i32 best = 0;
+        if player == 1; { best = -100; } else { best = 100; }
+        i32 i = 0;
+        while i < 9; {
+            if self.cells[i] == 0; {
+                self.cells[i] = player as i8;
+                i32 score = self.minimax(3 - player, depth + 1);
+                self.cells[i] = 0;
+                if player == 1; {
+                    if score > best; { best = score; }
+                } else {
+                    if score < best; { best = score; }
+                }
+            }
+            i += 1;
+        }
+        return best;
+    }
+
+    @[self]
+    function best_move(ptr board646 self, i32 player) -> i32 {
+        i32 best_slot = -1;
+        i32 i = 0;
+        if player == 1; { best_slot = -1; }
+        i32 best_score = 0;
+        if player == 1; { best_score = -100; } else { best_score = 100; }
+        while i < 9; {
+            if self.cells[i] == 0; {
+                self.cells[i] = player as i8;
+                i32 score = self.minimax(3 - player, 1i32);
+                self.cells[i] = 0;
+                if player == 1; {
+                    if score > best_score; { best_score = score; best_slot = i; }
+                } else {
+                    if score < best_score; { best_score = score; best_slot = i; }
+                }
+            }
+            i += 1;
+        }
+        return best_slot;
+    }
+}
+
+start() {
+    board646 b;
+    b.clear();
+    b.mark(0i32, 1i32);
+    b.mark(4i32, 2i32);
+    b.mark(1i32, 1i32);
+    if b.winner() != 0; { exit 1; }
+    i32 block = b.best_move(2i32);
+    if block != 2; { exit 2; }
+    b.mark(block, 2i32);
+    if b.winner() != 0; { exit 3; }
+    if b.open_slots() != 5; { exit 4; }
+    if b.minimax(1i32, 0i32) != 0; { exit 5; }
+    b.clear();
+    b.mark(0i32, 1i32);
+    b.mark(3i32, 1i32);
+    b.mark(6i32, 1i32);
+    if b.winner() != 1; { exit 6; }
+    b.clear();
+    b.mark(0i32, 2i32);
+    b.mark(4i32, 2i32);
+    b.mark(8i32, 2i32);
+    if b.winner() != 2; { exit 7; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

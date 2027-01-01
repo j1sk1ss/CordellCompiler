@@ -1,0 +1,31 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ One self method invokes another self method on the same receiver. /:
+container chain630 {
+    i32 value;
+
+    @[self]
+    function step(ptr chain630 self, i32 delta) -> i0 {
+        self.value += delta;
+    }
+
+    @[self]
+    function twice(ptr chain630 self, i32 delta) -> i32 {
+        self.step(delta);
+        self.step(delta);
+        return self.value;
+    }
+}
+
+start() {
+    chain630 c;
+    c.value = 12;
+    if c.twice(15i32) != 42; { exit 1; }
+    if c.value != 42; { exit 2; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

@@ -1,0 +1,42 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Virtual dispatch with mixed integer and floating arguments. /:
+interface mixer596 {
+    @[self] function calc(ptr mixer596 self, i32 tag, f64 value) -> f64;
+}
+
+container add596 implements mixer596 {
+    f64 offset;
+    @[override] function calc(ptr add596 self, i32 tag, f64 value) -> f64;
+}
+
+container mul596 implements mixer596 {
+    f64 factor;
+    @[override] function calc(ptr mul596 self, i32 tag, f64 value) -> f64;
+}
+
+function add596::calc(ptr add596 self, i32 tag, f64 value) -> f64 {
+    return self.offset + value + ((tag as f64) * 0.5);
+}
+
+function mul596::calc(ptr mul596 self, i32 tag, f64 value) -> f64 {
+    return (value + (tag as f64)) * self.factor;
+}
+
+start() {
+    add596 a;
+    a.offset = 0.25;
+    mul596 m;
+    m.factor = 2.0;
+    ptr mixer596 first = ref a;
+    ptr mixer596 second = ref m;
+    if first.calc(3i32, 1.25) != 3.0; { exit 1; }
+    if second.calc(1i32, 2.5) != 7.0; { exit 2; }
+    if first.calc(5i32, 0.75) != 3.5; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

@@ -1,0 +1,19 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Floating and integer defaults after a required integer argument. /:
+function blend618(i32 n, f64 scale = 0.25, i32 offset = 2i32) -> f64 {
+    return (n as f64) * scale + (offset as f64);
+}
+
+start() {
+    if blend618(10i32) != 4.5; { exit 1; }
+    if blend618(10i32, 0.5) != 7.0; { exit 2; }
+    if blend618(10i32, 0.5, 4i32) != 9.0; { exit 3; }
+    if blend618(0i32) != 2.0; { exit 4; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

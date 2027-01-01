@@ -1,0 +1,18 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Default argument expressions keep arithmetic precedence. /:
+function calc610(i32 a, i32 b = 2i32 + 3i32 * 4i32, i32 c = 7i32 - 2i32) -> i32 {
+    return a + b + c;
+}
+
+start() {
+    if calc610(1i32) != 20; { exit 1; }
+    if calc610(1i32, 2i32) != 8; { exit 2; }
+    if calc610(1i32, 2i32, 3i32) != 6; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

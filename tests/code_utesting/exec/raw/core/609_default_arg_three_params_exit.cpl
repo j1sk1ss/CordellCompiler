@@ -1,0 +1,18 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Omit zero, one, or two trailing arguments of a plain function. /:
+function score609(i32 a, i32 b = 20i32, i32 c = 12i32) -> i32 {
+    return a + b + c;
+}
+
+start() {
+    if score609(10i32) != 42; { exit 1; }
+    if score609(10i32, 5i32) != 27; { exit 2; }
+    if score609(10i32, 5i32, 3i32) != 18; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

@@ -1,0 +1,26 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ A self method fills two trailing defaults independently per call. /:
+container accumulator615 {
+    i32 total;
+
+    @[self]
+    function add(ptr accumulator615 self, i32 x = 3i32, i32 y = 4i32) -> i0 {
+        self.total += x * y;
+    }
+}
+
+start() {
+    accumulator615 a;
+    a.total = 18;
+    a.add();
+    a.add(2i32);
+    a.add(1i32, 4i32);
+    if a.total != 42; { exit 1; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

@@ -1,0 +1,29 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Repeated omitted arguments recompute the default expression every time. /:
+glob i32 counter617 = 0;
+
+@[inline(never)]
+function next617() -> i32 {
+    counter617 += 10;
+    return counter617;
+}
+
+function total617(i32 base, i32 extra = next617()) -> i32 {
+    return base + extra;
+}
+
+start() {
+    if total617(1i32) != 11; { exit 1; }
+    if total617(1i32) != 21; { exit 2; }
+    if total617(1i32, 2i32) != 3; { exit 3; }
+    if counter617 != 20; { exit 4; }
+    if total617(5i32) != 35; { exit 5; }
+    if counter617 != 30; { exit 6; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

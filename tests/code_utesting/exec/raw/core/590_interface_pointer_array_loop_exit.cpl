@@ -1,0 +1,51 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Interface pointers with three different implementations stored in one array. /:
+interface value590 {
+    @[self] function get(ptr value590 self) -> i32;
+}
+
+container first590 implements value590 {
+    i32 v;
+    @[override] function get(ptr first590 self) -> i32;
+}
+
+container second590 implements value590 {
+    i32 v;
+    @[override] function get(ptr second590 self) -> i32;
+}
+
+container third590 implements value590 {
+    i32 v;
+    @[override] function get(ptr third590 self) -> i32;
+}
+
+function first590::get(ptr first590 self) -> i32 { return self.v; }
+function second590::get(ptr second590 self) -> i32 { return self.v; }
+function third590::get(ptr third590 self) -> i32 { return self.v; }
+
+start() {
+    first590 a;
+    second590 b;
+    third590 c;
+    a.v = 10;
+    b.v = 12;
+    c.v = 20;
+    arr items[3, ptr value590];
+    items[0] = ref a;
+    items[1] = ref b;
+    items[2] = ref c;
+    i32 total = 0;
+    i32 i = 0;
+    while i < 3; {
+        total += items[i].get();
+        i += 1;
+    }
+    if total != 42; { exit 1; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

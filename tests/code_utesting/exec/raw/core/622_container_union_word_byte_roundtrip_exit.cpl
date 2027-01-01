@@ -1,0 +1,23 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Union fields share storage in both directions on little-endian x86. /:
+@[union]
+container view622 {
+    u32 word;
+    arr bytes[4, u8];
+}
+
+start() {
+    view622 v;
+    v.word = 0x41424344;
+    if v.bytes[0] != 0x44 || v.bytes[1] != 0x43; { exit 1; }
+    if v.bytes[2] != 0x42 || v.bytes[3] != 0x41; { exit 2; }
+    v.bytes[0] = 0x30;
+    if v.word != 0x41424330; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

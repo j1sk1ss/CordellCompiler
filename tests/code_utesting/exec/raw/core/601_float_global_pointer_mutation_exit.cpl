@@ -1,0 +1,30 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/ Update global floating values through typed pointers and preserve the other field. /:
+glob f64 total601 = 1.5;
+glob f32 scale601 = 2.0;
+
+@[inline(never)]
+function advance601(ptr f64 acc, ptr f32 factor, f64 delta) -> i0 {
+    dref acc = (dref acc) + delta * ((dref factor) as f64);
+}
+
+@[inline(never)]
+function replace_scale601(ptr f32 factor, f32 next) -> i0 {
+    dref factor = next;
+}
+
+start() {
+    advance601(ref total601, ref scale601, 2.25);
+    if total601 != 6.0 || scale601 != 2.0; { exit 1; }
+    replace_scale601(ref scale601, 0.5 as f32);
+    advance601(ref total601, ref scale601, 4.0);
+    if total601 != 8.0; { exit 2; }
+    if scale601 != 0.5; { exit 3; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:
