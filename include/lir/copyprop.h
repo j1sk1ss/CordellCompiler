@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 /* Main file where proceeds copy propagation. The main idea is to
    propagate values thru registers / variables:
    mov rax, 10

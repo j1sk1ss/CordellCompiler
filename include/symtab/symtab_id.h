@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef SYMTAB_ID_H_
 #define SYMTAB_ID_H_
 /* If there is any default value that must be used somewhere, you can put this

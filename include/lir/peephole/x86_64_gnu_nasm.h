@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef PEEPHOLE_X86_64_GNU_NASM_
 #define PEEPHOLE_X86_64_GNU_NASM_
 

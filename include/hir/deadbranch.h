@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef DEAD_BRANCH_H_
 #define DEAD_BRANCH_H_
 

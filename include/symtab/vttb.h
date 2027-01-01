@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef VTTB_H_
 #define VTTB_H_
 

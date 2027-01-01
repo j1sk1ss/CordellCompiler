@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef REGISTER_ALLOCATION_H_
 #define REGISTER_ALLOCATION_H_
 

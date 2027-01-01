@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 /* This is the main header that represents how HIR and LIR can be
    united into blocks. The idea is simple: create a block which has 
    its own HIR/LIR head and tail.

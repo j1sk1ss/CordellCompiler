@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef CFG_FIXTURE_H_
 #define CFG_FIXTURE_H_
 

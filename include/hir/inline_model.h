@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 /* Generated minimal inline model. */
 #ifndef INLINE_MODEL_MINIMAL_H
 #define INLINE_MODEL_MINIMAL_H

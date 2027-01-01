@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 /* Architecture dependent module wich is linked to i386 GNU NASM. */
 #ifndef INSTSEL_I386_GNU_NASM_LINUX_
 #define INSTSEL_I386_GNU_NASM_LINUX_

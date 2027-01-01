@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef HIR_HELPER_H_
 #define HIR_HELPER_H_
 #include <hir/hir.h>

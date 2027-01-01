@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef HIR_VISITORS_COMMON_H_
 #define HIR_VISITORS_COMMON_H_
 

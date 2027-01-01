@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef NASM_FORMATTER_H_
 #define NASM_FORMATTER_H_
 

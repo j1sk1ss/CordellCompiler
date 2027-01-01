@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef X86_64_GNU_PRECOLOR
 #define X86_64_GNU_PRECOLOR
 

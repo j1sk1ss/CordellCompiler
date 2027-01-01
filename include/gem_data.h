@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 /* !!! This file is auto generated !!! */
 #ifndef GEMDATA_H_
 #define GEMDATA_H_

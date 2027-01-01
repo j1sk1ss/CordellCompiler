@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef I386_GNU_NASM_ASM_GENERATOR_H_
 #define I386_GNU_NASM_ASM_GENERATOR_H_
 

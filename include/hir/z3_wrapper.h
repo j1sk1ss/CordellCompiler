@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef SEM_HIR_Z3_WRAPPER_H_
 #define SEM_HIR_Z3_WRAPPER_H_
 

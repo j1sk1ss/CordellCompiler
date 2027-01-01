@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 /* Architecture dependent module wich is linked to x86_64 MACHO NASM. */
 #ifndef INSTSEL_X86_64_MACHO_NASM_
 #define INSTSEL_X86_64_MACHO_NASM_

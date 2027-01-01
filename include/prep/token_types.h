@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef TOKEN_TYPES_H_
 #define TOKEN_TYPES_H_
 

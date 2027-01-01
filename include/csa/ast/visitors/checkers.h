@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef AST_VISITORS_MODULES_H_
 #define AST_VISITORS_MODULES_H_
 

@@ -1,3 +1,9 @@
+/*
+License:
+    MIT License. See LICENSE file in project root.
+    Copyright (c) 2025 Nikolay
+*/
+
 #ifndef HIR_INTERVAL_H_
 #define HIR_INTERVAL_H_
 
