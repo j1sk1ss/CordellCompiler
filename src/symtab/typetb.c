@@ -1,17 +1,5 @@
 #include <symtab/typetb.h>
 
-static inline token_type_t _default_token_type(type_type_t t) {
-    switch (t) {
-        case TYPE_GENERICS:  return GENERIC_TYPE_TOKEN;
-        case TYPE_CUSTOM:    return CUSTOM_TYPE_TOKEN;
-        case TYPE_METHOD:    return FUNC_TOKEN;
-        case TYPE_ARRAY:     return ARRAY_TYPE_TOKEN;
-        case TYPE_SIGNATURE: return SIGNATURE_TOKEN;
-        case TYPE_PRIMITIVE:
-        default:             return UNKNOWN_STRING_TOKEN;
-    }
-}
-
 static type_info_t* _create_type_info(string_t* name) {
     type_info_t* info = (type_info_t*)mm_malloc(sizeof(type_info_t));
     if (!info) return NULL;
@@ -365,6 +353,18 @@ symbol_id_t TPTB_add_signature(list_t* args, symbol_id_t ret, typetab_ctx_t* ctx
     return info->id;
 }
 
+static inline token_type_t _default_token_type(type_type_t t) {
+    switch (t) {
+        case TYPE_GENERICS:  return GENERIC_TYPE_TOKEN;
+        case TYPE_CUSTOM:    return CUSTOM_TYPE_TOKEN;
+        case TYPE_METHOD:    return FUNC_TOKEN;
+        case TYPE_ARRAY:     return ARRAY_TYPE_TOKEN;
+        case TYPE_SIGNATURE: return SIGNATURE_TOKEN;
+        case TYPE_PRIMITIVE:
+        default:             return UNKNOWN_STRING_TOKEN;
+    }
+}
+
 symbol_id_t TPTB_add_info(
     string_t* name, symbol_id_t s_id, type_type_t t, int align, 
     int multiple, int vtable, int interface,
@@ -636,6 +636,19 @@ int TPTB_add_as_child(symbol_id_t p_id, symbol_id_t c_id, string_t* name, long o
     }
 
     return 0;
+}
+
+symbol_id_t TPTB_resolve_array_type(symbol_id_t id, int* level, typetab_ctx_t* ctx) {
+    type_info_t* ti;
+    while (
+        map_get(&ctx->typetb, id, (void**)&ti) && 
+        ti->t == TYPE_ARRAY
+    ) {
+        id = ti->body.array.element_t_id;
+        if (level) (*level)++;
+    }
+
+    return id;
 }
 
 symbol_id_t TPTB_resolve_child(symbol_id_t p_id, string_t* name, typetab_ctx_t* ctx) {

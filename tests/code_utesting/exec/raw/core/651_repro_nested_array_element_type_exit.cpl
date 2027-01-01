@@ -1,0 +1,20 @@
+: BLOCK_TEST :
+: RUN_ASM :
+
+:/
+Reduced from a 2D grid/dynamic-programming block.
+
+Writing through ptr i32 row = ref m[0] stores a full dword (300); direct read
+m[0][0] must observe the same i32 element. Expected: m[0][0] == 300.
+/:
+start() {
+    arr m[1, arr[1, i32]];
+    ptr i32 row = ref m[0];
+    row[0] = 300i32;
+    if m[0][0] != 300i32; { exit 1; }
+    exit 42;
+}
+
+:/ OUTPUT
+@exit_code=42
+/:

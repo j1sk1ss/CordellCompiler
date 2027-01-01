@@ -61,13 +61,16 @@ static hir_subject_t* _get_final_head(ast_node_t* node, hir_ctx_t* ctx, sym_tabl
         ARTB_get_info(base->storage.var.v_id, &ai, &smt->a) && /* and it is registered in smt as an array    */
         !ai.vla                                                /* and this array isn't a vla array           */
     ) {                                                        /* We 'lea' the base to a referenced variable */
+        symbol_id_t elem_tid = TPTB_resolve_array_type(ai.elements_info.el_tid, NULL, &smt->t);
+        type_info_t elem_ti;
+        int elem_ptr = TPTB_get_info_id(elem_tid, &elem_ti, &smt->t) ? elem_ti.ptr : ai.elements_info.el_flags.ptr;
         if (!base->ptr) {
-            head->ptr = MAX(ai.elements_info.el_flags.ptr + 1, head->ptr + 1);
+            head->ptr = MAX(elem_ptr + 1, head->ptr + 1);
             base_op   = HIR_REF;
             VRTB_update_pointer(head->storage.var.v_id, head->ptr, &smt->v);
         }
         
-        token_t tmp   = { .t_type = TPTB_get_token_type_id(ai.elements_info.el_tid, &smt->t) };
+        token_t tmp = { .t_type = TPTB_get_token_type_id(elem_tid, &smt->t) };
         *indexed_type = HIR_get_tmptype_tkn(&tmp, 0);
     }
 

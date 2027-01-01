@@ -19,9 +19,11 @@ hir_subject_t* HIR_reference_subject(hir_subject_t* src, sym_table_t* smt, int i
     if (HIR_is_arrtype(src_type)) {
         array_info_t ai;
         if (ARTB_get_info(src->storage.var.v_id, &ai, &smt->a)) {
-            token_t tmp = { .t_type = TPTB_get_token_type_id(ai.elements_info.el_tid, &smt->t) };
+            symbol_id_t elem_tid = TPTB_resolve_array_type(ai.elements_info.el_tid, NULL, &smt->t);
+            type_info_t elem_ti;
+            src_ptr = TPTB_get_info_id(elem_tid, &elem_ti, &smt->t) ? elem_ti.ptr : ai.elements_info.el_flags.ptr;
+            token_t tmp = { .t_type = TPTB_get_token_type_id(elem_tid, &smt->t) };
             src_type = HIR_get_tmptype_tkn(&tmp, 0);
-            src_ptr  = ai.elements_info.el_flags.ptr;
         }
     }
     else if (src_type == HIR_STRING) {
