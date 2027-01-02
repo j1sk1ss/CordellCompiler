@@ -78,7 +78,7 @@ License:
 /* Symtable dump                                */
 #include <symtab/dump.h>
 
-#define CCPL_VERSION                 "4.2.3-CSA:1.0.0:3112.26" // major.minor<.patch>-CSA:major.minor<.patch> (old version style):ddmm.yy (new version style)
+#define CCPL_VERSION                 "4.2.4-CSA:1.0.0:0201.27" // major.minor<.patch>-CSA:major.minor<.patch> (old version style):ddmm.yy (new version style)
 #define CCPL_SPLASH                  "2025 -> 2026 -> 2027: 3 Years so far" // NULL / Related to the version splash
 /* Version logic is next: We have the old style and the new style:
     - Old style is a default version semantics - major-minor-patch style, where major is incremented when
